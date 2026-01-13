@@ -1,0 +1,245 @@
+{
+  "version": 3,
+  "pages404": true,
+  "appType": "app",
+  "caseSensitive": false,
+  "basePath": "",
+  "redirects": [
+    {
+      "source": "/:path+/",
+      "destination": "/:path+",
+      "internal": true,
+      "priority": true,
+      "statusCode": 308,
+      "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$"
+    }
+  ],
+  "headers": [],
+  "rewrites": {
+    "beforeFiles": [],
+    "afterFiles": [],
+    "fallback": []
+  },
+  "dynamicRoutes": [
+    {
+      "page": "/employees/[id]",
+      "regex": "^/employees/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/employees/(?<nxtPid>[^/]+?)(?:/)?$"
+    }
+  ],
+  "staticRoutes": [
+    {
+      "page": "/",
+      "regex": "^/(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/(?:/)?$"
+    },
+    {
+      "page": "/_global-error",
+      "regex": "^/_global\\-error(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_global\\-error(?:/)?$"
+    },
+    {
+      "page": "/_not-found",
+      "regex": "^/_not\\-found(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_not\\-found(?:/)?$"
+    },
+    {
+      "page": "/accounts",
+      "regex": "^/accounts(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/accounts(?:/)?$"
+    },
+    {
+      "page": "/accounts/employee",
+      "regex": "^/accounts/employee(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/accounts/employee(?:/)?$"
+    },
+    {
+      "page": "/accounts/manager",
+      "regex": "^/accounts/manager(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/accounts/manager(?:/)?$"
+    },
+    {
+      "page": "/benefits",
+      "regex": "^/benefits(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/benefits(?:/)?$"
+    },
+    {
+      "page": "/communication",
+      "regex": "^/communication(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/communication(?:/)?$"
+    },
+    {
+      "page": "/finance",
+      "regex": "^/finance(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/finance(?:/)?$"
+    },
+    {
+      "page": "/finance/accounts-payable",
+      "regex": "^/finance/accounts\\-payable(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/finance/accounts\\-payable(?:/)?$"
+    },
+    {
+      "page": "/finance/accounts-receivable",
+      "regex": "^/finance/accounts\\-receivable(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/finance/accounts\\-receivable(?:/)?$"
+    },
+    {
+      "page": "/finance/budgeting",
+      "regex": "^/finance/budgeting(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/finance/budgeting(?:/)?$"
+    },
+    {
+      "page": "/finance/expenses",
+      "regex": "^/finance/expenses(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/finance/expenses(?:/)?$"
+    },
+    {
+      "page": "/finance/general-ledger",
+      "regex": "^/finance/general\\-ledger(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/finance/general\\-ledger(?:/)?$"
+    },
+    {
+      "page": "/finance/payroll",
+      "regex": "^/finance/payroll(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/finance/payroll(?:/)?$"
+    },
+    {
+      "page": "/finance/tax-management",
+      "regex": "^/finance/tax\\-management(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/finance/tax\\-management(?:/)?$"
+    },
+    {
+      "page": "/hr",
+      "regex": "^/hr(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/hr(?:/)?$"
+    },
+    {
+      "page": "/hr/dashboard",
+      "regex": "^/hr/dashboard(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/hr/dashboard(?:/)?$"
+    },
+    {
+      "page": "/hr/documents",
+      "regex": "^/hr/documents(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/hr/documents(?:/)?$"
+    },
+    {
+      "page": "/hr/employee-dashboard",
+      "regex": "^/hr/employee\\-dashboard(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/hr/employee\\-dashboard(?:/)?$"
+    },
+    {
+      "page": "/hr/employees",
+      "regex": "^/hr/employees(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/hr/employees(?:/)?$"
+    },
+    {
+      "page": "/hr/onboarding",
+      "regex": "^/hr/onboarding(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/hr/onboarding(?:/)?$"
+    },
+    {
+      "page": "/hr/performance",
+      "regex": "^/hr/performance(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/hr/performance(?:/)?$"
+    },
+    {
+      "page": "/hr/recruitment",
+      "regex": "^/hr/recruitment(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/hr/recruitment(?:/)?$"
+    },
+    {
+      "page": "/learning",
+      "regex": "^/learning(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/learning(?:/)?$"
+    },
+    {
+      "page": "/login",
+      "regex": "^/login(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/login(?:/)?$"
+    },
+    {
+      "page": "/manager/profile",
+      "regex": "^/manager/profile(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/manager/profile(?:/)?$"
+    },
+    {
+      "page": "/skills",
+      "regex": "^/skills(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/skills(?:/)?$"
+    },
+    {
+      "page": "/team-calendar",
+      "regex": "^/team\\-calendar(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/team\\-calendar(?:/)?$"
+    },
+    {
+      "page": "/team-directory",
+      "regex": "^/team\\-directory(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/team\\-directory(?:/)?$"
+    },
+    {
+      "page": "/time-absence",
+      "regex": "^/time\\-absence(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/time\\-absence(?:/)?$"
+    },
+    {
+      "page": "/workstream",
+      "regex": "^/workstream(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/workstream(?:/)?$"
+    }
+  ],
+  "dataRoutes": [],
+  "rsc": {
+    "header": "rsc",
+    "varyHeader": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+    "prefetchHeader": "next-router-prefetch",
+    "didPostponeHeader": "x-nextjs-postponed",
+    "contentTypeHeader": "text/x-component",
+    "suffix": ".rsc",
+    "prefetchSegmentHeader": "next-router-segment-prefetch",
+    "prefetchSegmentSuffix": ".segment.rsc",
+    "prefetchSegmentDirSuffix": ".segments",
+    "clientParamParsing": false,
+    "dynamicRSCPrerender": false
+  },
+  "rewriteHeaders": {
+    "pathHeader": "x-nextjs-rewritten-path",
+    "queryHeader": "x-nextjs-rewritten-query"
+  }
+}

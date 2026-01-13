@@ -1,0 +1,3 @@
+module.exports=[55236,a=>{"use strict";var b=a.i(87924),c=a.i(72131),d=a.i(50944),e=a.i(11642);function f(){let{user:a,isLoading:f}=(0,e.useAuth)(),g=(0,d.useRouter)();return(0,c.useEffect)(()=>{!f&&a?"manager"===a.role?g.push("/hr/dashboard"):g.push("/hr/employee-dashboard"):f||a||g.push("/login")},[a,f,g]),(0,b.jsx)("div",{className:"flex items-center justify-center min-h-screen",children:(0,b.jsx)("div",{className:"animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"})})}a.s(["default",()=>f])}];
+
+//# sourceMappingURL=src_app_hr_page_tsx_1cf0db95._.js.map

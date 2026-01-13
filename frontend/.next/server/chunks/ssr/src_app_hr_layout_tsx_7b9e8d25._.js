@@ -1,0 +1,3 @@
+module.exports=[11304,a=>{"use strict";var b=a.i(87924),c=a.i(72131),d=a.i(45209),e=a.i(1129);function f({children:a}){let[f,g]=(0,c.useState)(!1);return(0,b.jsxs)("div",{className:"min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300",children:[(0,b.jsx)(d.Sidebar,{isOpen:f,onClose:()=>g(!1)}),(0,b.jsxs)("div",{className:"flex flex-col min-h-screen",children:[(0,b.jsx)(e.Header,{onMenuClick:()=>g(!0)}),(0,b.jsx)("main",{className:"flex-1 p-6 overflow-y-auto",children:a})]})]})}a.s(["default",()=>f])}];
+
+//# sourceMappingURL=src_app_hr_layout_tsx_7b9e8d25._.js.map

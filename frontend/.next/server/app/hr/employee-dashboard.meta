@@ -1,0 +1,16 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/hr/layout,_N_T_/hr/employee-dashboard/layout,_N_T_/hr/employee-dashboard/page,_N_T_/hr/employee-dashboard"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/hr/employee-dashboard/__PAGE__",
+    "/hr/employee-dashboard",
+    "/hr",
+    "/_index",
+    "/_head"
+  ]
+}

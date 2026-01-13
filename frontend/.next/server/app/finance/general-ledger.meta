@@ -1,0 +1,16 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/finance/layout,_N_T_/finance/general-ledger/layout,_N_T_/finance/general-ledger/page,_N_T_/finance/general-ledger"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/finance/general-ledger/__PAGE__",
+    "/finance/general-ledger",
+    "/finance",
+    "/_index",
+    "/_head"
+  ]
+}

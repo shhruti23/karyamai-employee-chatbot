@@ -1,0 +1,15 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/team-calendar/layout,_N_T_/team-calendar/page,_N_T_/team-calendar"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/team-calendar/__PAGE__",
+    "/team-calendar",
+    "/_index",
+    "/_head"
+  ]
+}
