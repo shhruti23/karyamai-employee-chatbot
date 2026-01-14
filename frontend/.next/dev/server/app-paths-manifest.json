@@ -1,7 +1,0 @@
-{
-  "/accounts/manager/page": "app/accounts/manager/page.js",
-  "/accounts/page": "app/accounts/page.js",
-  "/finance/accounts-payable/page": "app/finance/accounts-payable/page.js",
-  "/login/page": "app/login/page.js",
-  "/page": "app/page.js"
-}
