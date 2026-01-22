@@ -1,0 +1,890 @@
+/**
+ * API Configuration and Base Setup
+ */
+
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+
+interface ApiResponse<T> {
+    data?: T;
+    error?: string;
+}
+
+interface RequestOptions {
+    method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
+    body?: unknown;
+    headers?: Record<string, string>;
+}
+
+/**
+ * Get the auth token from localStorage
+ */
+function getAuthToken(): string | null {
+    if (typeof window !== 'undefined') {
+        return localStorage.getItem('karyam_auth_token');
+    }
+    return null;
+}
+
+/**
+ * Set the auth token in localStorage
+ */
+export function setAuthToken(token: string): void {
+    if (typeof window !== 'undefined') {
+        localStorage.setItem('karyam_auth_token', token);
+    }
+}
+
+/**
+ * Remove the auth token from localStorage
+ */
+export function removeAuthToken(): void {
+    if (typeof window !== 'undefined') {
+        localStorage.removeItem('karyam_auth_token');
+    }
+}
+
+/**
+ * Base API request function
+ */
+async function apiRequest<T>(
+    endpoint: string,
+    options: RequestOptions = {}
+): Promise<ApiResponse<T>> {
+    const { method = 'GET', body, headers = {} } = options;
+
+    const token = getAuthToken();
+
+    const requestHeaders: Record<string, string> = {
+        'Content-Type': 'application/json',
+        ...headers,
+    };
+
+    if (token) {
+        requestHeaders['Authorization'] = `Bearer ${token}`;
+    }
+
+    try {
+        const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+            method,
+            headers: requestHeaders,
+            body: body ? JSON.stringify(body) : undefined,
+        });
+
+        // Handle no content responses
+        if (response.status === 204) {
+            return { data: undefined };
+        }
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            return { error: data.detail || 'Something went wrong' };
+        }
+
+        return { data };
+    } catch (error) {
+        console.error('API Error:', error);
+        return { error: 'Network error. Please try again.' };
+    }
+}
+
+
+// ============== AUTH API ==============
+
+export interface LoginResponse {
+    access_token: string;
+    token_type: string;
+    user: User;
+}
+
+export interface User {
+    id: string;
+    email: string;
+    name: string;
+    role: 'manager' | 'employee' | 'admin';
+    department: string;
+    position?: string;
+    avatar?: string;
+}
+
+export const authApi = {
+    login: async (password: string): Promise<ApiResponse<LoginResponse>> => {
+        return apiRequest<LoginResponse>('/auth/login', {
+            method: 'POST',
+            body: { password },
+        });
+    },
+
+    logout: async (): Promise<ApiResponse<void>> => {
+        const response = await apiRequest<void>('/auth/logout', { method: 'POST' });
+        removeAuthToken();
+        return response;
+    },
+
+    getMe: async (): Promise<ApiResponse<User>> => {
+        return apiRequest<User>('/auth/me');
+    },
+
+    refreshToken: async (): Promise<ApiResponse<LoginResponse>> => {
+        return apiRequest<LoginResponse>('/auth/refresh', { method: 'POST' });
+    },
+
+    requestPasswordReset: async (email: string): Promise<ApiResponse<{ message: string }>> => {
+        return apiRequest('/auth/password-reset', {
+            method: 'POST',
+            body: { email },
+        });
+    },
+};
+
+
+// ============== EMPLOYEE API ==============
+
+export interface Employee {
+    id: string;
+    name: string;
+    email: string;
+    role: string;
+    department: string;
+    position?: string;
+    avatar?: string;
+    phone?: string;
+    location?: string;
+    status: 'available' | 'busy' | 'on-leave';
+    workload_level: 'low' | 'medium' | 'high' | 'overload';
+    workload_percentage: number;
+    active_tasks: number;
+    logged_hours: number;
+    attendance_percentage: number;
+}
+
+export interface EmployeeStats {
+    attendance_percentage: number;
+    performance_score: number;
+    tasks_completed: number;
+    tasks_in_progress: number;
+    logged_hours: number;
+}
+
+export const employeeApi = {
+    list: async (filters?: { department?: string; role?: string; status?: string }): Promise<ApiResponse<Employee[]>> => {
+        const params = new URLSearchParams();
+        if (filters?.department) params.append('department', filters.department);
+        if (filters?.role) params.append('role', filters.role);
+        if (filters?.status) params.append('status', filters.status);
+        const query = params.toString() ? `?${params.toString()}` : '';
+        return apiRequest<Employee[]>(`/employees${query}`);
+    },
+
+    get: async (id: string): Promise<ApiResponse<Employee>> => {
+        return apiRequest<Employee>(`/employees/${id}`);
+    },
+
+    create: async (employee: Omit<Employee, 'id'>): Promise<ApiResponse<Employee>> => {
+        return apiRequest<Employee>('/employees', {
+            method: 'POST',
+            body: employee,
+        });
+    },
+
+    update: async (id: string, employee: Partial<Employee>): Promise<ApiResponse<Employee>> => {
+        return apiRequest<Employee>(`/employees/${id}`, {
+            method: 'PUT',
+            body: employee,
+        });
+    },
+
+    delete: async (id: string): Promise<ApiResponse<void>> => {
+        return apiRequest<void>(`/employees/${id}`, { method: 'DELETE' });
+    },
+
+    getStats: async (id: string): Promise<ApiResponse<EmployeeStats>> => {
+        return apiRequest<EmployeeStats>(`/employees/${id}/stats`);
+    },
+};
+
+
+// ============== HR API ==============
+
+export interface PerformanceReview {
+    id: string;
+    employee_id: string;
+    employee_name: string;
+    reviewer_id: string;
+    reviewer_name: string;
+    period: string;
+    rating: number;
+    goals_met: number;
+    goals_total: number;
+    strengths: string[];
+    improvements: string[];
+    comments?: string;
+    status: 'draft' | 'submitted' | 'acknowledged';
+    created_at: string;
+    updated_at: string;
+}
+
+export interface Candidate {
+    id: string;
+    name: string;
+    email: string;
+    phone?: string;
+    position: string;
+    department: string;
+    status: 'applied' | 'screening' | 'interview' | 'offer' | 'hired' | 'rejected';
+    resume_url?: string;
+    notes?: string;
+    rating?: number;
+    applied_at: string;
+}
+
+export interface OnboardingChecklist {
+    id: string;
+    employee_id: string;
+    employee_name: string;
+    start_date: string;
+    tasks: OnboardingTask[];
+    progress: number;
+}
+
+export interface OnboardingTask {
+    id: string;
+    title: string;
+    description?: string;
+    assignee: string;
+    due_date: string;
+    status: 'pending' | 'in-progress' | 'completed';
+}
+
+export const hrApi = {
+    // Performance Reviews
+    listReviews: async (filters?: { employee_id?: string; status?: string }): Promise<ApiResponse<PerformanceReview[]>> => {
+        const params = new URLSearchParams();
+        if (filters?.employee_id) params.append('employee_id', filters.employee_id);
+        if (filters?.status) params.append('status', filters.status);
+        const query = params.toString() ? `?${params.toString()}` : '';
+        return apiRequest<PerformanceReview[]>(`/hr/reviews${query}`);
+    },
+
+    getReview: async (id: string): Promise<ApiResponse<PerformanceReview>> => {
+        return apiRequest<PerformanceReview>(`/hr/reviews/${id}`);
+    },
+
+    createReview: async (review: Omit<PerformanceReview, 'id' | 'created_at' | 'updated_at'>): Promise<ApiResponse<PerformanceReview>> => {
+        return apiRequest<PerformanceReview>('/hr/reviews', {
+            method: 'POST',
+            body: review,
+        });
+    },
+
+    updateReview: async (id: string, review: Partial<PerformanceReview>): Promise<ApiResponse<PerformanceReview>> => {
+        return apiRequest<PerformanceReview>(`/hr/reviews/${id}`, {
+            method: 'PUT',
+            body: review,
+        });
+    },
+
+    // Candidates
+    listCandidates: async (filters?: { department?: string; status?: string }): Promise<ApiResponse<Candidate[]>> => {
+        const params = new URLSearchParams();
+        if (filters?.department) params.append('department', filters.department);
+        if (filters?.status) params.append('status', filters.status);
+        const query = params.toString() ? `?${params.toString()}` : '';
+        return apiRequest<Candidate[]>(`/hr/candidates${query}`);
+    },
+
+    createCandidate: async (candidate: Omit<Candidate, 'id' | 'applied_at'>): Promise<ApiResponse<Candidate>> => {
+        return apiRequest<Candidate>('/hr/candidates', {
+            method: 'POST',
+            body: candidate,
+        });
+    },
+
+    updateCandidate: async (id: string, candidate: Partial<Candidate>): Promise<ApiResponse<Candidate>> => {
+        return apiRequest<Candidate>(`/hr/candidates/${id}`, {
+            method: 'PUT',
+            body: candidate,
+        });
+    },
+
+    // Onboarding
+    getOnboardingChecklists: async (): Promise<ApiResponse<OnboardingChecklist[]>> => {
+        return apiRequest<OnboardingChecklist[]>('/hr/onboarding');
+    },
+
+    updateOnboardingTask: async (taskId: string, status: OnboardingTask['status']): Promise<ApiResponse<{ message: string; task: OnboardingTask }>> => {
+        return apiRequest(`/hr/onboarding/tasks/${taskId}`, {
+            method: 'PUT',
+            body: { status },
+        });
+    },
+};
+
+
+// ============== FINANCE API ==============
+
+export interface GLAccount {
+    id: string;
+    code: string;
+    name: string;
+    type: 'Asset' | 'Liability' | 'Equity' | 'Revenue' | 'Expense';
+    balance: number;
+    currency: string;
+    status: 'Active' | 'Inactive';
+}
+
+export interface JournalEntry {
+    id: string;
+    date: string;
+    description: string;
+    debit_account: string;
+    credit_account: string;
+    amount: number;
+    reference: string;
+    status: 'Draft' | 'Posted' | 'Reversed';
+    created_by: string;
+}
+
+export interface Vendor {
+    id: string;
+    code: string;
+    name: string;
+    email: string;
+    phone?: string;
+    address?: string;
+    payment_terms: string;
+    balance: number;
+    status: 'Active' | 'Inactive';
+}
+
+export interface Customer {
+    id: string;
+    code: string;
+    name: string;
+    email: string;
+    phone?: string;
+    address?: string;
+    credit_limit: number;
+    balance: number;
+    status: 'Active' | 'Inactive';
+}
+
+export interface InvoiceItem {
+    description: string;
+    quantity: number;
+    unit_price: number;
+    total: number;
+}
+
+export interface Invoice {
+    id: string;
+    invoice_number: string;
+    type: 'Payable' | 'Receivable';
+    vendor_or_customer_id: string;
+    vendor_or_customer_name: string;
+    date: string;
+    due_date: string;
+    amount: number;
+    paid_amount: number;
+    status: 'Draft' | 'Pending' | 'Paid' | 'Overdue' | 'Cancelled';
+    items: InvoiceItem[];
+}
+
+export interface Payment {
+    id: string;
+    date: string;
+    vendor_id: string;
+    vendor_name: string;
+    invoice_id?: string;
+    invoice_number?: string;
+    amount: number;
+    method: 'Bank Transfer' | 'Check' | 'ACH' | 'Wire';
+    reference: string;
+    status: 'Pending' | 'Completed' | 'Failed';
+}
+
+export interface Budget {
+    id: string;
+    name: string;
+    fiscal_year: string;
+    department: string;
+    total_budget: number;
+    allocated: number;
+    spent: number;
+    status: 'Draft' | 'Approved' | 'Active' | 'Closed';
+    line_items: BudgetLineItem[];
+}
+
+export interface BudgetLineItem {
+    id: string;
+    category: string;
+    budgeted: number;
+    actual: number;
+}
+
+export interface Expense {
+    id: string;
+    employee_id: string;
+    employee_name: string;
+    date: string;
+    category: string;
+    description: string;
+    amount: number;
+    receipt?: string;
+    status: 'Draft' | 'Submitted' | 'Approved' | 'Rejected' | 'Reimbursed';
+    approved_by?: string;
+    approval_date?: string;
+    notes?: string;
+}
+
+export interface PayrollRecord {
+    id: string;
+    employee_id: string;
+    employee_name: string;
+    period: string;
+    basic_salary: number;
+    allowances: number;
+    deductions: number;
+    tax_withheld: number;
+    net_pay: number;
+    status: 'Draft' | 'Pending' | 'Paid';
+    payment_date?: string;
+}
+
+export interface TaxRecord {
+    id: string;
+    type: 'VAT' | 'Corporate' | 'Payroll' | 'GST';
+    period: string;
+    amount: number;
+    due_date: string;
+    status: 'Upcoming' | 'Paid' | 'Overdue';
+    payment_reference?: string;
+}
+
+export interface FinanceDashboardStats {
+    total_revenue: number;
+    total_expenses: number;
+    net_income: number;
+    accounts_receivable: number;
+    accounts_payable: number;
+    cash_balance: number;
+}
+
+export const financeApi = {
+    // Dashboard
+    getDashboardStats: async (): Promise<ApiResponse<FinanceDashboardStats>> => {
+        return apiRequest<FinanceDashboardStats>('/finance/dashboard-stats');
+    },
+
+    // GL Accounts
+    listGLAccounts: async (filters?: { type?: string; status?: string }): Promise<ApiResponse<GLAccount[]>> => {
+        const params = new URLSearchParams();
+        if (filters?.type) params.append('type', filters.type);
+        if (filters?.status) params.append('status', filters.status);
+        const query = params.toString() ? `?${params.toString()}` : '';
+        return apiRequest<GLAccount[]>(`/finance/gl/accounts${query}`);
+    },
+
+    createGLAccount: async (account: Omit<GLAccount, 'id'>): Promise<ApiResponse<GLAccount>> => {
+        return apiRequest<GLAccount>('/finance/gl/accounts', {
+            method: 'POST',
+            body: account,
+        });
+    },
+
+    updateGLAccount: async (id: string, account: Partial<GLAccount>): Promise<ApiResponse<GLAccount>> => {
+        return apiRequest<GLAccount>(`/finance/gl/accounts/${id}`, {
+            method: 'PUT',
+            body: account,
+        });
+    },
+
+    deleteGLAccount: async (id: string): Promise<ApiResponse<void>> => {
+        return apiRequest<void>(`/finance/gl/accounts/${id}`, { method: 'DELETE' });
+    },
+
+    // Journal Entries
+    listJournalEntries: async (status?: string): Promise<ApiResponse<JournalEntry[]>> => {
+        const query = status ? `?status=${status}` : '';
+        return apiRequest<JournalEntry[]>(`/finance/gl/journal-entries${query}`);
+    },
+
+    createJournalEntry: async (entry: Omit<JournalEntry, 'id'>): Promise<ApiResponse<JournalEntry>> => {
+        return apiRequest<JournalEntry>('/finance/gl/journal-entries', {
+            method: 'POST',
+            body: entry,
+        });
+    },
+
+    updateJournalEntry: async (id: string, entry: Partial<JournalEntry>): Promise<ApiResponse<JournalEntry>> => {
+        return apiRequest<JournalEntry>(`/finance/gl/journal-entries/${id}`, {
+            method: 'PUT',
+            body: entry,
+        });
+    },
+
+    // Vendors
+    listVendors: async (status?: string): Promise<ApiResponse<Vendor[]>> => {
+        const query = status ? `?status=${status}` : '';
+        return apiRequest<Vendor[]>(`/finance/vendors${query}`);
+    },
+
+    createVendor: async (vendor: Omit<Vendor, 'id'>): Promise<ApiResponse<Vendor>> => {
+        return apiRequest<Vendor>('/finance/vendors', {
+            method: 'POST',
+            body: vendor,
+        });
+    },
+
+    updateVendor: async (id: string, vendor: Partial<Vendor>): Promise<ApiResponse<Vendor>> => {
+        return apiRequest<Vendor>(`/finance/vendors/${id}`, {
+            method: 'PUT',
+            body: vendor,
+        });
+    },
+
+    // Customers
+    listCustomers: async (status?: string): Promise<ApiResponse<Customer[]>> => {
+        const query = status ? `?status=${status}` : '';
+        return apiRequest<Customer[]>(`/finance/customers${query}`);
+    },
+
+    createCustomer: async (customer: Omit<Customer, 'id'>): Promise<ApiResponse<Customer>> => {
+        return apiRequest<Customer>('/finance/customers', {
+            method: 'POST',
+            body: customer,
+        });
+    },
+
+    // Invoices
+    listPayableInvoices: async (status?: string): Promise<ApiResponse<Invoice[]>> => {
+        const query = status ? `?status=${status}` : '';
+        return apiRequest<Invoice[]>(`/finance/invoices/payable${query}`);
+    },
+
+    listReceivableInvoices: async (status?: string): Promise<ApiResponse<Invoice[]>> => {
+        const query = status ? `?status=${status}` : '';
+        return apiRequest<Invoice[]>(`/finance/invoices/receivable${query}`);
+    },
+
+    createInvoice: async (invoice: Omit<Invoice, 'id'>): Promise<ApiResponse<Invoice>> => {
+        return apiRequest<Invoice>('/finance/invoices', {
+            method: 'POST',
+            body: invoice,
+        });
+    },
+
+    // Payments
+    listPayments: async (): Promise<ApiResponse<Payment[]>> => {
+        return apiRequest<Payment[]>('/finance/payments');
+    },
+
+    recordPayment: async (payment: Omit<Payment, 'id'>): Promise<ApiResponse<Payment>> => {
+        return apiRequest<Payment>('/finance/payments', {
+            method: 'POST',
+            body: payment,
+        });
+    },
+
+    // Budgets
+    listBudgets: async (filters?: { department?: string; status?: string }): Promise<ApiResponse<Budget[]>> => {
+        const params = new URLSearchParams();
+        if (filters?.department) params.append('department', filters.department);
+        if (filters?.status) params.append('status', filters.status);
+        const query = params.toString() ? `?${params.toString()}` : '';
+        return apiRequest<Budget[]>(`/finance/budgets${query}`);
+    },
+
+    createBudget: async (budget: Omit<Budget, 'id'>): Promise<ApiResponse<Budget>> => {
+        return apiRequest<Budget>('/finance/budgets', {
+            method: 'POST',
+            body: budget,
+        });
+    },
+
+    updateBudget: async (id: string, budget: Partial<Budget>): Promise<ApiResponse<Budget>> => {
+        return apiRequest<Budget>(`/finance/budgets/${id}`, {
+            method: 'PUT',
+            body: budget,
+        });
+    },
+
+    // Expenses
+    listExpenses: async (filters?: { status?: string; employee_id?: string }): Promise<ApiResponse<Expense[]>> => {
+        const params = new URLSearchParams();
+        if (filters?.status) params.append('status', filters.status);
+        if (filters?.employee_id) params.append('employee_id', filters.employee_id);
+        const query = params.toString() ? `?${params.toString()}` : '';
+        return apiRequest<Expense[]>(`/finance/expenses${query}`);
+    },
+
+    createExpense: async (expense: Omit<Expense, 'id'>): Promise<ApiResponse<Expense>> => {
+        return apiRequest<Expense>('/finance/expenses', {
+            method: 'POST',
+            body: expense,
+        });
+    },
+
+    updateExpenseStatus: async (id: string, status: 'Approved' | 'Rejected', approvedBy: string, notes?: string): Promise<ApiResponse<Expense>> => {
+        return apiRequest<Expense>(`/finance/expenses/${id}/status`, {
+            method: 'PUT',
+            body: { status, approved_by: approvedBy, notes },
+        });
+    },
+
+    // Payroll
+    listPayroll: async (filters?: { period?: string; status?: string }): Promise<ApiResponse<PayrollRecord[]>> => {
+        const params = new URLSearchParams();
+        if (filters?.period) params.append('period', filters.period);
+        if (filters?.status) params.append('status', filters.status);
+        const query = params.toString() ? `?${params.toString()}` : '';
+        return apiRequest<PayrollRecord[]>(`/finance/payroll${query}`);
+    },
+
+    runPayroll: async (period: string, employeeIds?: string[]): Promise<ApiResponse<{ message: string; records: PayrollRecord[] }>> => {
+        return apiRequest('/finance/payroll/run', {
+            method: 'POST',
+            body: { period, employee_ids: employeeIds },
+        });
+    },
+
+    updatePayrollRecord: async (id: string, record: Partial<PayrollRecord>): Promise<ApiResponse<PayrollRecord>> => {
+        return apiRequest<PayrollRecord>(`/finance/payroll/${id}`, {
+            method: 'PUT',
+            body: record,
+        });
+    },
+
+    // Taxes
+    listTaxRecords: async (filters?: { type?: string; status?: string }): Promise<ApiResponse<TaxRecord[]>> => {
+        const params = new URLSearchParams();
+        if (filters?.type) params.append('type', filters.type);
+        if (filters?.status) params.append('status', filters.status);
+        const query = params.toString() ? `?${params.toString()}` : '';
+        return apiRequest<TaxRecord[]>(`/finance/taxes${query}`);
+    },
+
+    createTaxRecord: async (record: Omit<TaxRecord, 'id'>): Promise<ApiResponse<TaxRecord>> => {
+        return apiRequest<TaxRecord>('/finance/taxes', {
+            method: 'POST',
+            body: record,
+        });
+    },
+};
+
+
+// ============== WORKSTREAM API ==============
+
+export interface WorkstreamProject {
+    id: string;
+    name: string;
+    key: string;
+    color: string;
+    lead: string;
+    type: 'software' | 'business';
+}
+
+export interface TaskAssignee {
+    id: string;
+    name: string;
+    avatar: string;
+}
+
+export interface WorkstreamTask {
+    id: string;
+    key: string;
+    title: string;
+    description?: string;
+    type: 'story' | 'bug' | 'task' | 'subtask';
+    status: 'todo' | 'in-progress' | 'review' | 'done';
+    priority: 'highest' | 'high' | 'medium' | 'low' | 'lowest';
+    assignee?: TaskAssignee;
+    reporter: TaskAssignee;
+    project_id: string;
+    epic_id?: string;
+    sprint_id?: string;
+    story_points?: number;
+    due_date?: string;
+    labels?: string[];
+    created_at: string;
+    updated_at: string;
+    comments?: number;
+    attachments?: number;
+}
+
+export interface Sprint {
+    id: string;
+    name: string;
+    project_id: string;
+    start_date: string;
+    end_date: string;
+    status: 'active' | 'future' | 'completed';
+    goal?: string;
+}
+
+export interface Epic {
+    id: string;
+    name: string;
+    color: string;
+    project_id: string;
+}
+
+export interface SprintProgress {
+    total: number;
+    completed: number;
+    percentage: number;
+    by_status: Record<string, number>;
+}
+
+export interface TeamVelocity {
+    sprint_name: string;
+    completed_points: number;
+    status: string;
+}
+
+export const workstreamApi = {
+    // Projects
+    listProjects: async (): Promise<ApiResponse<WorkstreamProject[]>> => {
+        return apiRequest<WorkstreamProject[]>('/workstream/projects');
+    },
+
+    createProject: async (project: Omit<WorkstreamProject, 'id'>): Promise<ApiResponse<WorkstreamProject>> => {
+        return apiRequest<WorkstreamProject>('/workstream/projects', {
+            method: 'POST',
+            body: project,
+        });
+    },
+
+    // Tasks
+    listTasks: async (filters?: { project_id?: string; sprint_id?: string; assignee_id?: string; status?: string }): Promise<ApiResponse<WorkstreamTask[]>> => {
+        const params = new URLSearchParams();
+        if (filters?.project_id) params.append('project_id', filters.project_id);
+        if (filters?.sprint_id) params.append('sprint_id', filters.sprint_id);
+        if (filters?.assignee_id) params.append('assignee_id', filters.assignee_id);
+        if (filters?.status) params.append('status', filters.status);
+        const query = params.toString() ? `?${params.toString()}` : '';
+        return apiRequest<WorkstreamTask[]>(`/workstream/tasks${query}`);
+    },
+
+    getTask: async (id: string): Promise<ApiResponse<WorkstreamTask>> => {
+        return apiRequest<WorkstreamTask>(`/workstream/tasks/${id}`);
+    },
+
+    createTask: async (task: Omit<WorkstreamTask, 'id' | 'key' | 'created_at' | 'updated_at' | 'comments' | 'attachments'>): Promise<ApiResponse<WorkstreamTask>> => {
+        return apiRequest<WorkstreamTask>('/workstream/tasks', {
+            method: 'POST',
+            body: task,
+        });
+    },
+
+    updateTask: async (id: string, task: Partial<WorkstreamTask>): Promise<ApiResponse<WorkstreamTask>> => {
+        return apiRequest<WorkstreamTask>(`/workstream/tasks/${id}`, {
+            method: 'PUT',
+            body: task,
+        });
+    },
+
+    deleteTask: async (id: string): Promise<ApiResponse<void>> => {
+        return apiRequest<void>(`/workstream/tasks/${id}`, { method: 'DELETE' });
+    },
+
+    // Sprints
+    listSprints: async (filters?: { project_id?: string; status?: string }): Promise<ApiResponse<Sprint[]>> => {
+        const params = new URLSearchParams();
+        if (filters?.project_id) params.append('project_id', filters.project_id);
+        if (filters?.status) params.append('status', filters.status);
+        const query = params.toString() ? `?${params.toString()}` : '';
+        return apiRequest<Sprint[]>(`/workstream/sprints${query}`);
+    },
+
+    createSprint: async (sprint: Omit<Sprint, 'id'>): Promise<ApiResponse<Sprint>> => {
+        return apiRequest<Sprint>('/workstream/sprints', {
+            method: 'POST',
+            body: sprint,
+        });
+    },
+
+    // Epics
+    listEpics: async (projectId?: string): Promise<ApiResponse<Epic[]>> => {
+        const query = projectId ? `?project_id=${projectId}` : '';
+        return apiRequest<Epic[]>(`/workstream/epics${query}`);
+    },
+
+    // Reports
+    getSprintProgress: async (sprintId: string): Promise<ApiResponse<SprintProgress>> => {
+        return apiRequest<SprintProgress>(`/workstream/reports/sprint-progress?sprint_id=${sprintId}`);
+    },
+
+    getTeamVelocity: async (projectId: string): Promise<ApiResponse<TeamVelocity[]>> => {
+        return apiRequest<TeamVelocity[]>(`/workstream/reports/team-velocity?project_id=${projectId}`);
+    },
+};
+
+
+// ============== CALENDAR API ==============
+
+export interface CalendarEvent {
+    id: string;
+    title: string;
+    description?: string;
+    date: string;
+    start_time?: string;
+    end_time?: string;
+    type: 'holiday' | 'meeting' | 'deadline' | 'out-of-office';
+    attendees?: string[];
+}
+
+export interface TeamMember {
+    id: string;
+    name: string;
+    role: string;
+    department: string;
+    email: string;
+    phone?: string;
+    location?: string;
+    avatar?: string;
+    status: 'available' | 'busy' | 'on-leave';
+}
+
+export const calendarApi = {
+    listEvents: async (type?: string): Promise<ApiResponse<CalendarEvent[]>> => {
+        const query = type ? `?type=${type}` : '';
+        return apiRequest<CalendarEvent[]>(`/calendar/events${query}`);
+    },
+
+    createEvent: async (event: Omit<CalendarEvent, 'id'>): Promise<ApiResponse<CalendarEvent>> => {
+        return apiRequest<CalendarEvent>('/calendar/events', {
+            method: 'POST',
+            body: event,
+        });
+    },
+
+    getEvent: async (id: string): Promise<ApiResponse<CalendarEvent>> => {
+        return apiRequest<CalendarEvent>(`/calendar/events/${id}`);
+    },
+
+    deleteEvent: async (id: string): Promise<ApiResponse<void>> => {
+        return apiRequest<void>(`/calendar/events/${id}`, { method: 'DELETE' });
+    },
+};
+
+export const teamApi = {
+    getDirectory: async (department?: string): Promise<ApiResponse<TeamMember[]>> => {
+        const query = department ? `?department=${department}` : '';
+        return apiRequest<TeamMember[]>(`/team/directory${query}`);
+    },
+};
+
+
+// Export all APIs
+export const api = {
+    auth: authApi,
+    employees: employeeApi,
+    hr: hrApi,
+    finance: financeApi,
+    workstream: workstreamApi,
+    calendar: calendarApi,
+    team: teamApi,
+};
+
+export default api;

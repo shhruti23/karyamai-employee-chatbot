@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { authApi, setAuthToken, removeAuthToken, User as ApiUser } from '@/lib/api';
 
 // Define user roles
 export type UserRole = 'manager' | 'employee' | 'admin';
@@ -20,13 +21,16 @@ interface AuthContextType {
     isAuthenticated: boolean;
     isLoading: boolean;
     login: (role: UserRole) => void;
-    loginWithPassword: (password: string) => { success: boolean; error?: string };
+    loginWithPassword: (password: string) => Promise<{ success: boolean; error?: string }>;
+    loginWithApi: (password: string) => Promise<{ success: boolean; error?: string }>;
     logout: () => void;
+    useApiAuth: boolean;
+    setUseApiAuth: (value: boolean) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-// Accounts Team Users with passwords
+// Accounts Team Users with passwords (kept for fallback/demo)
 interface AccountsUser extends User {
     password: string;
 }
@@ -122,19 +126,35 @@ const MOCK_USERS: Record<UserRole, User> = {
 export function AuthProvider({ children }: { children: React.ReactNode }) {
     const [user, setUser] = useState<User | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [useApiAuth, setUseApiAuth] = useState(true);
 
     useEffect(() => {
         // Check for stored user on mount
         const storedUserId = localStorage.getItem('karyam_accounts_user');
-        if (storedUserId) {
+        const storedToken = localStorage.getItem('karyam_auth_token');
+
+        if (storedToken && useApiAuth) {
+            // Try to validate token with API
+            authApi.getMe().then(response => {
+                if (response.data) {
+                    setUser(response.data as User);
+                }
+                setIsLoading(false);
+            }).catch(() => {
+                removeAuthToken();
+                setIsLoading(false);
+            });
+        } else if (storedUserId) {
             const foundUser = ACCOUNTS_USERS.find(u => u.id === storedUserId);
             if (foundUser) {
                 const { password, ...userWithoutPassword } = foundUser;
                 setUser(userWithoutPassword);
             }
+            setIsLoading(false);
+        } else {
+            setIsLoading(false);
         }
-        setIsLoading(false);
-    }, []);
+    }, [useApiAuth]);
 
     const login = (role: UserRole) => {
         setIsLoading(true);
@@ -146,7 +166,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }, 500);
     };
 
-    const loginWithPassword = (password: string): { success: boolean; error?: string } => {
+    // Original local login (fallback)
+    const loginWithPassword = async (password: string): Promise<{ success: boolean; error?: string }> => {
         const upperPassword = password.toUpperCase().trim();
         const foundUser = ACCOUNTS_USERS.find(u => u.password === upperPassword);
 
@@ -160,14 +181,60 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return { success: false, error: 'Invalid password. Please try again.' };
     };
 
+    // API-based login
+    const loginWithApi = async (password: string): Promise<{ success: boolean; error?: string }> => {
+        setIsLoading(true);
+
+        try {
+            const response = await authApi.login(password);
+
+            if (response.error) {
+                setIsLoading(false);
+                return { success: false, error: response.error };
+            }
+
+            if (response.data) {
+                setAuthToken(response.data.access_token);
+                setUser(response.data.user as User);
+                localStorage.setItem('karyam_accounts_user', response.data.user.id);
+                setIsLoading(false);
+                return { success: true };
+            }
+
+            setIsLoading(false);
+            return { success: false, error: 'Unknown error occurred' };
+        } catch (error) {
+            setIsLoading(false);
+            // Fallback to local auth if API is not available
+            console.warn('API login failed, falling back to local auth');
+            return loginWithPassword(password);
+        }
+    };
+
     const logout = () => {
         setUser(null);
         localStorage.removeItem('karyam_accounts_user');
         localStorage.removeItem('karyam_demo_role');
+        removeAuthToken();
+
+        // Optionally call API logout
+        if (useApiAuth) {
+            authApi.logout().catch(console.error);
+        }
     };
 
     return (
-        <AuthContext.Provider value={{ user, isAuthenticated: !!user, isLoading, login, loginWithPassword, logout }}>
+        <AuthContext.Provider value={{
+            user,
+            isAuthenticated: !!user,
+            isLoading,
+            login,
+            loginWithPassword,
+            loginWithApi,
+            logout,
+            useApiAuth,
+            setUseApiAuth
+        }}>
             {children}
         </AuthContext.Provider>
     );

@@ -53,7 +53,7 @@ export default function LoginPage() {
         // Simulate slight delay for UX
         await new Promise(resolve => setTimeout(resolve, 500));
 
-        const result = loginWithPassword(password);
+        const result = await loginWithPassword(password);
 
         if (result.success) {
             // Redirect will be handled by the useEffect above, but we can also push here for immediate response
