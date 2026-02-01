@@ -1,28 +1,60 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { MainLayout } from '@/components/MainLayout';
 import { useFinance, Expense } from '@/contexts/FinanceContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     Plus, Search, Edit2, Trash2, X, ChevronRight, Receipt,
-    CheckCircle, Clock, XCircle, DollarSign, Filter
+    CheckCircle, Clock, XCircle, DollarSign, Filter, RefreshCw, AlertCircle, ExternalLink
 } from 'lucide-react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import RejectExpenseModal from '@/components/RejectExpenseModal';
 
 type TabType = 'my-expenses' | 'approvals';
 
 export default function ExpensesPage() {
     const { user } = useAuth();
-    const { expenses, addExpense, updateExpense, deleteExpense } = useFinance();
-    const [activeTab, setActiveTab] = useState<TabType>('my-expenses');
+    const searchParams = useSearchParams();
+    const { expenses, addExpense, updateExpense, deleteExpense, refreshFromApi, isLoading } = useFinance();
+    const [activeTab, setActiveTab] = useState<TabType>(() => {
+        const tab = searchParams.get('tab');
+        return (tab === 'approvals' || tab === 'my-expenses') ? tab : 'my-expenses';
+    });
     const [searchQuery, setSearchQuery] = useState('');
     const [statusFilter, setStatusFilter] = useState<string>('all');
     const [isExpenseModalOpen, setIsExpenseModalOpen] = useState(false);
     const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
+    const [rejectingExpense, setRejectingExpense] = useState<Expense | null>(null);
 
-    const isManager = user?.role === 'manager' || user?.role === 'admin';
+    const isFinanceManager = (user?.department === 'Finance' || user?.department === 'Accounts') && (user?.role === 'manager' || user?.role === 'admin') || user?.role === 'admin';
+
+    // Set default tab for finance managers
+    useEffect(() => {
+        if (isFinanceManager && !searchParams.get('tab')) {
+            setActiveTab('approvals');
+        }
+    }, [isFinanceManager, searchParams]);
+
+    // Auto-refresh when switching to approvals tab or on mount
+    useEffect(() => {
+        if (activeTab === 'approvals' || activeTab === 'my-expenses') {
+            refreshFromApi();
+        }
+    }, [activeTab]);
+
+    // Auto-refresh every 2 seconds when on approvals tab (for managers to see new requests in real-time)
+    useEffect(() => {
+        if (activeTab === 'approvals' && isFinanceManager) {
+            console.log('Starting real-time polling for expenses...');
+            const interval = setInterval(() => {
+                refreshFromApi();
+            }, 2000);
+            return () => clearInterval(interval);
+        }
+    }, [activeTab, isFinanceManager, refreshFromApi]);
 
     // Filter expenses based on tab
     const myExpenses = expenses.filter(e => e.employeeId === user?.id); // Current user's expenses
@@ -62,13 +94,15 @@ export default function ExpensesPage() {
         });
     };
 
-    const handleReject = (expenseId: string, notes: string) => {
+    const handleReject = (expenseId: string, rejectionReason: string, rejectionComment?: string) => {
         updateExpense(expenseId, {
             status: 'Rejected',
             approvedBy: user?.name,
             approvalDate: new Date().toISOString().split('T')[0],
-            notes
+            rejectionReason: rejectionReason as any,
+            rejectionComment
         });
+        setRejectingExpense(null);
     };
 
     const totalPending = myExpenses.filter(e => e.status === 'Submitted').reduce((sum, e) => sum + e.amount, 0);
@@ -101,6 +135,16 @@ export default function ExpensesPage() {
                         <motion.button
                             whileHover={{ scale: 1.02 }}
                             whileTap={{ scale: 0.98 }}
+                            onClick={() => refreshFromApi()}
+                            disabled={isLoading}
+                            className="flex items-center space-x-2 px-4 py-2.5 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl font-medium transition-colors disabled:opacity-50"
+                        >
+                            <RefreshCw className={`w-5 h-5 ${isLoading ? 'animate-spin' : ''}`} />
+                            <span>Refresh</span>
+                        </motion.button>
+                        <motion.button
+                            whileHover={{ scale: 1.02 }}
+                            whileTap={{ scale: 0.98 }}
                             onClick={() => { setEditingExpense(null); setIsExpenseModalOpen(true); }}
                             className="flex items-center space-x-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-medium shadow-lg shadow-emerald-500/25 transition-colors"
                         >
@@ -121,7 +165,7 @@ export default function ExpensesPage() {
                     >
                         My Expenses
                     </button>
-                    {isManager && (
+                    {isFinanceManager && (
                         <button
                             onClick={() => setActiveTab('approvals')}
                             className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center space-x-2 ${activeTab === 'approvals'
@@ -212,10 +256,12 @@ export default function ExpensesPage() {
                                                             </>
                                                         )}
                                                     </div>
-                                                    {expense.notes && expense.status === 'Rejected' && (
-                                                        <p className="mt-2 text-sm text-red-600 dark:text-red-400">
-                                                            Reason: {expense.notes}
-                                                        </p>
+                                                    {expense.status === 'Rejected' && (
+                                                        <div className="mt-2 text-sm text-red-600 dark:text-red-400">
+                                                            <p><span className="font-semibold">Reason:</span> {expense.rejectionReason}</p>
+                                                            {expense.rejectionComment && <p className="mt-1"><span className="font-semibold">Note:</span> {expense.rejectionComment}</p>}
+                                                            {expense.notes && <p className="mt-1 text-gray-500 italic">{expense.notes}</p>}
+                                                        </div>
                                                     )}
                                                 </div>
                                             </div>
@@ -244,13 +290,11 @@ export default function ExpensesPage() {
                                                             <motion.button
                                                                 whileHover={{ scale: 1.05 }}
                                                                 whileTap={{ scale: 0.95 }}
-                                                                onClick={() => {
-                                                                    const reason = prompt('Rejection reason:');
-                                                                    if (reason) handleReject(expense.id, reason);
-                                                                }}
-                                                                className="px-4 py-2 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-lg text-sm font-medium hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors"
+                                                                onClick={() => setRejectingExpense(expense)}
+                                                                className="px-4 py-2 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-lg text-sm font-medium hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors flex items-center space-x-2"
                                                             >
-                                                                Reject
+                                                                <XCircle className="w-4 h-4" />
+                                                                <span>Reject</span>
                                                             </motion.button>
                                                         </>
                                                     )}
@@ -293,6 +337,17 @@ export default function ExpensesPage() {
                         setIsExpenseModalOpen(false);
                         setEditingExpense(null);
                     }}
+                />
+                <RejectExpenseModal
+                    isOpen={!!rejectingExpense}
+                    onClose={() => setRejectingExpense(null)}
+                    onReject={(reason, comment) => rejectingExpense && handleReject(rejectingExpense.id, reason, comment)}
+                    expense={rejectingExpense ? {
+                        description: rejectingExpense.description,
+                        amount: rejectingExpense.amount,
+                        employeeName: rejectingExpense.employeeName,
+                        category: rejectingExpense.category
+                    } : { description: '', amount: 0, employeeName: '', category: '' }}
                 />
             </div>
         </MainLayout>
@@ -360,6 +415,33 @@ function ExpenseModal({ isOpen, onClose, expense, categories, currentUser, onSav
                             <div className="relative">
                                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">$</span>
                                 <input type="number" step="0.01" value={formData.amount || ''} onChange={(e) => setFormData({ ...formData, amount: parseFloat(e.target.value) })} className="w-full pl-8 pr-4 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white" placeholder="0.00" required />
+                            </div>
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Receipt</label>
+                            <div className="flex items-center space-x-2">
+                                <label className={`flex items-center justify-center px-4 py-2.5 border rounded-xl text-sm cursor-pointer transition-colors w-full ${formData.receiptUrl ? 'bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-900/20 dark:border-emerald-900/50 dark:text-emerald-400' : 'bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'}`}>
+                                    <Receipt className="w-4 h-4 mr-2" />
+                                    <span className="truncate">{formData.receiptUrl ? 'Receipt Attached (Click to Change)' : 'Upload Receipt (Image/PDF)'}</span>
+                                    <input
+                                        type="file"
+                                        accept="image/*,.pdf"
+                                        className="hidden"
+                                        onChange={(e) => {
+                                            const file = e.target.files?.[0];
+                                            if (file) {
+                                                // Create a fake URL for display/submission since we don't have a real upload endpoint yet
+                                                const fakeUrl = URL.createObjectURL(file);
+                                                setFormData({ ...formData, receiptUrl: fakeUrl });
+                                            }
+                                        }}
+                                    />
+                                </label>
+                                {formData.receiptUrl && (
+                                    <a href={formData.receiptUrl} target="_blank" rel="noreferrer" className="p-2.5 bg-gray-100 dark:bg-gray-800 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400">
+                                        <ExternalLink className="w-5 h-5" />
+                                    </a>
+                                )}
                             </div>
                         </div>
                         <div className="flex space-x-3 pt-4">

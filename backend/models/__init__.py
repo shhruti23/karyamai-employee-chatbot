@@ -3,3 +3,9 @@ from .employee import Employee, PerformanceReview, Candidate, OnboardingChecklis
 from .finance import GLAccount, JournalEntry, Vendor, Customer, Invoice, InvoiceItem, Payment, Budget, BudgetLineItem, Expense, PayrollRecord, TaxRecord
 from .workstream import Project, Epic, Sprint, Task
 from .calendar import CalendarEvent
+from .notification import Notification
+from .interview import InterviewSlot, InterviewRequest
+from .job import JobPosting
+from .document import Document
+from .leave import LeaveRequest
+

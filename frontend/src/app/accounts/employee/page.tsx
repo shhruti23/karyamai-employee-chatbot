@@ -12,6 +12,9 @@ import {
     Briefcase, Calendar, Target, Star
 } from 'lucide-react';
 import Link from 'next/link';
+import {
+    AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
+} from 'recharts';
 
 export default function EmployeeDashboard() {
     const router = useRouter();
@@ -56,53 +59,47 @@ export default function EmployeeDashboard() {
     };
 
     // Generate personalized tasks based on employee position
-    const getPersonalizedTasks = () => {
-        const tasks = {
-            'Senior Accountant': [
-                { title: 'Review Q4 Financial Statements', status: 'In Progress', priority: 'High' },
-                { title: 'Prepare Monthly Reconciliation', status: 'Pending', priority: 'Medium' },
-                { title: 'Update Chart of Accounts', status: 'Completed', priority: 'Low' },
-            ],
-            'Financial Analyst': [
-                { title: 'Complete Budget Variance Analysis', status: 'In Progress', priority: 'High' },
-                { title: 'Prepare Cash Flow Forecast', status: 'Pending', priority: 'High' },
-                { title: 'Review Expense Trends Report', status: 'Completed', priority: 'Medium' },
-            ],
-            'Accounts Clerk': [
-                { title: 'Process Vendor Invoices', status: 'In Progress', priority: 'High' },
-                { title: 'Update Payment Records', status: 'Pending', priority: 'Medium' },
-                { title: 'File Expense Receipts', status: 'Completed', priority: 'Low' },
-            ],
-        };
-        return tasks[user.position as keyof typeof tasks] || tasks['Accounts Clerk'];
-    };
-
-    const myTasks = getPersonalizedTasks();
+    const expenseData = [
+        { month: 'Jul', amount: 1200 },
+        { month: 'Aug', amount: 1900 },
+        { month: 'Sep', amount: 1600 },
+        { month: 'Oct', amount: 2100 },
+        { month: 'Nov', amount: 1800 },
+        { month: 'Dec', amount: 2400 },
+    ];
 
     return (
         <MainLayout>
             <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-blue-50/30 dark:from-gray-900 dark:via-gray-900 dark:to-blue-900/10 p-6">
-                {/* Header with Profile */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
-                    <div className="flex items-center space-x-4">
+                {/* Wellbeing / Welcome Header */}
+                <div className="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-2xl p-8 text-white relative overflow-hidden shadow-lg mb-8">
+                    <div className="relative z-10 flex items-center space-x-6">
+                        <img
+                            src={user.avatar || "https://ui-avatars.com/api/?name=" + user.name + "&background=random"}
+                            alt="Profile"
+                            className="w-20 h-20 rounded-full border-4 border-white/20 shadow-xl"
+                        />
                         <div>
                             <motion.h1
                                 initial={{ opacity: 0, x: -20 }}
                                 animate={{ opacity: 1, x: 0 }}
-                                className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white"
+                                className="text-3xl font-bold mb-2"
                             >
-                                Hello, {user.name.split(' ')[0]}! 👋
+                                Hello, {user.name.split(' ')[0]}!
                             </motion.h1>
                             <motion.p
                                 initial={{ opacity: 0, x: -20 }}
                                 animate={{ opacity: 1, x: 0 }}
                                 transition={{ delay: 0.1 }}
-                                className="text-gray-500 dark:text-gray-400"
+                                className="text-blue-100 text-lg"
                             >
                                 {user.position} • {user.department} Department
                             </motion.p>
                         </div>
                     </div>
+                    {/* Decorative circles */}
+                    <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
+                    <div className="absolute bottom-0 left-0 -ml-16 -mb-16 w-48 h-48 bg-black/10 rounded-full blur-3xl"></div>
                 </div>
 
                 {/* Personal Stats */}
@@ -111,7 +108,7 @@ export default function EmployeeDashboard() {
                         { label: 'Total Expensed', value: formatCurrency(totalExpensed), icon: Receipt, color: 'blue', sublabel: 'This quarter' },
                         { label: 'Pending Expenses', value: pendingExpenses.length, icon: Clock, color: 'amber', sublabel: 'awaiting approval' },
                         { label: 'Approved', value: approvedExpenses.length, icon: CheckCircle, color: 'emerald', sublabel: 'expenses' },
-                        { label: 'Tasks Due', value: myTasks.filter(t => t.status !== 'Completed').length, icon: Target, color: 'purple', sublabel: 'this week' },
+                        { label: 'Rejected', value: myExpenses.filter(e => e.status === 'Rejected').length, icon: LogOut, color: 'red', sublabel: 'returned' },
                     ].map((stat, i) => (
                         <motion.div
                             key={stat.label}
@@ -136,54 +133,55 @@ export default function EmployeeDashboard() {
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     {/* My Tasks */}
+                    {/* Expense Analysis Chart */}
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.4 }}
                         className="lg:col-span-2 bg-white dark:bg-gray-800 rounded-2xl p-6 border border-gray-100 dark:border-gray-700 shadow-sm"
                     >
-                        <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-                            <Briefcase className="w-5 h-5 text-blue-500" />
-                            My Tasks
+                        <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
+                            <TrendingUp className="w-5 h-5 text-blue-500" />
+                            Expense Analysis
                         </h2>
-                        <div className="space-y-3">
-                            {myTasks.map((task, i) => (
-                                <motion.div
-                                    key={task.title}
-                                    initial={{ opacity: 0, x: -20 }}
-                                    animate={{ opacity: 1, x: 0 }}
-                                    transition={{ delay: 0.5 + i * 0.1 }}
-                                    className={`flex items-center justify-between p-4 rounded-xl border transition-colors ${task.status === 'Completed'
-                                        ? 'bg-emerald-50/50 dark:bg-emerald-900/10 border-emerald-100 dark:border-emerald-900/30'
-                                        : task.status === 'In Progress'
-                                            ? 'bg-blue-50/50 dark:bg-blue-900/10 border-blue-100 dark:border-blue-900/30'
-                                            : 'bg-gray-50 dark:bg-gray-700/30 border-gray-100 dark:border-gray-700'
-                                        }`}
-                                >
-                                    <div className="flex items-center space-x-3">
-                                        <div className={`w-3 h-3 rounded-full ${task.status === 'Completed' ? 'bg-emerald-500' :
-                                            task.status === 'In Progress' ? 'bg-blue-500' : 'bg-gray-400'
-                                            }`}></div>
-                                        <div>
-                                            <p className={`font-medium ${task.status === 'Completed'
-                                                ? 'text-gray-500 dark:text-gray-400 line-through'
-                                                : 'text-gray-900 dark:text-white'
-                                                }`}>
-                                                {task.title}
-                                            </p>
-                                            <p className="text-xs text-gray-500 dark:text-gray-400">{task.status}</p>
-                                        </div>
-                                    </div>
-                                    <span className={`text-xs font-medium px-2 py-1 rounded-lg ${task.priority === 'High'
-                                        ? 'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400'
-                                        : task.priority === 'Medium'
-                                            ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400'
-                                            : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400'
-                                        }`}>
-                                        {task.priority}
-                                    </span>
-                                </motion.div>
-                            ))}
+                        <div className="h-72">
+                            <ResponsiveContainer width="100%" height="100%">
+                                <AreaChart data={expenseData}>
+                                    <defs>
+                                        <linearGradient id="colorAmount" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
+                                            <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                                        </linearGradient>
+                                    </defs>
+                                    <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
+                                    <XAxis
+                                        dataKey="month"
+                                        stroke="#9ca3af"
+                                        fontSize={12}
+                                        tickLine={false}
+                                        axisLine={false}
+                                    />
+                                    <YAxis
+                                        stroke="#9ca3af"
+                                        fontSize={12}
+                                        tickLine={false}
+                                        axisLine={false}
+                                        tickFormatter={(value) => `$${value}`}
+                                    />
+                                    <Tooltip
+                                        formatter={(value: number) => [`$${value}`, 'Amount']}
+                                        contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '8px', color: '#fff' }}
+                                    />
+                                    <Area
+                                        type="monotone"
+                                        dataKey="amount"
+                                        stroke="#3b82f6"
+                                        strokeWidth={2}
+                                        fillOpacity={1}
+                                        fill="url(#colorAmount)"
+                                    />
+                                </AreaChart>
+                            </ResponsiveContainer>
                         </div>
                     </motion.div>
 
@@ -239,32 +237,7 @@ export default function EmployeeDashboard() {
                 </div>
 
                 {/* Quick Links */}
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.7 }}
-                    className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4"
-                >
-                    {[
-                        { label: 'My Expenses', href: '/finance/expenses', icon: Receipt, color: 'orange' },
-                        { label: 'Time Off', href: '/time-absence', icon: Calendar, color: 'blue' },
-                        { label: 'My Tasks', href: '/workstream', icon: Target, color: 'purple' },
-                        { label: 'Learning', href: '/learning', icon: Star, color: 'emerald' },
-                    ].map((link) => (
-                        <Link
-                            key={link.label}
-                            href={link.href}
-                            className={`flex items-center space-x-3 p-4 rounded-xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 hover:shadow-md transition-all group`}
-                        >
-                            <div className={`p-2 rounded-lg bg-${link.color}-50 dark:bg-${link.color}-900/20`}>
-                                <link.icon className={`w-5 h-5 text-${link.color}-600 dark:text-${link.color}-400`} />
-                            </div>
-                            <span className="font-medium text-gray-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
-                                {link.label}
-                            </span>
-                        </Link>
-                    ))}
-                </motion.div>
+
             </div>
         </MainLayout>
     );

@@ -156,6 +156,96 @@ This document outlines the API endpoints implemented for the Karyam.ai backend.
 | **DELETE** | `/calendar/events/{id}` | Delete a calendar event | Yes |
 | **GET** | `/team/directory` | Public team directory (simplified view) | Yes |
 
+## 6. Notifications
+
+| Method | Endpoint | Purpose | Auth Required |
+| :--- | :--- | :--- | :--- |
+| **GET** | `/notifications` | List notifications for current user (query: unread_only) | Yes |
+| **GET** | `/notifications/unread-count` | Get count of unread notifications | Yes |
+| **PUT** | `/notifications/{id}/read` | Mark a notification as read | Yes |
+| **PUT** | `/notifications/mark-all-read` | Mark all notifications as read | Yes |
+| **DELETE** | `/notifications/{id}` | Delete a notification | Yes |
+
+### Notification Types
+- `expense_approved` - When an expense is approved by manager
+- `expense_rejected` - When an expense is rejected by manager
+- `interview_request` - When an interview request is sent to a potential interviewer
+- `interview_scheduled` - When an interview is successfully scheduled
+- `info` - General information notifications
+
+## 7. Interviews (Automated Interviewer Allocation)
+
+This module automates the process of scheduling interviews by matching shortlisted candidates with qualified employees based on skills and interview levels.
+
+### HR / Candidate Endpoints
+| Method | Endpoint | Purpose | Auth Required |
+| :--- | :--- | :--- | :--- |
+| **GET** | `/interviews/candidates/{id}/match-interviewers` | Preview qualified interviewers for a candidate | Yes |
+| **POST** | `/interviews/candidates/{id}/slots` | Submit preferred interview time slots | Yes |
+| **GET** | `/interviews/candidates/{id}/slots` | Get all interview slots for a candidate | Yes |
+
+### Employee / Interviewer Endpoints
+| Method | Endpoint | Purpose | Auth Required |
+| :--- | :--- | :--- | :--- |
+| **GET** | `/interviews/requests` | List pending interview requests for logged-in user | Yes |
+| **POST** | `/interviews/requests/{id}/accept` | Accept an interview request (first-come-first-served) | Yes |
+| **POST** | `/interviews/requests/{id}/decline` | Decline an interview request | Yes |
+| **GET** | `/interviews/upcoming` | List scheduled interviews for logged-in interviewer | Yes |
+| **PUT** | `/interviews/{id}/complete` | Mark an interview as completed | Yes |
+| **PUT** | `/interviews/{id}/cancel` | Cancel an interview slot | Yes |
+
+### Workflow
+1. **Add Skills to Candidate**: HR sets required skills and interview level on candidate profile
+2. **Submit Time Slots**: HR selects preferred interview times for the candidate
+3. **Automatic Broadcast**: System finds qualified interviewers and sends them requests
+4. **Accept/Decline**: Interviewers see requests on their dashboard and can accept or decline
+5. **First Wins**: First interviewer to accept gets the slot; others' requests expire
+6. **Calendar Integration**: Accepted interviews create calendar events with meet links
+
+### Required Employee Fields for Interviewing
+- `skills` - Comma-separated list of skills (e.g., "Python,React,SQL")
+- `interview_level` - Level (e.g., "L1", "L2", "Senior", "Lead", "Manager")
+- `is_interviewer` - Boolean flag to enable interviewing capability
+
+### Submit Slots Request
+```json
+{
+    "slots": [
+        {
+            "start_time": "2026-01-28T10:00:00",
+            "end_time": "2026-01-28T11:00:00"
+        },
+        {
+            "start_time": "2026-01-28T14:00:00",
+            "end_time": "2026-01-28T15:00:00"
+        }
+    ]
+}
+```
+
+### Interview Request Response
+```json
+{
+    "id": "request-uuid",
+    "slot_id": "slot-uuid",
+    "employee_id": "emp-uuid",
+    "status": "pending",
+    "created_at": "2026-01-26T10:30:00",
+    "slot": {
+        "id": "slot-uuid",
+        "candidate_id": "cand-uuid",
+        "start_time": "2026-01-28T10:00:00",
+        "end_time": "2026-01-28T11:00:00",
+        "status": "proposed",
+        "candidate_name": "John Doe"
+    },
+    "candidate_name": "John Doe",
+    "candidate_skills": "Python,React",
+    "candidate_position": "Software Engineer"
+}
+```
+
+
 ## Authentication
 
 All protected endpoints require a Bearer token in the Authorization header:

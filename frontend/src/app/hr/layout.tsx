@@ -16,7 +16,7 @@ export default function HRLayout({
             <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
             <div className="flex flex-col min-h-screen">
                 <Header onMenuClick={() => setIsSidebarOpen(true)} />
-                <main className="flex-1 p-6 overflow-y-auto">
+                <main className="flex-1 p-6">
                     {children}
                 </main>
             </div>

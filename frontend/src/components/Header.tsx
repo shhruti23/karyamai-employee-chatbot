@@ -1,13 +1,14 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Search, Bell, Menu, User, Settings, LogOut, Shield, ChevronDown } from 'lucide-react';
+import { Search, Bell, Menu, User, Settings, LogOut, Shield, ChevronDown, CheckCircle, XCircle, Info } from 'lucide-react';
 import { Avatar } from './ui/Avatar';
 import { useTheme } from 'next-themes';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
+import { notificationApi, Notification } from '@/lib/api';
 
 interface HeaderProps {
   onMenuClick: () => void;
@@ -24,12 +25,95 @@ export function Header({
   const settingsRef = React.useRef<HTMLDivElement>(null);
   const notificationsRef = React.useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
 
   // Avoid hydration mismatch
   useEffect(() => {
     setMounted(true);
   }, []);
 
+  // Fetch notifications
+  const fetchNotifications = async () => {
+    if (!isAuthenticated) return;
+    try {
+      const [notifRes, countRes] = await Promise.all([
+        notificationApi.list(),
+        notificationApi.getUnreadCount()
+      ]);
+      if (notifRes.data) {
+        setNotifications(notifRes.data);
+      }
+      if (countRes.data) {
+        setUnreadCount(countRes.data.count);
+      }
+    } catch (error) {
+      console.error('Failed to fetch notifications:', error);
+    }
+  };
+
+  // Fetch notifications on mount and periodically
+  useEffect(() => {
+    if (isAuthenticated) {
+      fetchNotifications();
+      // Refresh notifications every 30 seconds
+      const interval = setInterval(fetchNotifications, 30000);
+      return () => clearInterval(interval);
+    }
+  }, [isAuthenticated]);
+
+  // Format time ago
+  const formatTimeAgo = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMins / 60);
+    const diffDays = Math.floor(diffHours / 24);
+
+    if (diffMins < 1) return 'Just now';
+    if (diffMins < 60) return `${diffMins}m ago`;
+    if (diffHours < 24) return `${diffHours}h ago`;
+    return `${diffDays}d ago`;
+  };
+
+  // Get notification icon based on type
+  const getNotificationIcon = (type: string) => {
+    switch (type) {
+      case 'expense_approved':
+        return <CheckCircle className="w-4 h-4 text-emerald-500" />;
+      case 'expense_rejected':
+        return <XCircle className="w-4 h-4 text-red-500" />;
+      default:
+        return <Info className="w-4 h-4 text-blue-500" />;
+    }
+  };
+
+  // Handle mark all as read
+  const handleMarkAllRead = async () => {
+    try {
+      await notificationApi.markAllAsRead();
+      setNotifications(prev => prev.map(n => ({ ...n, is_read: true })));
+      setUnreadCount(0);
+    } catch (error) {
+      console.error('Failed to mark all as read:', error);
+    }
+  };
+
+  // Handle mark single notification as read
+  const handleMarkAsRead = async (id: string) => {
+    try {
+      await notificationApi.markAsRead(id);
+      setNotifications(prev => prev.map(n =>
+        n.id === id ? { ...n, is_read: true } : n
+      ));
+      setUnreadCount(prev => Math.max(0, prev - 1));
+    } catch (error) {
+      console.error('Failed to mark notification as read:', error);
+    }
+  };
+
+  // Handle click outside to close dropdowns
   React.useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (settingsRef.current && !settingsRef.current.contains(event.target as Node)) {
@@ -48,14 +132,8 @@ export function Header({
   const handleSignOut = () => {
     setIsSettingsOpen(false);
     logout();
-    router.push('/login');
+    window.location.href = 'http://localhost:5173';
   };
-
-  const notifications = [
-    { id: 1, title: 'New Task Assignment', message: 'Alex Chen completed task "Auth Flow"', time: '10m ago', unread: true },
-    { id: 2, title: 'Meeting Reminder', message: 'Team Standup in 15 minutes', time: '15m ago', unread: true },
-    { id: 3, title: 'System Alert', message: 'High server load detected', time: '1h ago', unread: false },
-  ];
 
   // Determine display name and role
   const displayName = user?.name || 'Guest';
@@ -97,25 +175,59 @@ export function Header({
             className="relative p-2 text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800 rounded-xl transition-colors"
           >
             <Bell className="w-5 h-5" />
-            <span className="absolute top-2 right-2.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white dark:border-gray-900"></span>
+            {unreadCount > 0 && (
+              <span className="absolute top-1 right-1 min-w-[18px] h-[18px] bg-red-500 rounded-full border-2 border-white dark:border-gray-900 text-[10px] text-white font-bold flex items-center justify-center">
+                {unreadCount > 9 ? '9+' : unreadCount}
+              </span>
+            )}
           </button>
 
           {isNotificationsOpen && (
-            <div className="absolute right-0 mt-2 w-80 bg-white dark:bg-gray-900 rounded-xl shadow-xl border border-gray-200 dark:border-gray-800 py-2 z-50 animate-in fade-in slide-in-from-top-2">
+            <div className="absolute right-0 mt-2 w-96 bg-white dark:bg-gray-900 rounded-xl shadow-xl border border-gray-200 dark:border-gray-800 py-2 z-50 animate-in fade-in slide-in-from-top-2">
               <div className="px-4 py-2 border-b border-gray-100 dark:border-gray-800 flex justify-between items-center">
                 <h3 className="font-semibold text-gray-900 dark:text-gray-100">Notifications</h3>
-                <span className="text-xs text-blue-600 dark:text-blue-400 font-medium cursor-pointer">Mark all read</span>
+                {unreadCount > 0 && (
+                  <button
+                    onClick={handleMarkAllRead}
+                    className="text-xs text-blue-600 dark:text-blue-400 font-medium hover:underline"
+                  >
+                    Mark all read
+                  </button>
+                )}
               </div>
-              <div className="max-h-64 overflow-y-auto">
-                {notifications.map(notif => (
-                  <div key={notif.id} className={`px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-800/50 cursor-pointer transition-colors ${notif.unread ? 'bg-blue-50/30 dark:bg-blue-900/10' : ''}`}>
-                    <div className="flex justify-between items-start mb-1">
-                      <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{notif.title}</p>
-                      <span className="text-[10px] text-gray-400">{notif.time}</span>
-                    </div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-2">{notif.message}</p>
+              <div className="max-h-80 overflow-y-auto">
+                {notifications.length === 0 ? (
+                  <div className="px-4 py-8 text-center text-gray-500 dark:text-gray-400">
+                    <Bell className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                    <p className="text-sm">No notifications yet</p>
                   </div>
-                ))}
+                ) : (
+                  notifications.map(notif => (
+                    <div
+                      key={notif.id}
+                      onClick={() => !notif.is_read && handleMarkAsRead(notif.id)}
+                      className={`px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-800/50 cursor-pointer transition-colors ${!notif.is_read ? 'bg-blue-50/50 dark:bg-blue-900/20' : ''}`}
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="mt-0.5">
+                          {getNotificationIcon(notif.type)}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex justify-between items-start mb-1">
+                            <p className={`text-sm font-medium ${!notif.is_read ? 'text-gray-900 dark:text-gray-100' : 'text-gray-600 dark:text-gray-400'}`}>
+                              {notif.title}
+                            </p>
+                            <span className="text-[10px] text-gray-400 ml-2 whitespace-nowrap">{formatTimeAgo(notif.created_at)}</span>
+                          </div>
+                          <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-2">{notif.message}</p>
+                        </div>
+                        {!notif.is_read && (
+                          <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
+                        )}
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
           )}

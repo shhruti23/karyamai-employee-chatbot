@@ -1,8 +1,9 @@
+import uuid
 from typing import Optional, List
 from sqlmodel import Field, SQLModel, Relationship
 
 class GLAccount(SQLModel, table=True):
-    id: str = Field(primary_key=True)
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()), primary_key=True)
     code: str = Field(index=True)
     name: str
     type: str # Asset, Liability, etc.
@@ -11,7 +12,7 @@ class GLAccount(SQLModel, table=True):
     status: str = "Active"
 
 class JournalEntry(SQLModel, table=True):
-    id: str = Field(primary_key=True)
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()), primary_key=True)
     date: str
     description: str
     debit_account: str
@@ -22,7 +23,7 @@ class JournalEntry(SQLModel, table=True):
     created_by: str
 
 class Vendor(SQLModel, table=True):
-    id: str = Field(primary_key=True)
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()), primary_key=True)
     code: str
     name: str
     email: str
@@ -33,7 +34,7 @@ class Vendor(SQLModel, table=True):
     status: str = "Active"
 
 class Customer(SQLModel, table=True):
-    id: str = Field(primary_key=True)
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()), primary_key=True)
     code: str
     name: str
     email: str
@@ -44,7 +45,7 @@ class Customer(SQLModel, table=True):
     status: str = "Active"
 
 class Invoice(SQLModel, table=True):
-    id: str = Field(primary_key=True)
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()), primary_key=True)
     invoice_number: str
     type: str # Payable, Receivable
     vendor_or_customer_id: str
@@ -68,7 +69,7 @@ class InvoiceItem(SQLModel, table=True):
     invoice: Optional[Invoice] = Relationship(back_populates="items")
 
 class Payment(SQLModel, table=True):
-    id: str = Field(primary_key=True)
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()), primary_key=True)
     date: str
     vendor_id: str
     vendor_name: str
@@ -80,7 +81,7 @@ class Payment(SQLModel, table=True):
     status: str = "Pending"
 
 class Budget(SQLModel, table=True):
-    id: str = Field(primary_key=True)
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()), primary_key=True)
     name: str
     fiscal_year: str
     department: str
@@ -92,7 +93,7 @@ class Budget(SQLModel, table=True):
     line_items: List["BudgetLineItem"] = Relationship(back_populates="budget")
 
 class BudgetLineItem(SQLModel, table=True):
-    id: str = Field(primary_key=True)
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()), primary_key=True)
     budget_id: str = Field(foreign_key="budget.id")
     category: str
     budgeted: float
@@ -101,21 +102,27 @@ class BudgetLineItem(SQLModel, table=True):
     budget: Optional[Budget] = Relationship(back_populates="line_items")
 
 class Expense(SQLModel, table=True):
-    id: str = Field(primary_key=True)
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()), primary_key=True)
     employee_id: str
     employee_name: str
     date: str
     category: str
     description: str
     amount: float
-    receipt: Optional[str] = None
+    receipt: Optional[str] = None  # Legacy field
+    receipt_url: Optional[str] = None  # New field for uploaded receipts
+    department: Optional[str] = None  # Employee's department
     status: str = "Draft"
+    submitted_date: Optional[str] = None  # When submitted (Draft -> Submitted)
     approved_by: Optional[str] = None
     approval_date: Optional[str] = None
-    notes: Optional[str] = None
+    rejection_reason: Optional[str] = None  # Predefined rejection reason
+    rejection_comment: Optional[str] = None  # Custom comment if reason is "Other"
+    reimbursement_date: Optional[str] = None  # When payment was made
+    notes: Optional[str] = None  # Legacy/general notes
 
 class PayrollRecord(SQLModel, table=True):
-    id: str = Field(primary_key=True)
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()), primary_key=True)
     employee_id: str
     employee_name: str
     period: str
@@ -128,7 +135,7 @@ class PayrollRecord(SQLModel, table=True):
     payment_date: Optional[str] = None
 
 class TaxRecord(SQLModel, table=True):
-    id: str = Field(primary_key=True)
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()), primary_key=True)
     type: str
     period: str
     amount: float

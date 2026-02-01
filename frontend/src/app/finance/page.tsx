@@ -14,6 +14,7 @@ import {
     AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
     PieChart, Pie, Cell, BarChart, Bar, Legend
 } from 'recharts';
+import Link from 'next/link';
 
 const revenueData = [
     { month: 'Jul', revenue: 85000, expenses: 62000 },
@@ -110,11 +111,24 @@ export default function FinanceDashboard() {
         <MainLayout>
             <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-emerald-50/30 dark:from-gray-900 dark:via-gray-900 dark:to-emerald-900/10 p-6">
                 {/* Header */}
-                <div className="mb-8">
-                    <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Finance Dashboard</h1>
-                    <p className="text-gray-500 dark:text-gray-400 mt-1">
-                        Financial overview for {user?.department || 'Accounting'} Department
-                    </p>
+                {/* Header */}
+                <div className="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-2xl p-8 text-white relative overflow-hidden shadow-lg mb-8">
+                    <div className="relative z-10 flex items-center space-x-6">
+                        <img
+                            src={user?.avatar || "https://ui-avatars.com/api/?name=Finance+User&background=random"}
+                            alt="Profile"
+                            className="w-20 h-20 rounded-full border-4 border-white/20 shadow-xl"
+                        />
+                        <div>
+                            <h1 className="text-3xl font-bold mb-2">Hello, {user?.name?.split(' ')[0] || 'Finance Team'}!</h1>
+                            <p className="text-blue-100 text-lg">
+                                Financial overview for {user?.department || 'Accounting'} Department
+                            </p>
+                        </div>
+                    </div>
+                    {/* Decorative circles */}
+                    <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
+                    <div className="absolute bottom-0 left-0 -ml-16 -mb-16 w-48 h-48 bg-black/10 rounded-full blur-3xl"></div>
                 </div>
 
                 {/* KPI Cards */}
@@ -289,17 +303,19 @@ export default function FinanceDashboard() {
                             )}
 
                             {pendingExpenses.length > 0 && (
-                                <div className="flex items-center space-x-3 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
-                                    <Receipt className="w-5 h-5 text-blue-500" />
-                                    <div>
-                                        <div className="text-sm font-medium text-blue-700 dark:text-blue-400">
-                                            {pendingExpenses.length} Expense{pendingExpenses.length > 1 ? 's' : ''} Pending Approval
-                                        </div>
-                                        <div className="text-xs text-blue-600 dark:text-blue-500">
-                                            {formatCurrency(pendingExpenses.reduce((sum, e) => sum + e.amount, 0))} awaiting review
+                                <Link href="/finance/expenses?tab=approvals" className="block">
+                                    <div className="flex items-center space-x-3 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors cursor-pointer">
+                                        <Receipt className="w-5 h-5 text-blue-500" />
+                                        <div>
+                                            <div className="text-sm font-medium text-blue-700 dark:text-blue-400">
+                                                {pendingExpenses.length} Expense{pendingExpenses.length > 1 ? 's' : ''} Pending Approval
+                                            </div>
+                                            <div className="text-xs text-blue-600 dark:text-blue-500">
+                                                {formatCurrency(pendingExpenses.reduce((sum, e) => sum + e.amount, 0))} awaiting review
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
+                                </Link>
                             )}
 
                             <div className="flex items-center space-x-3 p-3 bg-emerald-50 dark:bg-emerald-900/20 rounded-xl">

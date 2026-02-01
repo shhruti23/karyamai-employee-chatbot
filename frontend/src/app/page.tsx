@@ -7,19 +7,27 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
 export default function Home() {
-    const { user, isLoading } = useAuth();
+    const { user, isLoading, isAuthenticated } = useAuth();
     const router = useRouter();
 
     useEffect(() => {
-        if (!isLoading && user) {
+        if (!isLoading) {
+            // Redirect unauthenticated users to landing page
+            if (!isAuthenticated || !user) {
+                window.location.href = 'http://localhost:5173';
+                return;
+            }
+
+            // Redirect employees to workstream
             if (user.role === 'employee') {
                 router.push('/workstream');
             }
             // Managers stay here (Manager Dashboard)
         }
-    }, [user, isLoading, router]);
+    }, [user, isLoading, isAuthenticated, router]);
 
-    if (isLoading) {
+    // Show loading while checking auth
+    if (isLoading || !isAuthenticated) {
         return (
             <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
                 <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>

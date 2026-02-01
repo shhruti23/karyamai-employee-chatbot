@@ -64,6 +64,20 @@ npm run dev
 
 The frontend will be available at `http://localhost:3000`
 
+### Landing Page
+
+```bash
+cd landing
+
+# Install dependencies
+npm install
+
+# Run development server
+npm run dev
+```
+
+The landing page will be available at `http://localhost:5173`
+
 ## Demo Credentials
 
 | Role | Password | User |

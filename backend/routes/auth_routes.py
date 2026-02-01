@@ -82,3 +82,120 @@ async def request_password_reset(email: str):
     """
     # For demo, just return success
     return {"message": "If the email exists, a password reset link has been sent."}
+
+
+# -----------------------------------------------------------------------------
+# OAuth Routes
+# -----------------------------------------------------------------------------
+from starlette.requests import Request
+from starlette.responses import RedirectResponse
+from oauth import oauth
+from config import MOCK_OAUTH_ENABLED, GOOGLE_CLIENT_ID, MICROSOFT_CLIENT_ID
+import secrets
+
+@router.get("/login/{provider}")
+async def oauth_login(provider: str, request: Request):
+    """
+    Initiate OAuth login with the specified provider.
+    Supports MOCK mode if credentials are missing.
+    """
+    # Check if we should use mock details
+    is_mock = False
+    if MOCK_OAUTH_ENABLED:
+        if provider == 'google' and not GOOGLE_CLIENT_ID:
+            is_mock = True
+        elif provider == 'microsoft' and not MICROSOFT_CLIENT_ID:
+            is_mock = True
+    
+    if is_mock:
+        # Redirect directly to callback with a mock code
+        callback_url = f"http://localhost:8000/auth/callback/{provider}?code=mock_code_123"
+        return RedirectResponse(url=callback_url)
+
+    # Real OAuth flow
+    redirect_uri = request.url_for('oauth_callback', provider=provider)
+    return await oauth.create_client(provider).authorize_redirect(request, redirect_uri)
+
+
+@router.get("/callback/{provider}")
+async def oauth_callback(provider: str, request: Request, session: Session = Depends(get_session)):
+    """
+    Handle OAuth callback.
+    Supports MOCK mode if code is 'mock_code_123'.
+    """
+    code = request.query_params.get('code')
+    user_info = None
+
+    # MOCK HANDLING
+    if MOCK_OAUTH_ENABLED and code == "mock_code_123":
+        # Simulate user info
+        user_info = {
+            'email': f"mock.{provider}@example.com",
+            'name': f"Mock {provider.capitalize()} User",
+            'picture': f"https://ui-avatars.com/api/?name=Mock+{provider}&background=random"
+        }
+    
+    # REAL OAUTH HANDLING
+    else:
+        try:
+            token = await oauth.create_client(provider).authorize_access_token(request)
+        except Exception as e:
+            # If token exchange fails (e.g. user cancelled), redirect to login with error
+            return RedirectResponse(url=f"http://localhost:3000/login?error=OAuth failed: {str(e)}")
+
+        user_info = token.get('userinfo')
+        if not user_info:
+            # Some providers require a separate call to get user info
+            client = oauth.create_client(provider)
+            if provider == 'google':
+                 resp = await client.get('https://www.googleapis.com/oauth2/v3/userinfo', token=token)
+                 user_info = resp.json()
+            elif provider == 'microsoft':
+                 resp = await client.get('https://graph.microsoft.com/v1.0/me', token=token)
+                 user_info = resp.json()
+                 # Microsoft graph might not return email in 'me', usually in 'mail' or 'userPrincipalName'
+                 if 'mail' in user_info:
+                     user_info['email'] = user_info['mail']
+                 elif 'userPrincipalName' in user_info:
+                     user_info['email'] = user_info['userPrincipalName']
+                 user_info['name'] = user_info.get('displayName', 'Microsoft User')
+    
+    if not user_info or 'email' not in user_info:
+        return RedirectResponse(url="http://localhost:3000/login?error=Could not get email from provider")
+
+    email = user_info['email']
+    name = user_info.get('name', email.split('@')[0])
+    avatar = user_info.get('picture', None)
+    if not avatar:
+         avatar = f"https://ui-avatars.com/api/?name={name.replace(' ', '+')}&background=random"
+
+    # Check if user exists
+    statement = select(User).where(User.email == email)
+    user = session.exec(statement).first()
+
+    if not user:
+        # Create new user
+        # Default to 'employee' role and 'General' department
+        new_user = User(
+            id=f"{provider}_{secrets.token_hex(4)}",
+            name=name,
+            email=email,
+            role="employee",
+            department="General",
+            avatar=avatar,
+            password="OAUTH_USER_NO_PASSWORD" # Placeholder
+        )
+        session.add(new_user)
+        session.commit()
+        session.refresh(new_user)
+        user = new_user
+    
+    # Generate JWT
+    access_token = create_access_token(
+        data={"sub": user.id},
+        expires_delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    )
+
+    # Redirect to frontend with token
+    return RedirectResponse(url=f"http://localhost:3000/login?token={access_token}&user_id={user.id}")
+

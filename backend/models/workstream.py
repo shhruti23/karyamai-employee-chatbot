@@ -1,8 +1,9 @@
+import uuid
 from typing import Optional, List
 from sqlmodel import Field, SQLModel, Relationship
 
 class Project(SQLModel, table=True):
-    id: str = Field(primary_key=True)
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()), primary_key=True)
     name: str
     key: str
     color: str
@@ -10,13 +11,13 @@ class Project(SQLModel, table=True):
     type: str
 
 class Epic(SQLModel, table=True):
-    id: str = Field(primary_key=True)
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()), primary_key=True)
     name: str
     color: str
     project_id: str
 
 class Sprint(SQLModel, table=True):
-    id: str = Field(primary_key=True)
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()), primary_key=True)
     name: str
     project_id: str
     start_date: str
@@ -25,7 +26,7 @@ class Sprint(SQLModel, table=True):
     goal: Optional[str] = None
 
 class Task(SQLModel, table=True):
-    id: str = Field(primary_key=True)
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()), primary_key=True)
     key: str
     title: str
     description: Optional[str] = None

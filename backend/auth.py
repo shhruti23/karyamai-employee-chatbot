@@ -16,8 +16,8 @@ from models.auth import User
 # Password hashing context
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
-# HTTP Bearer for token extraction
-security = HTTPBearer()
+# HTTP Bearer for token extraction - auto_error=False to debug
+security = HTTPBearer(auto_error=False)
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
@@ -45,9 +45,11 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
 def decode_access_token(token: str) -> Optional[dict]:
     """Decode and verify a JWT access token."""
     try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        # Add 60 seconds leeway for clock skew
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM], options={"leeway": 60})
         return payload
     except JWTError:
+        print("DEBUG AUTH: JWT Decode Error")
         return None
 
 
@@ -66,7 +68,7 @@ def get_user_by_id(session: Session, user_id: str) -> Optional[User]:
 
 
 async def get_current_user(
-    credentials: HTTPAuthorizationCredentials = Depends(security),
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(security),
     session: Session = Depends(get_session)
 ) -> User:
     """Dependency to get the current authenticated user from JWT token."""
@@ -76,18 +78,27 @@ async def get_current_user(
         headers={"WWW-Authenticate": "Bearer"},
     )
     
+    if not credentials:
+        print("DEBUG AUTH: No credentials provided in header")
+        raise credentials_exception
+    
     token = credentials.credentials
+    # print(f"DEBUG AUTH: Token received: {token[:10]}...")
+    # Add leeway for clock drift
     payload = decode_access_token(token)
     
     if payload is None:
+        print("DEBUG AUTH: Payload is None (Invalid Token)")
         raise credentials_exception
     
     user_id: str = payload.get("sub")
     if user_id is None:
+        print("DEBUG AUTH: user_id not in payload")
         raise credentials_exception
     
     user = get_user_by_id(session, user_id)
     if user is None:
+        print(f"DEBUG AUTH: User {user_id} not found in DB")
         raise credentials_exception
     
     return user
@@ -99,6 +110,17 @@ async def get_current_manager(current_user: User = Depends(get_current_user)) ->
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only managers can perform this action"
+        )
+    return current_user
+
+
+async def get_account_manager(current_user: User = Depends(get_current_user)) -> User:
+    """Dependency to ensure current user is an account manager (Finance) or admin.
+    Used for expense approvals and financial operations."""
+    if current_user.department not in ["Finance", "Accounts"] and current_user.role != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access denied: Account Managers only"
         )
     return current_user
 
@@ -122,3 +144,4 @@ async def get_optional_user(
         return None
     
     return get_user_by_id(session, user_id)
+

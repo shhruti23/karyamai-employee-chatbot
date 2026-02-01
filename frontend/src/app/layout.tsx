@@ -5,6 +5,7 @@ import { WorkstreamProvider } from '../contexts/WorkstreamContext';
 import { WorkstreamStateProvider } from '../contexts/WorkstreamStateContext';
 import { AuthProvider } from '../contexts/AuthContext';
 import { FinanceProvider } from '../contexts/FinanceContext';
+import { AIChatbot } from '../components/AIChatbot';
 
 export const metadata: Metadata = {
     title: 'Karyam.ai Dashboard',
@@ -25,6 +26,7 @@ export default function RootLayout({
                             <WorkstreamStateProvider>
                                 <WorkstreamProvider>
                                     {children}
+                                    <AIChatbot />
                                 </WorkstreamProvider>
                             </WorkstreamStateProvider>
                         </FinanceProvider>

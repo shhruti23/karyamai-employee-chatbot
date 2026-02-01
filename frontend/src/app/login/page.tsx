@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth, ACCOUNTS_USERS } from '@/contexts/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Eye, EyeOff, Lock, Building2, ArrowRight, Loader2 } from 'lucide-react';
@@ -25,17 +25,38 @@ const MicrosoftIcon = () => (
     </svg>
 );
 
+
+
+// ... existing imports ...
+
 export default function LoginPage() {
     const router = useRouter();
-    const { loginWithPassword, login, isAuthenticated, user } = useAuth();
+    const searchParams = useSearchParams();
+    const { loginWithPassword, loginWithApi, login, isAuthenticated, user } = useAuth();
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
     const [isLoading, setIsLoading] = useState(false);
 
+    // Check for OAuth callback token
+    React.useEffect(() => {
+        const token = searchParams.get('token');
+        const errorParam = searchParams.get('error');
+
+        if (errorParam) {
+            setError(decodeURIComponent(errorParam));
+        }
+
+        if (token) {
+            localStorage.setItem('karyam_auth_token', token);
+            // Force a reload/redirect to ensure AuthContext picks up the new token from storage
+            window.location.href = '/accounts';
+        }
+    }, [searchParams]);
 
     // If already logged in, redirect
     React.useEffect(() => {
+        // ... (existing logic)
         if (isAuthenticated && user) {
             if (user.department === 'HR') {
                 router.push(user.role === 'manager' ? '/hr/dashboard' : '/hr/employee-dashboard');
@@ -53,7 +74,7 @@ export default function LoginPage() {
         // Simulate slight delay for UX
         await new Promise(resolve => setTimeout(resolve, 500));
 
-        const result = await loginWithPassword(password);
+        const result = await loginWithApi(password);
 
         if (result.success) {
             // Redirect will be handled by the useEffect above, but we can also push here for immediate response
@@ -70,18 +91,11 @@ export default function LoginPage() {
         setIsLoading(false);
     };
 
-    const handleSocialLogin = async (provider: string) => {
+    const handleSocialLogin = (provider: string) => {
         setError('');
         setIsLoading(true);
-
-        // Simulate OAuth redirect/loading
-        await new Promise(resolve => setTimeout(resolve, 1200));
-
-        // Simulate successful login with a default role
-        login(provider === 'Google' ? 'manager' : 'employee');
-        router.push('/accounts');
-
-        setIsLoading(false);
+        // Redirect to backend OAuth endpoint
+        window.location.href = `http://localhost:8000/auth/login/${provider.toLowerCase()}`;
     };
 
     return (

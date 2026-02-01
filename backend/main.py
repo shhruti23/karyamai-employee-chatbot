@@ -13,6 +13,13 @@ from routes.hr_routes import router as hr_router
 from routes.finance_routes import router as finance_router
 from routes.workstream_routes import router as workstream_router
 from routes.calendar_routes import router as calendar_router
+from routes.notification_routes import router as notification_router
+from routes.interview_routes import router as interview_router
+from routes.document_routes import router as document_router
+from routes.leave_routes import router as leave_router
+from fastapi.staticfiles import StaticFiles
+import os
+from database import create_db_and_tables
 
 
 # Create FastAPI app
@@ -24,6 +31,45 @@ app = FastAPI(
     redoc_url="/redoc"
 )
 
+@app.middleware("http")
+async def log_requests(request, call_next):
+    # Log to file
+    try:
+        with open("debug.log", "a") as f:
+            f.write(f"REQ: {request.method} {request.url}\n")
+            f.write(f"HDR: Auth={request.headers.get('authorization')}\n")
+    except:
+        pass
+        
+    response = await call_next(request)
+    
+    try:
+        with open("debug.log", "a") as f:
+            f.write(f"RES: {response.status_code}\n\n")
+    except:
+        pass
+        
+    return response
+
+# Include routers
+app.include_router(auth_router)
+app.include_router(employee_router)
+app.include_router(hr_router)
+app.include_router(finance_router)
+app.include_router(workstream_router)
+app.include_router(calendar_router)
+app.include_router(notification_router)
+app.include_router(interview_router)
+app.include_router(document_router)
+app.include_router(leave_router)
+from routes.public_chat_routes import router as public_chat_router
+app.include_router(public_chat_router)
+
+# Add Middleware (Last added = Outermost for Request)
+from starlette.middleware.sessions import SessionMiddleware
+from config import SECRET_KEY
+app.add_middleware(SessionMiddleware, secret_key=SECRET_KEY)
+
 # Configure CORS
 app.add_middleware(
     CORSMiddleware,
@@ -33,13 +79,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Include routers
-app.include_router(auth_router)
-app.include_router(employee_router)
-app.include_router(hr_router)
-app.include_router(finance_router)
-app.include_router(workstream_router)
-app.include_router(calendar_router)
+# Mount static files for documents
+os.makedirs("uploads", exist_ok=True)
+app.mount("/static/documents", StaticFiles(directory="uploads"), name="documents")
+
+@app.on_event("startup")
+def on_startup():
+    create_db_and_tables()
 
 
 @app.get("/")

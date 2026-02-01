@@ -2,7 +2,7 @@
  * API Configuration and Base Setup
  */
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
 
 interface ApiResponse<T> {
     data?: T;
@@ -18,7 +18,7 @@ interface RequestOptions {
 /**
  * Get the auth token from localStorage
  */
-function getAuthToken(): string | null {
+export function getAuthToken(): string | null {
     if (typeof window !== 'undefined') {
         return localStorage.getItem('karyam_auth_token');
     }
@@ -40,6 +40,8 @@ export function setAuthToken(token: string): void {
 export function removeAuthToken(): void {
     if (typeof window !== 'undefined') {
         localStorage.removeItem('karyam_auth_token');
+        localStorage.removeItem('karyam_accounts_user');
+        localStorage.removeItem('karyam_demo_role');
     }
 }
 
@@ -55,9 +57,12 @@ async function apiRequest<T>(
     const token = getAuthToken();
 
     const requestHeaders: Record<string, string> = {
-        'Content-Type': 'application/json',
         ...headers,
     };
+
+    if (!(body instanceof FormData)) {
+        requestHeaders['Content-Type'] = 'application/json';
+    }
 
     if (token) {
         requestHeaders['Authorization'] = `Bearer ${token}`;
@@ -67,24 +72,34 @@ async function apiRequest<T>(
         const response = await fetch(`${API_BASE_URL}${endpoint}`, {
             method,
             headers: requestHeaders,
-            body: body ? JSON.stringify(body) : undefined,
+            body: body instanceof FormData ? body : (body ? JSON.stringify(body) : undefined),
         });
+
+        // Handle unauthorized responses (TOKEN INVALID/EXPIRED)
+        if (response.status === 401) {
+            console.error(`API Error ${response.status}: request to ${endpoint} failed.`);
+            removeAuthToken();
+            if (typeof window !== 'undefined' && !window.location.pathname.includes('/login')) {
+                window.location.href = '/login';
+                return { error: 'Session expired. Please login again.' };
+            }
+        }
 
         // Handle no content responses
         if (response.status === 204) {
             return { data: undefined };
         }
 
-        const data = await response.json();
-
         if (!response.ok) {
-            return { error: data.detail || 'Something went wrong' };
+            const errorData = await response.json().catch(() => ({}));
+            return { error: errorData.detail || 'Something went wrong' };
         }
 
+        const data = await response.json();
         return { data };
     } catch (error) {
-        console.error('API Error:', error);
-        return { error: 'Network error. Please try again.' };
+        console.error('API request failed:', error);
+        return { error: 'Network error occurred' };
     }
 }
 
@@ -156,6 +171,10 @@ export interface Employee {
     active_tasks: number;
     logged_hours: number;
     attendance_percentage: number;
+    // Interviewer capability fields
+    skills?: string;
+    interview_level?: string;
+    is_interviewer?: boolean;
 }
 
 export interface EmployeeStats {
@@ -236,6 +255,9 @@ export interface Candidate {
     notes?: string;
     rating?: number;
     applied_at: string;
+    // Interview matching fields
+    skills?: string;
+    interview_stage?: string;
 }
 
 export interface OnboardingChecklist {
@@ -254,6 +276,20 @@ export interface OnboardingTask {
     assignee: string;
     due_date: string;
     status: 'pending' | 'in-progress' | 'completed';
+}
+
+export interface JobPosting {
+    id: string;
+    title: string;
+    department: string;
+    location: string;
+    type: 'Full-time' | 'Part-time' | 'Contract' | 'Internship' | 'Freelance';
+    description: string;
+    requirements?: string;
+    salary_range?: string;
+    posting_platforms?: string[];
+    status: 'Open' | 'Closed' | 'Draft';
+    posted_date: string;
 }
 
 export const hrApi = {
@@ -317,6 +353,46 @@ export const hrApi = {
             method: 'PUT',
             body: { status },
         });
+    },
+
+    createOnboardingChecklist: async (data: { employee_id: string; start_date: string }): Promise<ApiResponse<OnboardingChecklist>> => {
+        return apiRequest<OnboardingChecklist>('/hr/onboarding', {
+            method: 'POST',
+            body: data,
+        });
+    },
+
+    deleteOnboardingChecklist: async (id: string): Promise<ApiResponse<void>> => {
+        return apiRequest<void>(`/hr/onboarding/${id}`, {
+            method: 'DELETE',
+        });
+    },
+
+    // Job Postings
+    listJobs: async (filters?: { department?: string; status?: string }): Promise<ApiResponse<JobPosting[]>> => {
+        const params = new URLSearchParams();
+        if (filters?.department) params.append('department', filters.department);
+        if (filters?.status) params.append('status', filters.status);
+        const query = params.toString() ? `?${params.toString()}` : '';
+        return apiRequest<JobPosting[]>(`/hr/jobs${query}`);
+    },
+
+    createJob: async (job: Omit<JobPosting, 'id' | 'posted_date' | 'created_at' | 'updated_at'>): Promise<ApiResponse<JobPosting>> => {
+        return apiRequest<JobPosting>('/hr/jobs', {
+            method: 'POST',
+            body: job,
+        });
+    },
+
+    updateJob: async (id: string, job: Partial<JobPosting>): Promise<ApiResponse<JobPosting>> => {
+        return apiRequest<JobPosting>(`/hr/jobs/${id}`, {
+            method: 'PUT',
+            body: job,
+        });
+    },
+
+    deleteJob: async (id: string): Promise<ApiResponse<void>> => {
+        return apiRequest<void>(`/hr/jobs/${id}`, { method: 'DELETE' });
     },
 };
 
@@ -625,12 +701,33 @@ export const financeApi = {
         });
     },
 
-    updateExpenseStatus: async (id: string, status: 'Approved' | 'Rejected', approvedBy: string, notes?: string): Promise<ApiResponse<Expense>> => {
-        return apiRequest<Expense>(`/finance/expenses/${id}/status`, {
+    updateExpense: async (id: string, expense: Partial<Expense>): Promise<ApiResponse<Expense>> => {
+        return apiRequest<Expense>(`/finance/expenses/${id}`, {
             method: 'PUT',
-            body: { status, approved_by: approvedBy, notes },
+            body: expense,
         });
     },
+
+    updateExpenseStatus: async (
+        id: string,
+        status: 'Approved' | 'Rejected',
+        approvedBy: string,
+        rejectionReason?: string,
+        rejectionComment?: string,
+        notes?: string
+    ): Promise<ApiResponse<Expense>> => {
+        return apiRequest<Expense>(`/finance/expenses/${id}/status`, {
+            method: 'PUT',
+            body: {
+                status,
+                approved_by: approvedBy,
+                rejection_reason: rejectionReason,
+                rejection_comment: rejectionComment,
+                notes
+            },
+        });
+    },
+
 
     // Payroll
     listPayroll: async (filters?: { period?: string; status?: string }): Promise<ApiResponse<PayrollRecord[]>> => {
@@ -876,6 +973,179 @@ export const teamApi = {
 };
 
 
+// ============== NOTIFICATION API ==============
+
+export interface Notification {
+    id: string;
+    user_id: string;
+    title: string;
+    message: string;
+    type: 'info' | 'success' | 'warning' | 'error' | 'expense_approved' | 'expense_rejected';
+    reference_type?: string;
+    reference_id?: string;
+    is_read: boolean;
+    created_at: string;
+}
+
+export const notificationApi = {
+    list: async (unreadOnly: boolean = false): Promise<ApiResponse<Notification[]>> => {
+        const query = unreadOnly ? '?unread_only=true' : '';
+        return apiRequest<Notification[]>(`/notifications${query}`);
+    },
+
+    getUnreadCount: async (): Promise<ApiResponse<{ count: number }>> => {
+        return apiRequest<{ count: number }>('/notifications/unread-count');
+    },
+
+    markAsRead: async (id: string): Promise<ApiResponse<Notification>> => {
+        return apiRequest<Notification>(`/notifications/${id}/read`, { method: 'PUT' });
+    },
+
+    markAllAsRead: async (): Promise<ApiResponse<{ message: string }>> => {
+        return apiRequest<{ message: string }>('/notifications/mark-all-read', { method: 'PUT' });
+    },
+
+    delete: async (id: string): Promise<ApiResponse<void>> => {
+        return apiRequest<void>(`/notifications/${id}`, { method: 'DELETE' });
+    },
+};
+
+
+// ============== INTERVIEW API ==============
+
+export interface InterviewSlot {
+    id: string;
+    candidate_id: string;
+    interviewer_id?: string;
+    start_time: string;
+    end_time: string;
+    status: 'proposed' | 'scheduled' | 'completed' | 'cancelled';
+    meet_link?: string;
+    created_at: string;
+    updated_at: string;
+    candidate_name?: string;
+    interviewer_name?: string;
+}
+
+export interface InterviewRequest {
+    id: string;
+    slot_id: string;
+    employee_id: string;
+    status: 'pending' | 'accepted' | 'rejected' | 'expired';
+    created_at: string;
+    slot?: InterviewSlot;
+    candidate_name?: string;
+    candidate_skills?: string;
+    candidate_position?: string;
+}
+
+export interface MatchedInterviewer {
+    id: string;
+    name: string;
+    email: string;
+    department: string;
+    skills?: string;
+    interview_level?: string;
+}
+
+export interface InterviewSlotCreate {
+    start_time: string;
+    end_time: string;
+}
+
+export interface InterviewAcceptResponse {
+    message: string;
+    slot: InterviewSlot;
+    calendar_event_id?: string;
+}
+
+export const interviewApi = {
+    // HR / Candidate endpoints
+    getMatchedInterviewers: async (candidateId: string, level?: string): Promise<ApiResponse<MatchedInterviewer[]>> => {
+        const query = level ? `?level=${level}` : '';
+        return apiRequest<MatchedInterviewer[]>(`/interviews/candidates/${candidateId}/match-interviewers${query}`);
+    },
+
+    submitSlots: async (candidateId: string, slots: InterviewSlotCreate[]): Promise<ApiResponse<InterviewSlot[]>> => {
+        return apiRequest<InterviewSlot[]>(`/interviews/candidates/${candidateId}/slots`, {
+            method: 'POST',
+            body: { slots },
+        });
+    },
+
+    getCandidateSlots: async (candidateId: string): Promise<ApiResponse<InterviewSlot[]>> => {
+        return apiRequest<InterviewSlot[]>(`/interviews/candidates/${candidateId}/slots`);
+    },
+
+    // Employee / Interviewer endpoints
+    listRequests: async (status?: string): Promise<ApiResponse<InterviewRequest[]>> => {
+        const query = status ? `?status=${status}` : '';
+        return apiRequest<InterviewRequest[]>(`/interviews/requests${query}`);
+    },
+
+    acceptRequest: async (requestId: string): Promise<ApiResponse<InterviewAcceptResponse>> => {
+        return apiRequest<InterviewAcceptResponse>(`/interviews/requests/${requestId}/accept`, {
+            method: 'POST',
+        });
+    },
+
+    declineRequest: async (requestId: string): Promise<ApiResponse<{ message: string }>> => {
+        return apiRequest<{ message: string }>(`/interviews/requests/${requestId}/decline`, {
+            method: 'POST',
+        });
+    },
+
+    getUpcoming: async (): Promise<ApiResponse<InterviewSlot[]>> => {
+        return apiRequest<InterviewSlot[]>('/interviews/upcoming');
+    },
+
+    markComplete: async (slotId: string): Promise<ApiResponse<{ message: string }>> => {
+        return apiRequest<{ message: string }>(`/interviews/${slotId}/complete`, {
+            method: 'PUT',
+        });
+    },
+
+    cancelInterview: async (slotId: string): Promise<ApiResponse<{ message: string }>> => {
+        return apiRequest<{ message: string }>(`/interviews/${slotId}/cancel`, {
+            method: 'PUT',
+        });
+    },
+};
+
+
+// ============== DOCUMENTS API ==============
+
+export interface Document {
+    id: string;
+    title: string;
+    category: string;
+    description?: string;
+    file_path: string;
+    file_url: string;
+    file_size: string;
+    uploaded_by: string;
+    uploaded_at: string;
+}
+
+export const documentsApi = {
+    list: async (category?: string): Promise<ApiResponse<Document[]>> => {
+        const query = category ? `?category=${category}` : '';
+        return apiRequest<Document[]>(`/api/documents${query}`);
+    },
+
+    upload: async (formData: FormData): Promise<ApiResponse<Document>> => {
+        return apiRequest<Document>('/api/documents', {
+            method: 'POST',
+            body: formData,
+        });
+    },
+
+    delete: async (id: string): Promise<ApiResponse<void>> => {
+        return apiRequest<void>(`/api/documents/${id}`, { method: 'DELETE' });
+    },
+};
+
+
 // Export all APIs
 export const api = {
     auth: authApi,
@@ -885,6 +1155,60 @@ export const api = {
     workstream: workstreamApi,
     calendar: calendarApi,
     team: teamApi,
+    notifications: notificationApi,
+    interviews: interviewApi,
+    documents: documentsApi,
 };
 
 export default api;
+
+// ============== LEAVE API ==============
+
+export interface LeaveRequest {
+    id: string;
+    employee_id: string;
+    employee_name: string;
+    manager_id?: string;
+    start_date: string;
+    end_date: string;
+    leave_type: string;
+    reason?: string;
+    status: 'pending' | 'approved' | 'rejected';
+    created_at: string;
+    updated_at: string;
+    approved_by?: string;
+    approved_at?: string;
+}
+
+export const leaveApi = {
+    create: async (data: { start_date: string; end_date: string; leave_type: string; reason: string }): Promise<ApiResponse<LeaveRequest>> => {
+        return apiRequest<LeaveRequest>('/leaves', {
+            method: 'POST',
+            body: data
+        });
+    },
+
+    getMyLeaves: async (): Promise<ApiResponse<LeaveRequest[]>> => {
+        return apiRequest<LeaveRequest[]>('/leaves');
+    },
+
+    getTeamLeaves: async (): Promise<ApiResponse<LeaveRequest[]>> => {
+        return apiRequest<LeaveRequest[]>('/leaves/team');
+    },
+
+    getHRApprovedLeaves: async (): Promise<ApiResponse<LeaveRequest[]>> => {
+        return apiRequest<LeaveRequest[]>('/leaves/hr/all');
+    },
+
+    approve: async (id: string): Promise<ApiResponse<LeaveRequest>> => {
+        return apiRequest<LeaveRequest>(`/leaves/${id}/approve`, {
+            method: 'PUT'
+        });
+    },
+
+    reject: async (id: string): Promise<ApiResponse<LeaveRequest>> => {
+        return apiRequest<LeaveRequest>(`/leaves/${id}/reject`, {
+            method: 'PUT'
+        });
+    }
+};

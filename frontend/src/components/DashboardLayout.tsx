@@ -7,7 +7,6 @@ import { TaskBoard } from './TaskBoard';
 import { ProductivityChart } from './ProductivityChart';
 import { AttendanceChart } from './AttendanceChart';
 import { ProjectDistributionChart } from './ProjectDistributionChart';
-import { AIChatbot } from './AIChatbot';
 import { Download, Calendar } from 'lucide-react';
 import { FullCalendar } from './FullCalendar';
 import type { TaskStatus } from '../types/dashboard';
@@ -82,7 +81,7 @@ export function DashboardLayout() {
         </div>
       </div>
 
-      <AIChatbot />
+
 
       <FullCalendar isOpen={isCalendarOpen} onClose={() => setIsCalendarOpen(false)} />
     </div>

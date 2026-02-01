@@ -6,6 +6,7 @@ from models import (
     Project, Epic, Sprint, Task,
     CalendarEvent
 )
+from models.notification import Notification  # Import to ensure table is created
 from mock_data import (
     USERS, EMPLOYEES, PERFORMANCE_REVIEWS, CANDIDATES, ONBOARDING_CHECKLISTS,
     GL_ACCOUNTS, JOURNAL_ENTRIES, VENDORS, CUSTOMERS, INVOICES, PAYMENTS, BUDGETS, EXPENSES, PAYROLL_RECORDS, TAX_RECORDS,

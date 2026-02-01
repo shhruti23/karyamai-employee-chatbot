@@ -51,6 +51,10 @@ class EmployeeBase(BaseModel):
     active_tasks: int = 0
     logged_hours: int = 0
     attendance_percentage: float = 100.0
+    # Interviewer capability fields
+    skills: Optional[str] = None
+    interview_level: Optional[str] = None
+    is_interviewer: bool = False
 
 
 class EmployeeCreate(EmployeeBase):
@@ -69,6 +73,9 @@ class EmployeeUpdate(BaseModel):
     status: Optional[Literal["available", "busy", "on-leave"]] = None
     workload_level: Optional[Literal["low", "medium", "high", "overload"]] = None
     workload_percentage: Optional[int] = None
+    skills: Optional[str] = None
+    interview_level: Optional[str] = None
+    is_interviewer: Optional[bool] = None
 
 
 class EmployeeResponse(EmployeeBase):
@@ -135,6 +142,9 @@ class CandidateBase(BaseModel):
     resume_url: Optional[str] = None
     notes: Optional[str] = None
     rating: Optional[float] = None
+    # Interview matching fields
+    skills: Optional[str] = None
+    interview_stage: Optional[str] = None
 
 
 class CandidateCreate(CandidateBase):
@@ -151,6 +161,8 @@ class CandidateUpdate(BaseModel):
     resume_url: Optional[str] = None
     notes: Optional[str] = None
     rating: Optional[float] = None
+    skills: Optional[str] = None
+    interview_stage: Optional[str] = None
 
 
 class CandidateResponse(CandidateBase):
@@ -177,6 +189,11 @@ class OnboardingChecklist(BaseModel):
     start_date: str
     tasks: List[OnboardingTask]
     progress: float
+
+
+class OnboardingChecklistCreate(BaseModel):
+    employee_id: str
+    start_date: str
 
 
 class OnboardingTaskUpdate(BaseModel):
@@ -408,10 +425,25 @@ class ExpenseBase(BaseModel):
     category: str
     description: str
     amount: float
-    receipt: Optional[str] = None
+    receipt: Optional[str] = None  # Legacy field
+    receipt_url: Optional[str] = None
+    department: Optional[str] = None
     status: Literal["Draft", "Submitted", "Approved", "Rejected", "Reimbursed"] = "Draft"
+    submitted_date: Optional[str] = None
     approved_by: Optional[str] = None
     approval_date: Optional[str] = None
+    rejection_reason: Optional[Literal[
+        "Insufficient Documentation",
+        "Exceeds Policy Limit",
+        "Duplicate Submission",
+        "Unapproved Expense Category",
+        "Missing Approval",
+        "Non-Business Expense",
+        "Invalid Receipt",
+        "Other"
+    ]] = None
+    rejection_comment: Optional[str] = None
+    reimbursement_date: Optional[str] = None
     notes: Optional[str] = None
 
 
@@ -422,7 +454,28 @@ class ExpenseCreate(ExpenseBase):
 class ExpenseStatusUpdate(BaseModel):
     status: Literal["Approved", "Rejected"]
     approved_by: str
-    notes: Optional[str] = None
+    rejection_reason: Optional[Literal[
+        "Insufficient Documentation",
+        "Exceeds Policy Limit",
+        "Duplicate Submission",
+        "Unapproved Expense Category",
+        "Missing Approval",
+        "Non-Business Expense",
+        "Invalid Receipt",
+        "Other"
+    ]] = None
+    rejection_comment: Optional[str] = None  # Required when rejection_reason is "Other"
+    notes: Optional[str] = None  # Legacy field
+
+
+class ExpenseUpdate(BaseModel):
+    date: Optional[str] = None
+    category: Optional[str] = None
+    description: Optional[str] = None
+    amount: Optional[float] = None
+    receipt_url: Optional[str] = None
+    receipt: Optional[str] = None
+
 
 
 class ExpenseResponse(ExpenseBase):
@@ -636,5 +689,111 @@ class FinanceDashboardStats(BaseModel):
     cash_balance: float
 
 
+# ============== INTERVIEW SCHEMAS ==============
+
+class InterviewSlotBase(BaseModel):
+    candidate_id: str
+    start_time: str
+    end_time: str
+
+
+class InterviewSlotCreate(BaseModel):
+    start_time: str
+    end_time: str
+
+
+class InterviewSlotsSubmit(BaseModel):
+    """Submit multiple slots at once for a candidate"""
+    slots: List[InterviewSlotCreate]
+
+
+class InterviewSlotResponse(BaseModel):
+    id: str
+    candidate_id: str
+    interviewer_id: Optional[str] = None
+    start_time: str
+    end_time: str
+    status: str
+    meet_link: Optional[str] = None
+    created_at: str
+    updated_at: str
+    # Additional fields for display
+    candidate_name: Optional[str] = None
+    interviewer_name: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+class InterviewRequestResponse(BaseModel):
+    id: str
+    slot_id: str
+    employee_id: str
+    status: str
+    created_at: str
+    # Additional fields for display
+    slot: Optional[InterviewSlotResponse] = None
+    candidate_name: Optional[str] = None
+    candidate_skills: Optional[str] = None
+    candidate_position: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+class MatchedInterviewerResponse(BaseModel):
+    """Response for matching interviewers preview"""
+    id: str
+    name: str
+    email: str
+    department: str
+    skills: Optional[str] = None
+    interview_level: Optional[str] = None
+
+
+class InterviewAcceptResponse(BaseModel):
+    message: str
+    slot: InterviewSlotResponse
+    calendar_event_id: Optional[str] = None
+
+
+# ============== LOG POSTING SCHEMAS ==============
+
+class JobPostingBase(BaseModel):
+    title: str
+    department: str
+    location: str
+    type: Literal["Full-time", "Part-time", "Contract", "Internship", "Freelance"]
+    description: str
+    requirements: Optional[str] = None
+    salary_range: Optional[str] = None
+    posting_platforms: Optional[List[str]] = None
+    status: Literal["Open", "Closed", "Draft"] = "Open"
+
+class JobPostingCreate(JobPostingBase):
+    pass
+
+class JobPostingUpdate(BaseModel):
+    title: Optional[str] = None
+    department: Optional[str] = None
+    location: Optional[str] = None
+    type: Optional[Literal["Full-time", "Part-time", "Contract", "Internship", "Freelance"]] = None
+    description: Optional[str] = None
+    requirements: Optional[str] = None
+    salary_range: Optional[str] = None
+    posting_platforms: Optional[List[str]] = None
+    status: Optional[Literal["Open", "Closed", "Draft"]] = None
+
+class JobPostingResponse(JobPostingBase):
+    id: str
+    posted_date: str
+    created_at: str
+    updated_at: str
+
+    class Config:
+        from_attributes = True
+
 # Update forward references
 TokenResponse.model_rebuild()
+
+

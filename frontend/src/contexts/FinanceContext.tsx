@@ -1,7 +1,8 @@
 'use client';
 
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
-import { financeApi, GLAccount as ApiGLAccount, JournalEntry as ApiJournalEntry } from '@/lib/api';
+import { financeApi, getAuthToken, GLAccount as ApiGLAccount, JournalEntry as ApiJournalEntry } from '@/lib/api';
+import { useAuth } from './AuthContext';
 
 // ============== TYPES ==============
 
@@ -112,12 +113,19 @@ export interface Expense {
     category: string;
     description: string;
     amount: number;
-    receipt?: string;
+    receipt?: string; // Legacy field
+    receiptUrl?: string; // New field for uploaded receipts
+    department?: string;
     status: 'Draft' | 'Submitted' | 'Approved' | 'Rejected' | 'Reimbursed';
+    submittedDate?: string;
     approvedBy?: string;
     approvalDate?: string;
-    notes?: string;
+    rejectionReason?: 'Insufficient Documentation' | 'Exceeds Policy Limit' | 'Duplicate Submission' | 'Unapproved Expense Category' | 'Missing Approval' | 'Non-Business Expense' | 'Invalid Receipt' | 'Other';
+    rejectionComment?: string;
+    reimbursementDate?: string;
+    notes?: string; // Legacy/general notes
 }
+
 
 export interface PayrollRecord {
     id: string;
@@ -322,48 +330,59 @@ interface FinanceContextType {
 const FinanceContext = createContext<FinanceContextType | undefined>(undefined);
 
 export function FinanceProvider({ children }: { children: React.ReactNode }) {
-    const [glAccounts, setGLAccounts] = useState<GLAccount[]>(INITIAL_GL_ACCOUNTS);
-    const [journalEntries, setJournalEntries] = useState<JournalEntry[]>(INITIAL_JOURNAL_ENTRIES);
-    const [vendors, setVendors] = useState<Vendor[]>(INITIAL_VENDORS);
-    const [customers, setCustomers] = useState<Customer[]>(INITIAL_CUSTOMERS);
-    const [invoices, setInvoices] = useState<Invoice[]>(INITIAL_INVOICES);
-    const [payments, setPayments] = useState<Payment[]>(INITIAL_PAYMENTS);
-    const [budgets, setBudgets] = useState<Budget[]>(INITIAL_BUDGETS);
-    const [expenses, setExpenses] = useState<Expense[]>(INITIAL_EXPENSES);
-    const [payrollRecords, setPayrollRecords] = useState<PayrollRecord[]>(INITIAL_PAYROLL);
-    const [taxRecords, setTaxRecords] = useState<TaxRecord[]>(INITIAL_TAXES);
+    const { isAuthenticated } = useAuth();
+    const [glAccounts, setGLAccounts] = useState<GLAccount[]>([]);
+    const [journalEntries, setJournalEntries] = useState<JournalEntry[]>([]);
+    const [vendors, setVendors] = useState<Vendor[]>([]);
+    const [customers, setCustomers] = useState<Customer[]>([]);
+    const [invoices, setInvoices] = useState<Invoice[]>([]);
+    const [payments, setPayments] = useState<Payment[]>([]);
+    const [budgets, setBudgets] = useState<Budget[]>([]);
+    const [expenses, setExpenses] = useState<Expense[]>([]);
+    const [payrollRecords, setPayrollRecords] = useState<PayrollRecord[]>([]);
+    const [taxRecords, setTaxRecords] = useState<TaxRecord[]>([]);
     const [useApiData, setUseApiData] = useState(true);
     const [isLoading, setIsLoading] = useState(false);
 
     const generateId = () => Math.random().toString(36).substr(2, 9);
 
     // Fetch data from API
+    // Fetch data from API
     const refreshFromApi = useCallback(async () => {
-        if (!useApiData) return;
+        if (!useApiData || !isAuthenticated) return;
+
+        // Skip API calls if no token is present (prevents 401 loops for local/demo users)
+        if (!getAuthToken()) {
+            return;
+        }
 
         setIsLoading(true);
         try {
-            const [
-                accountsRes, entriesRes, vendorsRes, customersRes,
-                payableRes, receivableRes, paymentsRes, budgetsRes,
-                expensesRes, payrollRes, taxesRes
-            ] = await Promise.all([
-                financeApi.listGLAccounts(),
-                financeApi.listJournalEntries(),
-                financeApi.listVendors(),
-                financeApi.listCustomers(),
-                financeApi.listPayableInvoices(),
-                financeApi.listReceivableInvoices(),
-                financeApi.listPayments(),
-                financeApi.listBudgets(),
-                financeApi.listExpenses(),
-                financeApi.listPayroll(),
-                financeApi.listTaxRecords()
-            ]);
+            // Fetch sequentially to avoid browser connection limits/timeouts
+            let accountsRes, entriesRes, vendorsRes, customersRes, payableRes, receivableRes, paymentsRes, budgetsRes, expensesRes, payrollRes, taxesRes;
 
-            if (accountsRes.data) setGLAccounts(accountsRes.data);
+            try {
+                accountsRes = await financeApi.listGLAccounts();
+                entriesRes = await financeApi.listJournalEntries();
+                vendorsRes = await financeApi.listVendors();
+                customersRes = await financeApi.listCustomers();
+                payableRes = await financeApi.listPayableInvoices();
+                receivableRes = await financeApi.listReceivableInvoices();
+                paymentsRes = await financeApi.listPayments();
+                budgetsRes = await financeApi.listBudgets();
+                expensesRes = await financeApi.listExpenses();
+                payrollRes = await financeApi.listPayroll();
+                taxesRes = await financeApi.listTaxRecords();
+            } catch (e) {
+                console.error("Partial failure in fetching finance data", e);
+            }
 
-            if (entriesRes.data) {
+            // Wrap in object structure to match previous processing logic somewhat or simplify
+            // Actually, we can just process them directly if they exist
+
+            if (accountsRes?.data) setGLAccounts(accountsRes.data);
+
+            if (entriesRes?.data) {
                 setJournalEntries(entriesRes.data.map((e: any) => ({
                     ...e,
                     debitAccount: e.debit_account,
@@ -371,17 +390,20 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
                     createdBy: e.created_by,
                 })));
             }
-            if (vendorsRes.data) {
+
+            if (vendorsRes?.data) {
                 setVendors(vendorsRes.data.map((v: any) => ({
                     ...v, paymentTerms: v.payment_terms
                 })));
             }
-            if (customersRes.data) {
+
+            if (customersRes?.data) {
                 setCustomers(customersRes.data.map((c: any) => ({
                     ...c, creditLimit: c.credit_limit
                 })));
             }
-            if (payableRes.data && receivableRes.data) {
+
+            if (payableRes?.data && receivableRes?.data) {
                 const mapInvoice = (i: any) => ({
                     ...i,
                     invoiceNumber: i.invoice_number,
@@ -393,7 +415,8 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
                 });
                 setInvoices([...payableRes.data.map(mapInvoice), ...receivableRes.data.map(mapInvoice)]);
             }
-            if (paymentsRes.data) {
+
+            if (paymentsRes?.data) {
                 setPayments(paymentsRes.data.map((p: any) => ({
                     ...p,
                     vendorId: p.vendor_id,
@@ -402,7 +425,8 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
                     invoiceNumber: p.invoice_number
                 })));
             }
-            if (budgetsRes.data) {
+
+            if (budgetsRes?.data) {
                 setBudgets(budgetsRes.data.map((b: any) => ({
                     ...b,
                     fiscalYear: b.fiscal_year,
@@ -410,7 +434,8 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
                     lineItems: b.line_items || []
                 })));
             }
-            if (expensesRes.data) {
+
+            if (expensesRes?.data) {
                 setExpenses(expensesRes.data.map((e: any) => ({
                     ...e,
                     employeeId: e.employee_id,
@@ -419,7 +444,8 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
                     approvalDate: e.approval_date
                 })));
             }
-            if (payrollRes.data) {
+
+            if (payrollRes?.data) {
                 setPayrollRecords(payrollRes.data.map((p: any) => ({
                     ...p,
                     employeeId: p.employee_id,
@@ -430,20 +456,21 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
                     paymentDate: p.payment_date
                 })));
             }
-            if (taxesRes.data) {
+
+            if (taxesRes?.data) {
                 setTaxRecords(taxesRes.data.map((t: any) => ({
                     ...t,
                     dueDate: t.due_date,
                     paymentReference: t.payment_reference
                 })));
-            }
+            } return;
 
         } catch (error) {
             console.error('Failed to fetch from API:', error);
         } finally {
             setIsLoading(false);
         }
-    }, [useApiData]);
+    }, [useApiData, isAuthenticated]);
 
     useEffect(() => {
         if (useApiData) {
@@ -525,13 +552,76 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
         setBudgets(prev => prev.filter(b => b.id !== id));
     }, []);
 
-    // Expenses
-    const addExpense = useCallback((expense: Omit<Expense, 'id'>) => {
-        setExpenses(prev => [...prev, { ...expense, id: generateId() }]);
-    }, []);
-    const updateExpense = useCallback((id: string, expense: Partial<Expense>) => {
+    // Expenses - with API integration
+    const addExpense = useCallback(async (expense: Omit<Expense, 'id'>) => {
+        const newExpense = { ...expense, id: generateId() };
+        setExpenses(prev => [...prev, newExpense]);
+
+        if (useApiData) {
+            try {
+                const response = await financeApi.createExpense({
+                    employee_id: expense.employeeId,
+                    employee_name: expense.employeeName,
+                    date: expense.date,
+                    category: expense.category,
+                    description: expense.description,
+                    amount: expense.amount,
+                    status: expense.status,
+                    receipt: expense.receipt,
+                    receipt_url: expense.receiptUrl,
+                } as any);
+                if (response.data) {
+                    // Update with server-generated ID
+                    setExpenses(prev => prev.map(e =>
+                        e.id === newExpense.id ? {
+                            ...e,
+                            id: response.data!.id,
+                            employeeId: response.data!.employee_id,
+                            employeeName: response.data!.employee_name,
+                        } : e
+                    ));
+                }
+            } catch (error) {
+                console.error('Failed to create expense via API:', error);
+                // Revert optimistic update on failure
+                await refreshFromApi();
+            }
+        }
+    }, [useApiData, refreshFromApi]);
+
+    const updateExpense = useCallback(async (id: string, expense: Partial<Expense>) => {
+        // Optimistic update
         setExpenses(prev => prev.map(e => e.id === id ? { ...e, ...expense } : e));
-    }, []);
+
+        if (useApiData) {
+            try {
+                if (expense.status === 'Approved' || expense.status === 'Rejected') {
+                    await financeApi.updateExpenseStatus(
+                        id,
+                        expense.status as 'Approved' | 'Rejected',
+                        expense.approvedBy || '',
+                        expense.rejectionReason,
+                        expense.rejectionComment,
+                        expense.notes
+                    );
+                } else {
+                    // Generic update (edit details)
+                    const payload = { ...expense };
+                    if (expense.receiptUrl) {
+                        (payload as any).receipt_url = expense.receiptUrl;
+                    }
+                    await financeApi.updateExpense(id, payload);
+                }
+                // Refresh to get latest data
+                await refreshFromApi();
+            } catch (error) {
+                console.error('Failed to update expense via API:', error);
+                // Revert optimistic update on failure - reload from API
+                await refreshFromApi();
+            }
+        }
+    }, [useApiData, refreshFromApi]);
+
     const deleteExpense = useCallback((id: string) => {
         setExpenses(prev => prev.filter(e => e.id !== id));
     }, []);
