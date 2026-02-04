@@ -534,8 +534,8 @@ function App() {
           </ul>
 
           <div className="nav-buttons">
-            <a href="/app/login" className="btn btn-ghost">Sign In</a>
-            <a href="/app/login" className="btn btn-primary">Get Started</a>
+            <a href="https://karyam-frontend-587121208045.asia-south1.run.app/login" className="btn btn-ghost">Sign In</a>
+            <a href="https://karyam-frontend-587121208045.asia-south1.run.app/login" className="btn btn-primary">Get Started</a>
           </div>
 
           <button
@@ -561,8 +561,8 @@ function App() {
             <a href="#integrations" onClick={() => setIsMobileMenuOpen(false)}>Integrations</a>
             <a href="#pricing" onClick={() => setIsMobileMenuOpen(false)}>Pricing</a>
             <div className="mobile-menu-buttons">
-              <a href="/app/login" className="btn btn-ghost">Sign In</a>
-              <a href="/app/login" className="btn btn-primary">Get Started</a>
+              <a href="https://karyam-frontend-587121208045.asia-south1.run.app/login" className="btn btn-ghost">Sign In</a>
+              <a href="https://karyam-frontend-587121208045.asia-south1.run.app/login" className="btn btn-primary">Get Started</a>
             </div>
           </motion.div>
         )}
