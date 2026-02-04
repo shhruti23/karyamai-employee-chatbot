@@ -87,9 +87,11 @@ app.add_middleware(
 os.makedirs("uploads", exist_ok=True)
 app.mount("/static/documents", StaticFiles(directory="uploads"), name="documents")
 
+from create_db_and_seed import seed_data
+
 @app.on_event("startup")
 def on_startup():
-    create_db_and_tables()
+    seed_data()
 
 
 @app.get("/")
