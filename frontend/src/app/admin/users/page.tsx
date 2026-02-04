@@ -196,7 +196,7 @@ export default function AdminUsersPage() {
         return matchesSearch && matchesRole && matchesDepartment;
     });
 
-    const uniqueDepartments = [...new Set(users.map(u => u.department))];
+    const uniqueDepartments = Array.from(new Set(users.map(u => u.department)));
 
     if (loading) {
         return (
@@ -304,10 +304,10 @@ export default function AdminUsersPage() {
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap">
                                             <span className={`inline-flex items-center px-2.5 py-0.5 text-xs font-medium rounded-full ${u.role === 'admin'
-                                                    ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
-                                                    : u.role === 'manager'
-                                                        ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400'
-                                                        : 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
+                                                ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
+                                                : u.role === 'manager'
+                                                    ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400'
+                                                    : 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
                                                 }`}>
                                                 {u.role === 'admin' && <Shield className="w-3 h-3 mr-1" />}
                                                 {u.role.charAt(0).toUpperCase() + u.role.slice(1)}
