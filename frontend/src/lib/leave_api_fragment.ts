@@ -1,5 +1,6 @@
 
 // ============== LEAVE API ==============
+import { apiRequest, ApiResponse } from './api';
 
 export interface LeaveRequest {
     id: string;

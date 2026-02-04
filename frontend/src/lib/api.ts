@@ -4,7 +4,7 @@
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
 
-interface ApiResponse<T> {
+export interface ApiResponse<T> {
     data?: T;
     error?: string;
 }
@@ -48,7 +48,7 @@ export function removeAuthToken(): void {
 /**
  * Base API request function
  */
-async function apiRequest<T>(
+export async function apiRequest<T>(
     endpoint: string,
     options: RequestOptions = {}
 ): Promise<ApiResponse<T>> {
