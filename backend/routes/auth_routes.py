@@ -102,12 +102,14 @@ EMAIL_ROLE_MAPPING = {
     # Accounts/Finance Department
     "accounthead@deepsoft.io": {"role": "manager", "department": "Accounts", "name": "Accounts Manager"},
     "accountshead@deepsoft.io": {"role": "manager", "department": "Accounts", "name": "Accounts Manager"},
-    "employee@deepsoft.io": {"role": "employee", "department": "Accounts", "name": "Accounts Employee"},
+    "employee@deepsoft.io": {"role": "employee", "department": "Accounts", "name": "Accounts Employee 1"},
+    "employee2@deepsoft.io": {"role": "employee", "department": "Accounts", "name": "Accounts Employee 2"},
+    "employee3@deepsoft.io": {"role": "employee", "department": "Accounts", "name": "Accounts Employee 3"},
     
     # HR Department
     "hrmanager@deepsoft.io": {"role": "manager", "department": "HR", "name": "HR Manager"},
     "hrhead@deepsoft.io": {"role": "manager", "department": "HR", "name": "HR Manager"},
-    "hremployee@deepsoft.io": {"role": "employee", "department": "HR", "name": "HR Employee"},
+    "hremployee@deepsoft.io": {"role": "employee", "department": "HR", "name": "HR Employee 1"},
 }
 
 @router.get("/login/{provider}")

@@ -50,8 +50,8 @@ export const ACCOUNTS_USERS: AccountsUser[] = [
     // Accounts Team
     {
         id: 'am1',
-        name: 'Sarah Connor',
-        email: 'sarah.connor@karyam.ai',
+        name: 'Accounts Manager',
+        email: 'accounthead@deepsoft.io',
         role: 'manager',
         department: 'Accounts',
         position: 'Accounts Manager',
@@ -60,8 +60,8 @@ export const ACCOUNTS_USERS: AccountsUser[] = [
     },
     {
         id: 'ae1',
-        name: 'Alex Chen',
-        email: 'alex.chen@karyam.ai',
+        name: 'Accounts Employee 1',
+        email: 'employee@deepsoft.io',
         role: 'employee',
         department: 'Accounts',
         position: 'Senior Accountant',
@@ -70,8 +70,8 @@ export const ACCOUNTS_USERS: AccountsUser[] = [
     },
     {
         id: 'ae2',
-        name: 'Maria Garcia',
-        email: 'maria.garcia@karyam.ai',
+        name: 'Accounts Employee 2',
+        email: 'employee2@deepsoft.io',
         role: 'employee',
         department: 'Accounts',
         position: 'Financial Analyst',
@@ -80,8 +80,8 @@ export const ACCOUNTS_USERS: AccountsUser[] = [
     },
     {
         id: 'ae3',
-        name: 'James Wilson',
-        email: 'james.wilson@karyam.ai',
+        name: 'Accounts Employee 3',
+        email: 'employee3@deepsoft.io',
         role: 'employee',
         department: 'Accounts',
         position: 'Accounts Clerk',
@@ -91,8 +91,8 @@ export const ACCOUNTS_USERS: AccountsUser[] = [
     // HR Team
     {
         id: 'hrm1',
-        name: 'Emily Blunt',
-        email: 'emily.blunt@karyam.ai',
+        name: 'HR Manager',
+        email: 'hrmanager@deepsoft.io',
         role: 'manager',
         department: 'HR',
         position: 'HR Director',
@@ -101,23 +101,13 @@ export const ACCOUNTS_USERS: AccountsUser[] = [
     },
     {
         id: 'hre1',
-        name: 'John Krasinski',
-        email: 'john.krasinski@karyam.ai',
+        name: 'HR Employee 1',
+        email: 'hremployee@deepsoft.io',
         role: 'employee',
         department: 'HR',
         position: 'Recruitment Specialist',
         avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop',
         password: 'HRE1'
-    },
-    {
-        id: 'hre2',
-        name: 'Jenna Fischer',
-        email: 'jenna.fischer@karyam.ai',
-        role: 'employee',
-        department: 'HR',
-        position: 'HR Generalist',
-        avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=200&h=200&fit=crop',
-        password: 'HRE2'
     }
 ];
 

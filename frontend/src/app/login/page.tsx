@@ -293,7 +293,8 @@ function LoginContent() {
                             </div>
                             <div className="p-3 rounded-lg bg-gray-700/30 border border-gray-600/30 text-center">
                                 <p className="text-xs text-gray-400 mb-1">HR Employee</p>
-                                <p className="text-sm font-mono text-pink-400">HRE1, HRE2</p>
+                                <p className="text-sm font-mono text-pink-400">HRE1</p>
+                                <p className="text-xs font-mono text-gray-500 mt-1">Google: hremployee@deepsoft.io</p>
                             </div>
                         </div>
                     </motion.div>
