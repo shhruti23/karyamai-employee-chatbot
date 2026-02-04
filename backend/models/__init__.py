@@ -8,4 +8,5 @@ from .interview import InterviewSlot, InterviewRequest
 from .job import JobPosting
 from .document import Document
 from .leave import LeaveRequest
+from .learning import CourseProgress
 

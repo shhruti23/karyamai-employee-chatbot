@@ -36,6 +36,18 @@ interface AccountsUser extends User {
 }
 
 export const ACCOUNTS_USERS: AccountsUser[] = [
+    // Admin User
+    {
+        id: 'admin1',
+        name: 'IT Administrator',
+        email: 'itadmin@deepsoft.io',
+        role: 'admin',
+        department: 'Admin',
+        position: 'System Administrator',
+        avatar: 'https://ui-avatars.com/api/?name=IT+Admin&background=dc2626&color=fff',
+        password: 'ABC123'
+    },
+    // Accounts Team
     {
         id: 'am1',
         name: 'Sarah Connor',
@@ -111,16 +123,9 @@ export const ACCOUNTS_USERS: AccountsUser[] = [
 
 // Legacy mock users for demo (kept for backward compatibility)
 const MOCK_USERS: Record<UserRole, User> = {
-    manager: ACCOUNTS_USERS[0],
-    employee: ACCOUNTS_USERS[1],
-    admin: {
-        id: 'a1',
-        name: 'Admin User',
-        email: 'admin@karyam.ai',
-        role: 'admin',
-        department: 'IT',
-        avatar: 'https://ui-avatars.com/api/?name=Admin+User&background=000&color=fff'
-    }
+    admin: ACCOUNTS_USERS[0],  // System Administrator
+    manager: ACCOUNTS_USERS[1], // Sarah Connor
+    employee: ACCOUNTS_USERS[2], // Alex Chen
 };
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {

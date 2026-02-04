@@ -8,7 +8,14 @@ export default defineConfig({
     port: 5173,
     open: true
   },
+  build: {
+    outDir: 'dist',
+    assetsDir: 'assets',
+    sourcemap: false,
+    minify: 'esbuild'
+  },
   define: {
-    'import.meta.env.VITE_FRONTEND_URL': JSON.stringify('http://localhost:3000')
+    'import.meta.env.VITE_FRONTEND_URL': JSON.stringify(process.env.VITE_FRONTEND_URL || '/app')
   }
 })
+

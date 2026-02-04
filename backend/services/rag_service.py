@@ -42,69 +42,33 @@ class RAGService:
 
     def load_knowledge_base(self):
         """
-        Reads the landing page file to extract text content.
-        In a real scenario, this would be more sophisticated (HTML parsing).
-        For now, we just read the file and do some basic cleanup.
+        Reads the local knowledge base text file to extract content.
         """
         try:
-            file_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), '../landing/src/App.tsx')
+            # Path to the data directory within backend
+            base_dir = os.path.dirname(os.path.dirname(__file__))
+            file_path = os.path.join(base_dir, 'data', 'knowledge_base.txt')
             file_path = os.path.abspath(file_path)
             
+            self.documents = []
+            
             if os.path.exists(file_path):
+                print(f"Loading knowledge base from {file_path}")
                 with open(file_path, 'r', encoding='utf-8') as f:
                     content = f.read()
-                    
-                # Basic cleanup: Remove import statements, simple parsing
-                # This is a heuristic to get "content" from the specialized Next.js page
-                lines = content.split('\n')
-                text_chunks = []
-                current_chunk = []
                 
-                for line in lines:
-                    line = line.strip()
-                    # Skip code-heavy lines
-                    if line.startswith('import') or line.startswith('export'):
-                        continue
-                        
-                    # Clean up TSX/HTML syntax
-                    # Replace tags with space
-                    clean_line = re.sub(r'<[^>]+>', ' ', line)
-                    # Replace braces and other code chars with space
-                    clean_line = re.sub(r'[{}[\](),;:]', ' ', clean_line)
-                    # Remove quotes
-                    clean_line = re.sub(r'["\']', ' ', clean_line)
-                    
-                    # Normalize whitespace
-                    clean_line = " ".join(clean_line.split())
-                    
-                    if len(clean_line) < 4:
-                        continue
-                        
-                    # Filter out purely code artifacts that survived
-                    if clean_line in ['const', 'return', 'false', 'true', 'null', 'undefined']:
-                        continue
-                    
-                    if clean_line:
-                        current_chunk.append(clean_line)
-                        # Accumulate a reasonable amount of text for a chunk
-                        if len(current_chunk) >= 8: 
-                            text_chunks.append(" ".join(current_chunk))
-                            current_chunk = []
-                
-                if current_chunk:
-                    text_chunks.append(" ".join(current_chunk))
-                
-                self.documents = text_chunks
-                # Add some hardcoded knowledge about Karyam.ai if extraction is poor
-                self.documents.append("Karyam.ai is an advanced corporate management platform designed to streamline HR, Finance, and Workstream operations.")
-                self.documents.append("Key features include automated interview scheduling, expense management with approval workflows, and real-time productivity analytics.")
-                self.documents.append("The platform uses AI agents to help managers make data-driven decisions and automate routine tasks.")
-                self.documents.append("Employees can access their dashboard to view tasks, check-in for attendance, and manage their profile.")
-                self.documents.append("Contact us at support@karyam.ai or call +1-800-KARYAM-AI for enterprise pricing.")
-                
+                # Split by double newlines to get logical chunks/paragraphs
+                chunks = [chunk.strip() for chunk in content.split('\n\n') if chunk.strip()]
+                self.documents = chunks
+                print(f"Loaded {len(self.documents)} chunks from knowledge base.")
             else:
-                print(f"Could not find landing page at {file_path}")
-                self.documents = ["Karyam.ai is a software for managing teams."]
+                print(f"Knowledge base file not found at {file_path}")
+                # Add default fallback
+                self.documents = [
+                    "Karyam.ai is a comprehensive platform for HR, Finance, and Workstream management.",
+                    "Key features include automated interview scheduling, expense management, and AI agents."
+                ]
+                
         except Exception as e:
             print(f"Error loading knowledge base: {e}")
             self.documents = ["Karyam.ai is a software for managing teams."]

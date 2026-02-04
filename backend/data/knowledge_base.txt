@@ -1,0 +1,77 @@
+Karyam.ai: The Ultimate Enterprise AI Operating System
+
+Overview:
+Karyam.ai is an intelligent enterprise platform that unifies HR, Finance, IT, Healthcare, and Operations into a single, cohesive system powered by advanced AI. It goes beyond simple management software by actively automating workflows, drafting communications, and providing predictive analytics.
+
+Key Features & Modules:
+
+1. Human Resources (HR)
+   - Complete employee lifecycle management
+   - Onboarding & Offboarding automation
+   - Performance reviews and talent management
+   - Recruitment pipelines with AI candidate screening
+
+2. Finance & Accounting
+   - Enterprise-grade general ledger
+   - Accounts Payable (AP) & Accounts Receivable (AR)
+   - Automated budgeting and expense tracking
+   - Real-time financial reporting and compliance
+
+3. IT Infrastructure
+   - IT Service Management (ITSM)
+   - Asset tracking and inventory management
+   - Help desk automation with ServiceNow integration
+   - Infrastructure monitoring and alerts
+
+4. Attendance & Payroll
+   - Seamless integration with Keka and other payroll providers
+   - Biometric and geo-fenced attendance tracking
+   - Leave management and approval workflows
+   - Automated payroll processing
+
+5. Healthcare Support
+   - Secure digital medical records for employees
+   - Insurance benefit management
+   - Wellness program tracking
+   - HIPAA/GDPR compliant health data storage
+
+6. Smart Recruitment
+   - AI-powered candidate matching
+   - Automated interview scheduling based on interviewer availability
+   - Skill-based interviewer selection
+   - Collaborative hiring pipelines
+
+AI Capabilities (The "Brain"):
+- RAG-Powered Knowledge Base: Instantly answers questions using your company's documents and data.
+- Intelligent Automation: Drafts emails, schedules meetings, and creates tasks automatically—waiting only for your final approval.
+- Predictive Analytics: Analyzes "Task Velocity" vs. "Time Saved" to measure efficiency gains.
+- 24/7 Assistant: Always available to handle routine queries and operations.
+
+Integrations:
+Karyam.ai connects with your existing ecosystem:
+- IT: ServiceNow
+- HR: Keka, Workday
+- Communication: Slack, Microsoft Teams, Zoom, Gmail
+- Productivity: Jira, Google Calendar, DocuSign
+- Finance: SAP, Oracle
+
+Pricing Plans:
+1. Starter: ₹49,999/month
+   - Up to 100 employees
+   - HR & Attendance modules
+   - Basic AI automation
+
+2. Enterprise (Best Value): ₹1,49,999/month
+   - Unlimited employees
+   - All modules (HR, Finance, IT, Healthcare)
+   - Advanced RAG AI
+   - Priority Support
+
+3. Custom
+   - On-premise deployment options
+   - Dedicated infrastructure
+   - Custom AI model training
+
+Contact:
+Start your free trial today or watch the demo to see the future of work.
+Web: karyam.ai/dashboard

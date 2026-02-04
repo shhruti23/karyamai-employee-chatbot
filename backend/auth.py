@@ -125,6 +125,28 @@ async def get_account_manager(current_user: User = Depends(get_current_user)) ->
     return current_user
 
 
+async def get_admin_only(current_user: User = Depends(get_current_user)) -> User:
+    """Dependency to ensure current user is an admin.
+    Used for admin-only operations like user management."""
+    if current_user.role != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access denied: Administrators only"
+        )
+    return current_user
+
+
+async def get_admin_or_manager(current_user: User = Depends(get_current_user)) -> User:
+    """Dependency to ensure current user is an admin or manager.
+    Used for operations that require elevated privileges."""
+    if current_user.role not in ["admin", "manager"]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access denied: Administrators or Managers only"
+        )
+    return current_user
+
+
 async def get_optional_user(
     credentials: Optional[HTTPAuthorizationCredentials] = Depends(HTTPBearer(auto_error=False)),
     session: Session = Depends(get_session)

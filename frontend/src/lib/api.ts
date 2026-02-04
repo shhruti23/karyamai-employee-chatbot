@@ -1212,3 +1212,89 @@ export const leaveApi = {
         });
     }
 };
+
+
+// ============== LEARNING API ==============
+
+export interface CourseProgress {
+    id: string;
+    employee_id: string;
+    employee_name: string;
+    course_id: string;
+    course_title: string;
+    course_category: string;
+    course_provider: string;
+    progress: number;
+    status: 'pending' | 'in-progress' | 'completed';
+    started_at?: string;
+    completed_at?: string;
+    declaration_confirmed: boolean;
+    declaration_timestamp?: string;
+    notes?: string;
+}
+
+export interface LearningStats {
+    total_courses: number;
+    completed_courses: number;
+    in_progress_courses: number;
+    pending_courses: number;
+    overall_progress: number;
+}
+
+export const learningApi = {
+    // Get all course progress for an employee
+    getProgress: async (employeeId: string): Promise<ApiResponse<CourseProgress[]>> => {
+        return apiRequest<CourseProgress[]>(`/learning/progress/${employeeId}`);
+    },
+
+    // Get progress for a specific course
+    getCourseProgress: async (employeeId: string, courseId: string): Promise<ApiResponse<CourseProgress | null>> => {
+        return apiRequest<CourseProgress | null>(`/learning/progress/${employeeId}/${courseId}`);
+    },
+
+    // Start a course (mark as in-progress)
+    startCourse: async (
+        employeeId: string,
+        employeeName: string,
+        courseData: {
+            course_id: string;
+            course_title: string;
+            course_category: string;
+            course_provider: string;
+        }
+    ): Promise<ApiResponse<CourseProgress>> => {
+        const params = new URLSearchParams({
+            employee_id: employeeId,
+            employee_name: employeeName
+        });
+        return apiRequest<CourseProgress>(`/learning/progress/start?${params.toString()}`, {
+            method: 'POST',
+            body: courseData
+        });
+    },
+
+    // Complete a course with self-declaration
+    completeCourse: async (
+        employeeId: string,
+        employeeName: string,
+        declaration: {
+            course_id: string;
+            declaration_confirmed: boolean;
+            notes?: string;
+        }
+    ): Promise<ApiResponse<CourseProgress>> => {
+        const params = new URLSearchParams({
+            employee_id: employeeId,
+            employee_name: employeeName
+        });
+        return apiRequest<CourseProgress>(`/learning/progress/complete?${params.toString()}`, {
+            method: 'POST',
+            body: declaration
+        });
+    },
+
+    // Get learning stats for an employee
+    getStats: async (employeeId: string): Promise<ApiResponse<LearningStats>> => {
+        return apiRequest<LearningStats>(`/learning/stats/${employeeId}`);
+    }
+};

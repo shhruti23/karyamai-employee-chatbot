@@ -534,8 +534,8 @@ function App() {
           </ul>
 
           <div className="nav-buttons">
-            <a href="http://localhost:3000/login" className="btn btn-ghost">Sign In</a>
-            <a href="http://localhost:3000/login" className="btn btn-primary">Get Started</a>
+            <a href="/app/login" className="btn btn-ghost">Sign In</a>
+            <a href="/app/login" className="btn btn-primary">Get Started</a>
           </div>
 
           <button
@@ -561,8 +561,8 @@ function App() {
             <a href="#integrations" onClick={() => setIsMobileMenuOpen(false)}>Integrations</a>
             <a href="#pricing" onClick={() => setIsMobileMenuOpen(false)}>Pricing</a>
             <div className="mobile-menu-buttons">
-              <a href="http://localhost:3000/login" className="btn btn-ghost">Sign In</a>
-              <a href="http://localhost:3000/login" className="btn btn-primary">Get Started</a>
+              <a href="/app/login" className="btn btn-ghost">Sign In</a>
+              <a href="/app/login" className="btn btn-primary">Get Started</a>
             </div>
           </motion.div>
         )}
@@ -591,7 +591,7 @@ function App() {
           </motion.p>
 
           <motion.div variants={fadeInUp} className="hero-buttons">
-            <a href="http://localhost:3000/login" className="btn btn-primary btn-large">
+            <a href="/app/login" className="btn btn-primary btn-large">
               Start Free Trial <ArrowRight size={20} />
             </a>
             <a href="#ai" className="btn btn-ghost btn-large">
@@ -988,7 +988,7 @@ function App() {
                   </li>
                 ))}
               </ul>
-              <a href="http://localhost:3000/login" className={`btn ${plan.featured ? 'btn-primary' : 'btn-ghost'}`} style={{ width: '100%', justifyContent: 'center' }}>
+              <a href="/app/login" className={`btn ${plan.featured ? 'btn-primary' : 'btn-ghost'}`} style={{ width: '100%', justifyContent: 'center' }}>
                 Get Started
               </a>
             </motion.div>
@@ -1013,7 +1013,7 @@ function App() {
             Start your free trial today—no credit card required.
           </p>
           <div className="hero-buttons" style={{ position: 'relative', zIndex: 1 }}>
-            <a href="http://localhost:3000/login" className="btn btn-primary btn-large">
+            <a href="/app/login" className="btn btn-primary btn-large">
               Start Free Trial <ArrowRight size={20} />
             </a>
             <a href="mailto:sales@karyam.ai" className="btn btn-ghost btn-large">

@@ -3,7 +3,7 @@ Authentication Routes
 """
 from fastapi import APIRouter, HTTPException, status, Depends
 from datetime import timedelta
-from sqlmodel import Session
+from sqlmodel import Session, select
 
 from schemas import LoginRequest, TokenResponse, UserResponse
 from models.auth import User
@@ -93,6 +93,23 @@ from oauth import oauth
 from config import MOCK_OAUTH_ENABLED, GOOGLE_CLIENT_ID, MICROSOFT_CLIENT_ID
 import secrets
 
+# Email-to-role/department mapping for OAuth users
+# This ensures users logging in with known company emails get the correct role/department
+EMAIL_ROLE_MAPPING = {
+    # Admin
+    "itadmin@deepsoft.io": {"role": "admin", "department": "Admin", "name": "IT Administrator"},
+    
+    # Accounts/Finance Department
+    "accounthead@deepsoft.io": {"role": "manager", "department": "Accounts", "name": "Accounts Manager"},
+    "accountshead@deepsoft.io": {"role": "manager", "department": "Accounts", "name": "Accounts Manager"},
+    "employee@deepsoft.io": {"role": "employee", "department": "Accounts", "name": "Accounts Employee"},
+    
+    # HR Department
+    "hrmanager@deepsoft.io": {"role": "manager", "department": "HR", "name": "HR Manager"},
+    "hrhead@deepsoft.io": {"role": "manager", "department": "HR", "name": "HR Manager"},
+    "hremployee@deepsoft.io": {"role": "employee", "department": "HR", "name": "HR Employee"},
+}
+
 @router.get("/login/{provider}")
 async def oauth_login(provider: str, request: Request):
     """
@@ -173,15 +190,28 @@ async def oauth_callback(provider: str, request: Request, session: Session = Dep
     statement = select(User).where(User.email == email)
     user = session.exec(statement).first()
 
+    # Look up email in mapping for correct role/department
+    email_lower = email.lower()
+    email_mapping = EMAIL_ROLE_MAPPING.get(email_lower, None)
+    
+    if email_mapping:
+        mapped_role = email_mapping["role"]
+        mapped_department = email_mapping["department"]
+        mapped_name = email_mapping.get("name", name)
+    else:
+        # Default for unknown emails
+        mapped_role = "employee"
+        mapped_department = "General"
+        mapped_name = name
+
     if not user:
-        # Create new user
-        # Default to 'employee' role and 'General' department
+        # Create new user with correct role/department from mapping
         new_user = User(
             id=f"{provider}_{secrets.token_hex(4)}",
-            name=name,
+            name=mapped_name,
             email=email,
-            role="employee",
-            department="General",
+            role=mapped_role,
+            department=mapped_department,
             avatar=avatar,
             password="OAUTH_USER_NO_PASSWORD" # Placeholder
         )
@@ -189,6 +219,26 @@ async def oauth_callback(provider: str, request: Request, session: Session = Dep
         session.commit()
         session.refresh(new_user)
         user = new_user
+    else:
+        # Update existing user if they were incorrectly assigned defaults
+        # This fixes users who previously logged in before the mapping was added
+        needs_update = False
+        if email_mapping:
+            if user.role != mapped_role:
+                user.role = mapped_role
+                needs_update = True
+            if user.department != mapped_department:
+                user.department = mapped_department
+                needs_update = True
+            # Optionally update name if it was a placeholder
+            if user.name.startswith("Mock") or user.name == email.split('@')[0]:
+                user.name = mapped_name
+                needs_update = True
+        
+        if needs_update:
+            session.add(user)
+            session.commit()
+            session.refresh(user)
     
     # Generate JWT
     access_token = create_access_token(
@@ -196,6 +246,7 @@ async def oauth_callback(provider: str, request: Request, session: Session = Dep
         expires_delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     )
 
-    # Redirect to frontend with token
-    return RedirectResponse(url=f"http://localhost:3000/login?token={access_token}&user_id={user.id}")
+    # Redirect to frontend with token and user info for proper routing
+    redirect_url = f"http://localhost:3000/login?token={access_token}&user_id={user.id}&role={user.role}&department={user.department}"
+    return RedirectResponse(url=redirect_url)
 

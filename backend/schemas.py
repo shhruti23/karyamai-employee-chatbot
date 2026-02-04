@@ -793,7 +793,51 @@ class JobPostingResponse(JobPostingBase):
     class Config:
         from_attributes = True
 
+
+# ============== ADMIN SCHEMAS ==============
+
+class UserCreate(BaseModel):
+    """Schema for creating a new user (admin only)"""
+    name: str
+    email: str
+    role: Literal["manager", "employee", "admin"]
+    department: str
+    position: Optional[str] = None
+    avatar: Optional[str] = None
+    password: str  # Required for new users
+
+
+class UserUpdate(BaseModel):
+    """Schema for updating a user (admin only)"""
+    name: Optional[str] = None
+    email: Optional[str] = None
+    role: Optional[Literal["manager", "employee", "admin"]] = None
+    department: Optional[str] = None
+    position: Optional[str] = None
+    avatar: Optional[str] = None
+    password: Optional[str] = None  # Optional - only update if provided
+
+
+class AdminDashboardStats(BaseModel):
+    """Statistics for admin dashboard"""
+    total_users: int
+    admin_count: int
+    manager_count: int
+    employee_count: int
+    total_employees: int
+    total_candidates: int
+    active_candidates: int
+    pending_expenses: int
+    total_expense_amount: float
+    pending_invoices: int
+    overdue_invoices: int
+    total_projects: int
+    total_tasks: int
+    in_progress_tasks: int
+    total_assets: float
+    total_liabilities: float
+
+
 # Update forward references
 TokenResponse.model_rebuild()
-
 

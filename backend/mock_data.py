@@ -15,9 +15,19 @@ def generate_id() -> str:
 
 USERS = [
     {
+        "id": "admin1",
+        "name": "IT Administrator",
+        "email": "itadmin@deepsoft.io",
+        "role": "admin",
+        "department": "Admin",
+        "position": "System Administrator",
+        "avatar": "https://ui-avatars.com/api/?name=IT+Admin&background=dc2626&color=fff",
+        "password": "ABC123"
+    },
+    {
         "id": "am1",
-        "name": "Sarah Connor",
-        "email": "sarah.connor@karyam.ai",
+        "name": "Accounts Manager",
+        "email": "accounthead@deepsoft.io",
         "role": "manager",
         "department": "Accounts",
         "position": "Accounts Manager",
@@ -26,8 +36,8 @@ USERS = [
     },
     {
         "id": "ae1",
-        "name": "Alex Chen",
-        "email": "alex.chen@karyam.ai",
+        "name": "Accounts Employee 1",
+        "email": "employee@deepsoft.io",
         "role": "employee",
         "department": "Accounts",
         "position": "Senior Accountant",
@@ -36,8 +46,8 @@ USERS = [
     },
     {
         "id": "ae2",
-        "name": "Maria Garcia",
-        "email": "maria.garcia@karyam.ai",
+        "name": "Accounts Employee 2",
+        "email": "employee2@deepsoft.io",
         "role": "employee",
         "department": "Accounts",
         "position": "Financial Analyst",
@@ -46,8 +56,8 @@ USERS = [
     },
     {
         "id": "ae3",
-        "name": "James Wilson",
-        "email": "james.wilson@karyam.ai",
+        "name": "Accounts Employee 3",
+        "email": "employee3@deepsoft.io",
         "role": "employee",
         "department": "Accounts",
         "position": "Accounts Clerk",
@@ -56,8 +66,8 @@ USERS = [
     },
     {
         "id": "hrm1",
-        "name": "Emily Blunt",
-        "email": "emily.blunt@karyam.ai",
+        "name": "HR Manager",
+        "email": "hrmanager@deepsoft.io",
         "role": "manager",
         "department": "HR",
         "position": "HR Director",
@@ -66,23 +76,13 @@ USERS = [
     },
     {
         "id": "hre1",
-        "name": "John Krasinski",
-        "email": "john.krasinski@karyam.ai",
+        "name": "HR Employee 1",
+        "email": "hremployee@deepsoft.io",
         "role": "employee",
         "department": "HR",
         "position": "Recruitment Specialist",
         "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop",
         "password": "HRE1"
-    },
-    {
-        "id": "hre2",
-        "name": "Jenna Fischer",
-        "email": "jenna.fischer@karyam.ai",
-        "role": "employee",
-        "department": "HR",
-        "position": "HR Generalist",
-        "avatar": "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=200&h=200&fit=crop",
-        "password": "HRE2"
     }
 ]
 
@@ -92,11 +92,11 @@ USERS = [
 EMPLOYEES = [
     {
         "id": "1",
-        "name": "Alex Chen",
-        "email": "alex.chen@karyam.ai",
-        "role": "Frontend Engineer",
-        "department": "Engineering",
-        "position": "Senior Engineer",
+        "name": "Accounts Employee 1",
+        "email": "employee@deepsoft.io",
+        "role": "Senior Accountant",
+        "department": "Accounts",
+        "position": "Senior Accountant",
         "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop",
         "phone": "+1-555-0101",
         "location": "San Francisco, CA",
@@ -109,11 +109,11 @@ EMPLOYEES = [
     },
     {
         "id": "2",
-        "name": "Maria Garcia",
-        "email": "maria.garcia@karyam.ai",
-        "role": "Product Designer",
-        "department": "Design",
-        "position": "Senior Designer",
+        "name": "Accounts Employee 2",
+        "email": "employee2@deepsoft.io",
+        "role": "Financial Analyst",
+        "department": "Accounts",
+        "position": "Financial Analyst",
         "avatar": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop",
         "phone": "+1-555-0102",
         "location": "New York, NY",
@@ -126,11 +126,11 @@ EMPLOYEES = [
     },
     {
         "id": "3",
-        "name": "James Wilson",
-        "email": "james.wilson@karyam.ai",
-        "role": "Backend Engineer",
-        "department": "Engineering",
-        "position": "Senior Engineer",
+        "name": "Accounts Employee 3",
+        "email": "employee3@deepsoft.io",
+        "role": "Accounts Clerk",
+        "department": "Accounts",
+        "position": "Accounts Clerk",
         "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop",
         "phone": "+1-555-0103",
         "location": "Austin, TX",

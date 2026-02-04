@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { X, BookOpen, Trophy, Clock, Heart, Users, Calendar, Settings, MessageSquare, Briefcase, ChevronDown, ChevronRight, User, DollarSign, FileText, Building2, CreditCard, PiggyBank, Receipt, TrendingUp, Calculator, UserCheck, Network, GraduationCap } from 'lucide-react';
+import { X, BookOpen, Trophy, Clock, Heart, Users, Calendar, Settings, MessageSquare, Briefcase, ChevronDown, ChevronRight, User, DollarSign, FileText, Building2, CreditCard, PiggyBank, Receipt, TrendingUp, Calculator, UserCheck, Network, GraduationCap, Shield } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 import { SettingsModal } from './SettingsModal';
@@ -70,6 +70,23 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
 
     // Department-specific sections
     const departmentSections: MenuSection[] = [
+        // Admin Section (only for admins)
+        {
+            id: 'admin',
+            icon: Shield,
+            label: 'Administration',
+            color: 'text-red-600 dark:text-red-400',
+            bgColor: 'bg-red-50/50 dark:bg-red-900/20',
+            borderColor: 'border-red-100 dark:border-red-900/50',
+            departments: ['Admin'],
+            roles: ['admin'],
+            items: [
+                { icon: TrendingUp, label: 'Admin Dashboard', href: '/admin/dashboard', roles: ['admin'] },
+                { icon: Users, label: 'User Management', href: '/admin/users', roles: ['admin'] },
+                { icon: Building2, label: 'Departments', href: '/admin/departments', roles: ['admin'] },
+                { icon: Settings, label: 'System Settings', href: '/admin/settings', roles: ['admin'] },
+            ]
+        },
         // Finance & Accounting Section (for Accounts dept or admin)
         {
             id: 'finance',
@@ -173,7 +190,9 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                                 <div className="flex items-center space-x-3 cursor-pointer" onClick={() => {
                                     let target = '/';
                                     if (user) {
-                                        if (user.department === 'HR') {
+                                        if (user.role === 'admin') {
+                                            target = '/admin/dashboard';
+                                        } else if (user.department === 'HR') {
                                             target = user.role === 'manager' ? '/hr/dashboard' : '/hr/employee-dashboard';
                                         } else if (user.department === 'Accounts') {
                                             target = user.role === 'manager' ? '/finance' : '/accounts/employee';

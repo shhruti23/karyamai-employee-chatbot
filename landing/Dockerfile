@@ -6,8 +6,8 @@ WORKDIR /app
 # Copy package files
 COPY package*.json ./
 
-# Install dependencies
-RUN npm ci
+# Install dependencies (use npm install to generate lockfile if needed)
+RUN npm install --legacy-peer-deps
 
 # Copy source code
 COPY . .
@@ -29,3 +29,4 @@ EXPOSE 8080
 
 # Start nginx
 CMD ["nginx", "-g", "daemon off;"]
+

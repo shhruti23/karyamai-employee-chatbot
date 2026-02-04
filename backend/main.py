@@ -17,6 +17,7 @@ from routes.notification_routes import router as notification_router
 from routes.interview_routes import router as interview_router
 from routes.document_routes import router as document_router
 from routes.leave_routes import router as leave_router
+from routes.learning_routes import router as learning_router
 from fastapi.staticfiles import StaticFiles
 import os
 from database import create_db_and_tables
@@ -64,6 +65,9 @@ app.include_router(document_router)
 app.include_router(leave_router)
 from routes.public_chat_routes import router as public_chat_router
 app.include_router(public_chat_router)
+from routes.admin_routes import router as admin_router
+app.include_router(admin_router)
+app.include_router(learning_router)
 
 # Add Middleware (Last added = Outermost for Request)
 from starlette.middleware.sessions import SessionMiddleware

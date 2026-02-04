@@ -42,6 +42,8 @@ export default function LoginPage() {
     React.useEffect(() => {
         const token = searchParams.get('token');
         const errorParam = searchParams.get('error');
+        const role = searchParams.get('role');
+        const department = searchParams.get('department');
 
         if (errorParam) {
             setError(decodeURIComponent(errorParam));
@@ -49,19 +51,37 @@ export default function LoginPage() {
 
         if (token) {
             localStorage.setItem('karyam_auth_token', token);
+
+            // Determine redirect based on role and department
+            let redirectUrl = '/accounts';
+
+            if (role === 'admin') {
+                redirectUrl = '/admin/dashboard';
+            } else if (department === 'HR') {
+                redirectUrl = role === 'manager' ? '/hr/dashboard' : '/hr/employee-dashboard';
+            } else if (department === 'Accounts' || department === 'Finance') {
+                redirectUrl = role === 'manager' ? '/finance' : '/accounts/employee';
+            } else {
+                redirectUrl = '/accounts/employee';
+            }
+
             // Force a reload/redirect to ensure AuthContext picks up the new token from storage
-            window.location.href = '/accounts';
+            window.location.href = redirectUrl;
         }
     }, [searchParams]);
 
     // If already logged in, redirect
+    // If already logged in, redirect
     React.useEffect(() => {
-        // ... (existing logic)
         if (isAuthenticated && user) {
-            if (user.department === 'HR') {
+            if (user.role === 'admin') {
+                router.push('/admin/dashboard');
+            } else if (user.department === 'HR') {
                 router.push(user.role === 'manager' ? '/hr/dashboard' : '/hr/employee-dashboard');
+            } else if (user.department === 'Accounts' || user.department === 'Finance') {
+                router.push(user.role === 'manager' ? '/finance' : '/accounts/employee');
             } else {
-                router.push('/accounts');
+                router.push('/accounts/employee');
             }
         }
     }, [isAuthenticated, user, router]);
@@ -79,10 +99,19 @@ export default function LoginPage() {
         if (result.success) {
             // Redirect will be handled by the useEffect above, but we can also push here for immediate response
             const loggedInUser = ACCOUNTS_USERS.find(u => u.password === password.toUpperCase().trim());
-            if (loggedInUser && loggedInUser.department === 'HR') {
-                router.push(loggedInUser.role === 'manager' ? '/hr/dashboard' : '/hr/employee-dashboard');
+            if (loggedInUser) {
+                if (loggedInUser.role === 'admin') {
+                    router.push('/admin/dashboard');
+                } else if (loggedInUser.department === 'HR') {
+                    router.push(loggedInUser.role === 'manager' ? '/hr/dashboard' : '/hr/employee-dashboard');
+                } else if (loggedInUser.department === 'Accounts' || loggedInUser.department === 'Finance') {
+                    router.push(loggedInUser.role === 'manager' ? '/finance' : '/accounts/employee');
+                } else {
+                    router.push('/accounts/employee');
+                }
             } else {
-                router.push('/accounts');
+                // Fallback
+                router.push('/accounts/employee');
             }
         } else {
             setError(result.error || 'Login failed');
@@ -282,21 +311,27 @@ export default function LoginPage() {
                     >
                         <p className="text-center text-gray-500 text-xs mb-4">Demo Credentials</p>
                         <div className="grid grid-cols-2 gap-3">
-                            <div className="p-3 rounded-lg bg-gray-700/30 border border-gray-600/30 text-center">
-                                <p className="text-xs text-gray-400 mb-1">Manager</p>
-                                <p className="text-sm font-mono text-blue-400">AM1</p>
+                            <div className="col-span-2 p-3 rounded-lg bg-red-900/30 border border-red-700/50 text-center">
+                                <p className="text-xs text-red-400 mb-1">Admin (Full Access)</p>
+                                <p className="text-sm font-mono text-red-300">ABC123 or Google: itadmin@deepsoft.io</p>
                             </div>
                             <div className="p-3 rounded-lg bg-gray-700/30 border border-gray-600/30 text-center">
-                                <p className="text-xs text-gray-400 mb-1">Employees</p>
+                                <p className="text-xs text-gray-400 mb-1">Accounts Manager</p>
+                                <p className="text-sm font-mono text-blue-400">AM1</p>
+                                <p className="text-xs font-mono text-gray-500 mt-1">Google: accounthead@deepsoft.io</p>
+                            </div>
+                            <div className="p-3 rounded-lg bg-gray-700/30 border border-gray-600/30 text-center">
+                                <p className="text-xs text-gray-400 mb-1">Accounts Employees</p>
                                 <p className="text-sm font-mono text-emerald-400">AE1, AE2, AE3</p>
                             </div>
                             <div className="p-3 rounded-lg bg-gray-700/30 border border-gray-600/30 text-center">
                                 <p className="text-xs text-gray-400 mb-1">HR Manager</p>
                                 <p className="text-sm font-mono text-purple-400">HRM1</p>
+                                <p className="text-xs font-mono text-gray-500 mt-1">Google: hrmanager@deepsoft.io</p>
                             </div>
                             <div className="p-3 rounded-lg bg-gray-700/30 border border-gray-600/30 text-center">
                                 <p className="text-xs text-gray-400 mb-1">HR Employee</p>
-                                <p className="text-sm font-mono text-pink-400">HRE1</p>
+                                <p className="text-sm font-mono text-pink-400">HRE1, HRE2</p>
                             </div>
                         </div>
                     </motion.div>
