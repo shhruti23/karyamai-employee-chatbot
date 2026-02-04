@@ -12,13 +12,19 @@ ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24  # 24 hours
 
 # CORS Configuration
-CORS_ORIGINS = [
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
-    "http://localhost:8000",
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-]
+# CORS Configuration
+# Parse CORS_ORIGINS from environment variable (comma-separated)
+_cors_origins_str = os.getenv("CORS_ORIGINS", "")
+if _cors_origins_str:
+    CORS_ORIGINS = [origin.strip() for origin in _cors_origins_str.split(",") if origin.strip()]
+else:
+    CORS_ORIGINS = [
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://localhost:8000",
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ]
 
 # Database Configuration (for future use)
 DATABASE_URL = os.getenv("DATABASE_URL", "")
