@@ -65,7 +65,7 @@ steps:
       - '--min-instances=0'
       - '--max-instances=10'
       - '--timeout=300'
-      - '--set-env-vars=^@^CORS_ORIGINS=https://karyam.ai,https://app.karyam.ai,https://karyam-frontend-587121208045.asia-south1.run.app'
+      - '--set-env-vars=^@^CORS_ORIGINS=https://karyam.ai,https://app.karyam.ai,https://karyam-frontend-587121208045.asia-south1.run.app@FRONTEND_URL=https://karyam-frontend-587121208045.asia-south1.run.app'
     id: 'deploy-backend'
     waitFor: ['push-backend']
 

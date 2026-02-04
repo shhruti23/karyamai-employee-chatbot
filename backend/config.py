@@ -12,7 +12,6 @@ ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24  # 24 hours
 
 # CORS Configuration
-# CORS Configuration
 # Parse CORS_ORIGINS from environment variable (comma-separated)
 _cors_origins_str = os.getenv("CORS_ORIGINS", "")
 if _cors_origins_str:
@@ -25,6 +24,9 @@ else:
         "http://localhost:5173",
         "http://127.0.0.1:5173",
     ]
+
+# Frontend URL for redirects
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:3000")
 
 # Database Configuration (for future use)
 DATABASE_URL = os.getenv("DATABASE_URL", "")

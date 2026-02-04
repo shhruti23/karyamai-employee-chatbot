@@ -13,7 +13,7 @@ from auth import (
     create_access_token,
     get_current_user,
 )
-from config import ACCESS_TOKEN_EXPIRE_MINUTES
+from config import ACCESS_TOKEN_EXPIRE_MINUTES, FRONTEND_URL
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -126,7 +126,9 @@ async def oauth_login(provider: str, request: Request):
     
     if is_mock:
         # Redirect directly to callback with a mock code
-        callback_url = f"http://localhost:8000/auth/callback/{provider}?code=mock_code_123"
+        # Use dynamic base URL for the backend callback
+        base_url = str(request.base_url).rstrip('/')
+        callback_url = f"{base_url}/auth/callback/{provider}?code=mock_code_123"
         return RedirectResponse(url=callback_url)
 
     # Real OAuth flow
@@ -158,7 +160,7 @@ async def oauth_callback(provider: str, request: Request, session: Session = Dep
             token = await oauth.create_client(provider).authorize_access_token(request)
         except Exception as e:
             # If token exchange fails (e.g. user cancelled), redirect to login with error
-            return RedirectResponse(url=f"http://localhost:3000/login?error=OAuth failed: {str(e)}")
+            return RedirectResponse(url=f"{FRONTEND_URL}/login?error=OAuth failed: {str(e)}")
 
         user_info = token.get('userinfo')
         if not user_info:
@@ -178,7 +180,7 @@ async def oauth_callback(provider: str, request: Request, session: Session = Dep
                  user_info['name'] = user_info.get('displayName', 'Microsoft User')
     
     if not user_info or 'email' not in user_info:
-        return RedirectResponse(url="http://localhost:3000/login?error=Could not get email from provider")
+        return RedirectResponse(url=f"{FRONTEND_URL}/login?error=Could not get email from provider")
 
     email = user_info['email']
     name = user_info.get('name', email.split('@')[0])
@@ -247,6 +249,6 @@ async def oauth_callback(provider: str, request: Request, session: Session = Dep
     )
 
     # Redirect to frontend with token and user info for proper routing
-    redirect_url = f"http://localhost:3000/login?token={access_token}&user_id={user.id}&role={user.role}&department={user.department}"
+    redirect_url = f"{FRONTEND_URL}/login?token={access_token}&user_id={user.id}&role={user.role}&department={user.department}"
     return RedirectResponse(url=redirect_url)
 
