@@ -105,11 +105,11 @@ async def get_current_user(
 
 
 async def get_current_manager(current_user: User = Depends(get_current_user)) -> User:
-    """Dependency to ensure current user is a manager."""
-    if current_user.role != "manager":
+    """Dependency to ensure current user is a manager or admin."""
+    if current_user.role not in ["manager", "admin"]:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only managers can perform this action"
+            detail="Only managers or administrators can perform this action"
         )
     return current_user
 
@@ -117,7 +117,10 @@ async def get_current_manager(current_user: User = Depends(get_current_user)) ->
 async def get_account_manager(current_user: User = Depends(get_current_user)) -> User:
     """Dependency to ensure current user is an account manager (Finance) or admin.
     Used for expense approvals and financial operations."""
-    if current_user.department not in ["Finance", "Accounts"] and current_user.role != "admin":
+    is_finance_dept = current_user.department in ["Finance", "Accounts"]
+    is_manager_or_admin = current_user.role in ["manager", "admin"]
+    
+    if not (is_finance_dept and is_manager_or_admin) and current_user.role != "admin":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Access denied: Account Managers only"
