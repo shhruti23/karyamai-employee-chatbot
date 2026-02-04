@@ -1,0 +1,77 @@
+# Cloud Build configuration for Karyam.ai
+# This file defines the CI/CD pipeline for deploying to Cloud Run
+
+substitutions:
+  _REGION: asia-south1
+  _BACKEND_SERVICE: karyam-backend
+  _LANDING_SERVICE: karyam-landing
+
+steps:
+  # Step 1: Build Backend Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-t', 'asia-south1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_BACKEND_SERVICE}:${COMMIT_SHA}', '-t', 'asia-south1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_BACKEND_SERVICE}:latest', './backend']
+    id: 'build-backend'
+
+  # Step 2: Build Landing Page Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-t', 'asia-south1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_LANDING_SERVICE}:${COMMIT_SHA}', '-t', 'asia-south1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_LANDING_SERVICE}:latest', './landing']
+    id: 'build-landing'
+
+  # Step 3: Push Backend image
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', '--all-tags', 'asia-south1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_BACKEND_SERVICE}']
+    id: 'push-backend'
+    waitFor: ['build-backend']
+
+  # Step 4: Push Landing image
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', '--all-tags', 'asia-south1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_LANDING_SERVICE}']
+    id: 'push-landing'
+    waitFor: ['build-landing']
+
+  # Step 5: Deploy Backend to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - '${_BACKEND_SERVICE}'
+      - '--image=asia-south1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_BACKEND_SERVICE}:${COMMIT_SHA}'
+      - '--region=${_REGION}'
+      - '--platform=managed'
+      - '--allow-unauthenticated'
+      - '--memory=2Gi'
+      - '--cpu=1'
+      - '--min-instances=0'
+      - '--max-instances=10'
+      - '--timeout=300'
+      - '--set-env-vars=CORS_ORIGINS=https://karyam.ai'
+    id: 'deploy-backend'
+    waitFor: ['push-backend']
+
+  # Step 6: Deploy Landing Page to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - '${_LANDING_SERVICE}'
+      - '--image=asia-south1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_LANDING_SERVICE}:${COMMIT_SHA}'
+      - '--region=${_REGION}'
+      - '--platform=managed'
+      - '--allow-unauthenticated'
+      - '--memory=256Mi'
+      - '--cpu=1'
+      - '--min-instances=0'
+      - '--max-instances=10'
+    id: 'deploy-landing'
+    waitFor: ['push-landing']
+
+images:
+  - 'asia-south1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_BACKEND_SERVICE}:${COMMIT_SHA}'
+  - 'asia-south1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_BACKEND_SERVICE}:latest'
+  - 'asia-south1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_LANDING_SERVICE}:${COMMIT_SHA}'
+  - 'asia-south1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_LANDING_SERVICE}:latest'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
