@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth, ACCOUNTS_USERS } from '@/contexts/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -25,14 +25,10 @@ const MicrosoftIcon = () => (
     </svg>
 );
 
-
-
-// ... existing imports ...
-
-export default function LoginPage() {
+function LoginContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const { loginWithPassword, loginWithApi, login, isAuthenticated, user } = useAuth();
+    const { loginWithApi, isAuthenticated, user } = useAuth();
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
@@ -71,7 +67,6 @@ export default function LoginPage() {
     }, [searchParams]);
 
     // If already logged in, redirect
-    // If already logged in, redirect
     React.useEffect(() => {
         if (isAuthenticated && user) {
             if (user.role === 'admin') {
@@ -97,7 +92,6 @@ export default function LoginPage() {
         const result = await loginWithApi(password);
 
         if (result.success) {
-            // Redirect will be handled by the useEffect above, but we can also push here for immediate response
             const loggedInUser = ACCOUNTS_USERS.find(u => u.password === password.toUpperCase().trim());
             if (loggedInUser) {
                 if (loggedInUser.role === 'admin') {
@@ -110,7 +104,6 @@ export default function LoginPage() {
                     router.push('/accounts/employee');
                 }
             } else {
-                // Fallback
                 router.push('/accounts/employee');
             }
         } else {
@@ -123,43 +116,11 @@ export default function LoginPage() {
     const handleSocialLogin = (provider: string) => {
         setError('');
         setIsLoading(true);
-        // Redirect to backend OAuth endpoint
         window.location.href = `http://localhost:8000/auth/login/${provider.toLowerCase()}`;
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center relative overflow-hidden">
-            {/* Dark theme gradient background matching app dark mode */}
-            <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900">
-                <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PGNpcmNsZSBjeD0iMzAiIGN5PSIzMCIgcj0iMiIvPjwvZz48L2c+PC9zdmc+')] opacity-40"></div>
-
-                {/* Subtle floating orbs matching dark theme */}
-                <motion.div
-                    animate={{
-                        x: [0, 100, 0],
-                        y: [0, -50, 0],
-                    }}
-                    transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-                    className="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl"
-                />
-                <motion.div
-                    animate={{
-                        x: [0, -80, 0],
-                        y: [0, 80, 0],
-                    }}
-                    transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
-                    className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-indigo-500/10 rounded-full blur-3xl"
-                />
-                <motion.div
-                    animate={{
-                        x: [0, 60, 0],
-                        y: [0, -40, 0],
-                    }}
-                    transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
-                    className="absolute top-1/2 right-1/3 w-64 h-64 bg-gray-500/10 rounded-full blur-3xl"
-                />
-            </div>
-
+        <React.Fragment>
             {/* Login Card */}
             <motion.div
                 initial={{ opacity: 0, y: 20, scale: 0.95 }}
@@ -347,8 +308,51 @@ export default function LoginPage() {
                     © 2026 Karyam.ai • Accounts Module
                 </motion.p>
             </motion.div>
+        </React.Fragment>
+    );
+}
 
+export default function LoginPage() {
+    return (
+        <div className="min-h-screen flex items-center justify-center relative overflow-hidden">
+            {/* Dark theme gradient background matching app dark mode */}
+            <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900">
+                <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PGNpcmNsZSBjeD0iMzAiIGN5PSIzMCIgcj0iMiIvPjwvZz48L2c+PC9zdmc+')] opacity-40"></div>
 
+                {/* Subtle floating orbs matching dark theme */}
+                <motion.div
+                    animate={{
+                        x: [0, 100, 0],
+                        y: [0, -50, 0],
+                    }}
+                    transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+                    className="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl"
+                />
+                <motion.div
+                    animate={{
+                        x: [0, -80, 0],
+                        y: [0, 80, 0],
+                    }}
+                    transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
+                    className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-indigo-500/10 rounded-full blur-3xl"
+                />
+                <motion.div
+                    animate={{
+                        x: [0, 60, 0],
+                        y: [0, -40, 0],
+                    }}
+                    transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
+                    className="absolute top-1/2 right-1/3 w-64 h-64 bg-gray-500/10 rounded-full blur-3xl"
+                />
+            </div>
+
+            <Suspense fallback={
+                <div className="flex items-center justify-center z-20">
+                    <Loader2 className="w-8 h-8 animate-spin text-white" />
+                </div>
+            }>
+                <LoginContent />
+            </Suspense>
         </div>
     );
 }
