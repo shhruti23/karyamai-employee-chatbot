@@ -116,7 +116,8 @@ function LoginContent() {
     const handleSocialLogin = (provider: string) => {
         setError('');
         setIsLoading(true);
-        window.location.href = `http://localhost:8000/auth/login/${provider.toLowerCase()}`;
+        const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+        window.location.href = `${apiUrl}/auth/login/${provider.toLowerCase()}`;
     };
 
     return (

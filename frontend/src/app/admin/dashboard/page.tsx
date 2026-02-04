@@ -45,6 +45,8 @@ interface User {
 }
 
 export default function AdminDashboard() {
+    // API Configuration
+    const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
     const { user } = useAuth();
     const router = useRouter();
     const [stats, setStats] = useState<AdminStats | null>(null);
@@ -71,14 +73,14 @@ export default function AdminDashboard() {
                 };
 
                 // Fetch dashboard stats
-                const statsRes = await fetch('http://localhost:8000/admin/dashboard/stats', { headers });
+                const statsRes = await fetch(`${API_BASE_URL}/admin/dashboard/stats`, { headers });
                 if (statsRes.ok) {
                     const statsData = await statsRes.json();
                     setStats(statsData);
                 }
 
                 // Fetch all users
-                const usersRes = await fetch('http://localhost:8000/admin/users', { headers });
+                const usersRes = await fetch(`${API_BASE_URL}/admin/users`, { headers });
                 if (usersRes.ok) {
                     const usersData = await usersRes.json();
                     setUsers(usersData);
@@ -400,10 +402,10 @@ export default function AdminDashboard() {
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap">
                                             <span className={`px-2 py-1 text-xs font-medium rounded-full ${u.role === 'admin'
-                                                    ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
-                                                    : u.role === 'manager'
-                                                        ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400'
-                                                        : 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
+                                                ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
+                                                : u.role === 'manager'
+                                                    ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400'
+                                                    : 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
                                                 }`}>
                                                 {u.role.charAt(0).toUpperCase() + u.role.slice(1)}
                                             </span>

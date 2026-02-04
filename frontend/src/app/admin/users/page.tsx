@@ -32,6 +32,8 @@ interface NewUser {
 }
 
 export default function AdminUsersPage() {
+    // API Configuration
+    const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
     const { user } = useAuth();
     const router = useRouter();
     const [users, setUsers] = useState<User[]>([]);
@@ -68,7 +70,7 @@ export default function AdminUsersPage() {
     const fetchUsers = async () => {
         try {
             const token = localStorage.getItem('karyam_auth_token');
-            const response = await fetch('http://localhost:8000/admin/users', {
+            const response = await fetch(`${API_BASE_URL}/admin/users`, {
                 headers: {
                     'Authorization': `Bearer ${token}`
                 }
@@ -95,7 +97,7 @@ export default function AdminUsersPage() {
 
         try {
             const token = localStorage.getItem('karyam_auth_token');
-            const response = await fetch('http://localhost:8000/admin/users', {
+            const response = await fetch(`${API_BASE_URL}/admin/users`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -134,7 +136,7 @@ export default function AdminUsersPage() {
 
         try {
             const token = localStorage.getItem('karyam_auth_token');
-            const response = await fetch(`http://localhost:8000/admin/users/${selectedUser.id}`, {
+            const response = await fetch(`${API_BASE_URL}/admin/users/${selectedUser.id}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -166,7 +168,7 @@ export default function AdminUsersPage() {
 
         try {
             const token = localStorage.getItem('karyam_auth_token');
-            const response = await fetch(`http://localhost:8000/admin/users/${selectedUser.id}`, {
+            const response = await fetch(`${API_BASE_URL}/admin/users/${selectedUser.id}`, {
                 method: 'DELETE',
                 headers: {
                     'Authorization': `Bearer ${token}`

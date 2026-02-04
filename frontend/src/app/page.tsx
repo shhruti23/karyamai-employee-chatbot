@@ -14,7 +14,7 @@ export default function Home() {
         if (!isLoading) {
             // Redirect unauthenticated users to landing page
             if (!isAuthenticated || !user) {
-                window.location.href = 'http://localhost:5173';
+                router.push('/login');
                 return;
             }
 

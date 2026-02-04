@@ -132,7 +132,7 @@ export function Header({
   const handleSignOut = () => {
     setIsSettingsOpen(false);
     logout();
-    window.location.href = 'http://localhost:5173';
+    window.location.href = '/login';
   };
 
   // Determine display name and role
