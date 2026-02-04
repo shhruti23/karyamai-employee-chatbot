@@ -1,12 +1,15 @@
 # Landing Page Dockerfile for Karyam.ai
 FROM node:18-alpine AS builder
 
+# Install build dependencies for native modules (rollup)
+RUN apk add --no-cache python3 make g++ libc6-compat
+
 WORKDIR /app
 
 # Copy package files
 COPY package*.json ./
 
-# Install dependencies (use npm install to generate lockfile if needed)
+# Install dependencies with optional deps for native bindings
 RUN npm install --legacy-peer-deps
 
 # Copy source code
