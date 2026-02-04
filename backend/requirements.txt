@@ -9,7 +9,6 @@ sqlmodel
 authlib
 httpx
 itsdangerous
-groq
 numpy
 psycopg2-binary
 google-cloud-storage
