@@ -1,5 +1,6 @@
 # Frontend Dockerfile for Karyam.ai (Next.js)
-FROM node:18-alpine AS builder
+# Using Node.js 22 LTS as required by Next.js 16.x (needs Node.js >=20.9.0)
+FROM node:22-slim AS builder
 
 # Set working directory
 WORKDIR /app
@@ -8,7 +9,7 @@ WORKDIR /app
 COPY package*.json ./
 
 # Install dependencies
-RUN npm ci
+RUN npm install --legacy-peer-deps
 
 # Copy source code
 COPY . .
@@ -20,8 +21,8 @@ ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 # Build the Next.js application
 RUN npm run build
 
-# Production stage
-FROM node:18-alpine AS runner
+# Production stage - also using Node.js 22
+FROM node:22-slim AS runner
 
 WORKDIR /app
 
@@ -39,3 +40,4 @@ EXPOSE 8080
 
 # Start the Next.js server
 CMD ["node", "server.js"]
+
