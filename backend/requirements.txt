@@ -9,8 +9,6 @@ sqlmodel
 authlib
 httpx
 itsdangerous
-sentence-transformers
-faiss-cpu
 groq
 numpy
 psycopg2-binary

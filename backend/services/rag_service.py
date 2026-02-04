@@ -11,34 +11,14 @@ class RAGService:
         self.use_fallback = True
         
     def initialize(self):
-        print("Initializing RAG Service...")
+        print("Initializing RAG Service (Lite Mode)...")
         # Load knowledge base from frontend landing page
         self.load_knowledge_base()
         
-        try:
-            from sentence_transformers import SentenceTransformer
-            import faiss
-            import numpy as np
-            
-            print("Loading SentenceTransformer model...")
-            self.model = SentenceTransformer('all-MiniLM-L6-v2')
-            self.dimension = 384
-            self.index = faiss.IndexFlatL2(self.dimension)
-            self.use_fallback = False
-            self.is_vector_ready = True
-            
-            # Embed documents
-            if self.documents:
-                print(f"Embedding {len(self.documents)} text chunks...")
-                embeddings = self.model.encode(self.documents)
-                if len(embeddings) > 0:
-                    self.index.add(np.array(embeddings).astype('float32'))
-            
-            print("RAG Service initialized with Vector DB support.")
-            
-        except ImportError as e:
-            print(f"RAG dependencies not found ({e}). Using fallback keyword matching.")
-            self.use_fallback = True
+        # Explicitly disable vector search since we removed heavy dependencies
+        self.use_fallback = True
+        self.is_vector_ready = False
+        print("RAG Service initialized with Keyword Matching (Lite Mode).")
 
     def load_knowledge_base(self):
         """

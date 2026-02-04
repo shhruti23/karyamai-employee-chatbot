@@ -1,13 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { MainLayout } from '@/components/MainLayout';
 import { useFinance, Expense } from '@/contexts/FinanceContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     Plus, Search, Edit2, Trash2, X, ChevronRight, Receipt,
-    CheckCircle, Clock, XCircle, DollarSign, Filter, RefreshCw, AlertCircle, ExternalLink
+    CheckCircle, Clock, XCircle, DollarSign, Filter, RefreshCw, AlertCircle, ExternalLink, Loader2
 } from 'lucide-react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -15,7 +15,7 @@ import RejectExpenseModal from '@/components/RejectExpenseModal';
 
 type TabType = 'my-expenses' | 'approvals';
 
-export default function ExpensesPage() {
+function ExpensesContent() {
     const { user } = useAuth();
     const searchParams = useSearchParams();
     const { expenses, addExpense, updateExpense, deleteExpense, refreshFromApi, isLoading } = useFinance();
@@ -351,6 +351,20 @@ export default function ExpensesPage() {
                 />
             </div>
         </MainLayout>
+    );
+}
+
+export default function ExpensesPage() {
+    return (
+        <Suspense fallback={
+            <MainLayout>
+                <div className="min-h-screen flex items-center justify-center">
+                    <Loader2 className="w-8 h-8 animate-spin text-emerald-600" />
+                </div>
+            </MainLayout>
+        }>
+            <ExpensesContent />
+        </Suspense>
     );
 }
 
