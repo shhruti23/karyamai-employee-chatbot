@@ -42,7 +42,8 @@ steps:
       - '--max-instances=10'
       - '--timeout=300'
       - '--port=8080'
-      - '--set-env-vars=CORS_ORIGINS=https://karyam.ai,https://app.karyam.ai,https://karyam-app-${PROJECT_NUMBER}.${_REGION}.run.app,FRONTEND_URL=https://karyam-app-${PROJECT_NUMBER}.${_REGION}.run.app/app'
+      - '--set-env-vars=^,^CORS_ORIGINS=https://karyam.ai,https://app.karyam.ai,https://karyam-app-${PROJECT_NUMBER}.${_REGION}.run.app,FRONTEND_URL=https://karyam-app-${PROJECT_NUMBER}.${_REGION}.run.app/app,GOOGLE_CLIENT_ID=587121208045-g1tjvp6n46pl2pplon8t8hsqgkf0kjhb.apps.googleusercontent.com,GOOGLE_CLIENT_SECRET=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,DATABASE_URL=postgresql+psycopg2://karyam_user:KaryamAI2024!Secure@/karyamai?host=/cloudsql/karyam-ai-485904:asia-east1:karyam-db,MOCK_OAUTH_ENABLED=false,SECRET_KEY=temporary-secret-key-change-later'
+      - '--add-cloudsql-instances=karyam-ai-485904:asia-east1:karyam-db'
     id: 'deploy-app'
     waitFor: ['push-app']
 
