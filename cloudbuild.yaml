@@ -2,20 +2,20 @@
 # This file defines the CI/CD pipeline for deploying to Cloud Run
 
 substitutions:
-  _REGION: asia-south1
-  _BACKEND_SERVICE: karyam-backend
-  _FRONTEND_SERVICE: karyam-frontend
-  _LANDING_SERVICE: karyam-landing
+  _REGION: asia-east1
+  _BACKEND_SERVICE: karyamai-backend
+  _FRONTEND_SERVICE: karyamai-frontend
+  _LANDING_SERVICE: karyamai
 
 steps:
   # Step 0: Build Backend Docker image
   - name: 'gcr.io/cloud-builders/docker'
-    args: ['build', '-t', 'asia-south1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_BACKEND_SERVICE}:${COMMIT_SHA}', '-t', 'asia-south1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_BACKEND_SERVICE}:latest', './backend']
+    args: ['build', '-t', 'asia-east1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_BACKEND_SERVICE}:${COMMIT_SHA}', '-t', 'asia-east1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_BACKEND_SERVICE}:latest', './backend']
     id: 'build-backend'
 
   # Step 1: Build Landing Page Docker image
   - name: 'gcr.io/cloud-builders/docker'
-    args: ['build', '-t', 'asia-south1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_LANDING_SERVICE}:${COMMIT_SHA}', '-t', 'asia-south1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_LANDING_SERVICE}:latest', './landing']
+    args: ['build', '-t', 'asia-east1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_LANDING_SERVICE}:${COMMIT_SHA}', '-t', 'asia-east1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_LANDING_SERVICE}:latest', './landing']
     id: 'build-landing'
 
   # Step 2: Build Frontend Docker image
@@ -23,29 +23,29 @@ steps:
     args: 
       - 'build'
       - '--build-arg'
-      - 'NEXT_PUBLIC_API_URL=https://karyam-backend-${PROJECT_NUMBER}.${_REGION}.run.app'
+      - 'NEXT_PUBLIC_API_URL=https://karyamai-backend-${PROJECT_NUMBER}.${_REGION}.run.app'
       - '-t'
-      - 'asia-south1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_FRONTEND_SERVICE}:${COMMIT_SHA}'
+      - 'asia-east1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_FRONTEND_SERVICE}:${COMMIT_SHA}'
       - '-t'
-      - 'asia-south1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_FRONTEND_SERVICE}:latest'
+      - 'asia-east1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_FRONTEND_SERVICE}:latest'
       - './frontend'
     id: 'build-frontend'
 
   # Step 3: Push Backend image
   - name: 'gcr.io/cloud-builders/docker'
-    args: ['push', '--all-tags', 'asia-south1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_BACKEND_SERVICE}']
+    args: ['push', '--all-tags', 'asia-east1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_BACKEND_SERVICE}']
     id: 'push-backend'
     waitFor: ['build-backend']
 
   # Step 4: Push Landing image
   - name: 'gcr.io/cloud-builders/docker'
-    args: ['push', '--all-tags', 'asia-south1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_LANDING_SERVICE}']
+    args: ['push', '--all-tags', 'asia-east1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_LANDING_SERVICE}']
     id: 'push-landing'
     waitFor: ['build-landing']
 
   # Step 5: Push Frontend image
   - name: 'gcr.io/cloud-builders/docker'
-    args: ['push', '--all-tags', 'asia-south1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_FRONTEND_SERVICE}']
+    args: ['push', '--all-tags', 'asia-east1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_FRONTEND_SERVICE}']
     id: 'push-frontend'
     waitFor: ['build-frontend']
 
@@ -56,7 +56,7 @@ steps:
       - 'run'
       - 'deploy'
       - '${_BACKEND_SERVICE}'
-      - '--image=asia-south1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_BACKEND_SERVICE}:${COMMIT_SHA}'
+      - '--image=asia-east1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_BACKEND_SERVICE}:${COMMIT_SHA}'
       - '--region=${_REGION}'
       - '--platform=managed'
       - '--allow-unauthenticated'
@@ -65,7 +65,7 @@ steps:
       - '--min-instances=0'
       - '--max-instances=10'
       - '--timeout=300'
-      - '--set-env-vars=^@^CORS_ORIGINS=https://karyam.ai,https://app.karyam.ai,https://karyam-frontend-587121208045.asia-south1.run.app@FRONTEND_URL=https://karyam-frontend-587121208045.asia-south1.run.app'
+      - '--set-env-vars=^@^CORS_ORIGINS=https://karyam.ai,https://app.karyam.ai,https://karyam-frontend-587121208045.asia-east1.run.app@FRONTEND_URL=https://karyam-frontend-587121208045.asia-east1.run.app'
     id: 'deploy-backend'
     waitFor: ['push-backend']
 
@@ -76,7 +76,7 @@ steps:
       - 'run'
       - 'deploy'
       - '${_LANDING_SERVICE}'
-      - '--image=asia-south1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_LANDING_SERVICE}:${COMMIT_SHA}'
+      - '--image=asia-east1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_LANDING_SERVICE}:${COMMIT_SHA}'
       - '--region=${_REGION}'
       - '--platform=managed'
       - '--allow-unauthenticated'
@@ -94,7 +94,7 @@ steps:
       - 'run'
       - 'deploy'
       - '${_FRONTEND_SERVICE}'
-      - '--image=asia-south1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_FRONTEND_SERVICE}:${COMMIT_SHA}'
+      - '--image=asia-east1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_FRONTEND_SERVICE}:${COMMIT_SHA}'
       - '--region=${_REGION}'
       - '--platform=managed'
       - '--allow-unauthenticated'
@@ -106,12 +106,12 @@ steps:
     waitFor: ['push-frontend']
 
 images:
-  - 'asia-south1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_BACKEND_SERVICE}:${COMMIT_SHA}'
-  - 'asia-south1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_BACKEND_SERVICE}:latest'
-  - 'asia-south1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_FRONTEND_SERVICE}:${COMMIT_SHA}'
-  - 'asia-south1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_FRONTEND_SERVICE}:latest'
-  - 'asia-south1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_LANDING_SERVICE}:${COMMIT_SHA}'
-  - 'asia-south1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_LANDING_SERVICE}:latest'
+  - 'asia-east1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_BACKEND_SERVICE}:${COMMIT_SHA}'
+  - 'asia-east1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_BACKEND_SERVICE}:latest'
+  - 'asia-east1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_FRONTEND_SERVICE}:${COMMIT_SHA}'
+  - 'asia-east1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_FRONTEND_SERVICE}:latest'
+  - 'asia-east1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_LANDING_SERVICE}:${COMMIT_SHA}'
+  - 'asia-east1-docker.pkg.dev/${PROJECT_ID}/karyam-repo/${_LANDING_SERVICE}:latest'
 
 options:
   logging: CLOUD_LOGGING_ONLY
