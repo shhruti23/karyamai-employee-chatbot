@@ -1,15 +1,13 @@
 # Karyam.ai GCP Full Deployment Script
-# Run this script to set up and deploy the complete application to Google Cloud Run with Cloud SQL
+# Run this script to set up and deploy the unified application to Google Cloud Run with Cloud SQL
 
 # =============================================================================
 # CONFIGURATION
 # =============================================================================
 $PROJECT_ID = "karyam-ai-485904"
-$REGION = "asia-south1"
+$REGION = "asia-east1"
 $REPO_NAME = "karyam-repo"
-$BACKEND_SERVICE = "karyam-backend"
-$FRONTEND_SERVICE = "karyam-frontend"
-$LANDING_SERVICE = "karyam-landing"
+$SERVICE_NAME = "karyam-app"
 
 # Database Configuration
 $DB_INSTANCE_NAME = "karyam-db"
@@ -23,14 +21,14 @@ $GOOGLE_CLIENT_SECRET = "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"
 # GROQ_API_KEY - set this from your environment
 
 Write-Host "========================================" -ForegroundColor Cyan
-Write-Host "  Karyam.ai Full GCP Deployment Script" -ForegroundColor Cyan
+Write-Host "  Karyam.ai Unified GCP Deployment" -ForegroundColor Cyan
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host ""
 
 # =============================================================================
 # STEP 1: Enable Required APIs
 # =============================================================================
-Write-Host "[1/11] Enabling required GCP APIs..." -ForegroundColor Yellow
+Write-Host "[1/8] Enabling required GCP APIs..." -ForegroundColor Yellow
 
 gcloud services enable cloudrun.googleapis.com --project=$PROJECT_ID
 gcloud services enable cloudbuild.googleapis.com --project=$PROJECT_ID
@@ -45,7 +43,7 @@ Write-Host ""
 # =============================================================================
 # STEP 2: Create Artifact Registry Repository
 # =============================================================================
-Write-Host "[2/11] Creating Artifact Registry repository..." -ForegroundColor Yellow
+Write-Host "[2/8] Creating Artifact Registry repository..." -ForegroundColor Yellow
 
 gcloud artifacts repositories create $REPO_NAME `
     --repository-format=docker `
@@ -63,7 +61,7 @@ Write-Host ""
 # =============================================================================
 # STEP 3: Create Cloud SQL Instance (PostgreSQL)
 # =============================================================================
-Write-Host "[3/11] Creating Cloud SQL PostgreSQL instance..." -ForegroundColor Yellow
+Write-Host "[3/8] Creating Cloud SQL PostgreSQL instance..." -ForegroundColor Yellow
 
 # Check if instance already exists
 $existingInstance = gcloud sql instances describe $DB_INSTANCE_NAME --project=$PROJECT_ID 2>$null
@@ -104,7 +102,7 @@ Write-Host ""
 # =============================================================================
 # STEP 4: Configure Docker for Artifact Registry
 # =============================================================================
-Write-Host "[4/11] Configuring Docker authentication..." -ForegroundColor Yellow
+Write-Host "[4/8] Configuring Docker authentication..." -ForegroundColor Yellow
 
 gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
 
@@ -112,62 +110,32 @@ Write-Host "Docker configured successfully!" -ForegroundColor Green
 Write-Host ""
 
 # =============================================================================
-# STEP 5: Build and Push Backend Image
+# STEP 5: Build Unified Docker Image
 # =============================================================================
-Write-Host "[5/11] Building and pushing Backend Docker image..." -ForegroundColor Yellow
+Write-Host "[5/8] Building unified Docker image..." -ForegroundColor Yellow
 
-$BACKEND_IMAGE = "$REGION-docker.pkg.dev/$PROJECT_ID/$REPO_NAME/$BACKEND_SERVICE`:latest"
+$APP_IMAGE = "$REGION-docker.pkg.dev/$PROJECT_ID/$REPO_NAME/$SERVICE_NAME`:latest"
 
-Push-Location backend
-docker build -t $BACKEND_IMAGE .
-docker push $BACKEND_IMAGE
-Pop-Location
+# Build the unified image from the root directory
+docker build -t $APP_IMAGE .
 
-Write-Host "Backend image pushed successfully!" -ForegroundColor Green
+Write-Host "Unified image built successfully!" -ForegroundColor Green
 Write-Host ""
 
 # =============================================================================
-# STEP 6: Build and Push Landing Page Image
+# STEP 6: Push Docker Image
 # =============================================================================
-Write-Host "[6/11] Building and pushing Landing Page Docker image..." -ForegroundColor Yellow
+Write-Host "[6/8] Pushing Docker image to Artifact Registry..." -ForegroundColor Yellow
 
-$LANDING_IMAGE = "$REGION-docker.pkg.dev/$PROJECT_ID/$REPO_NAME/$LANDING_SERVICE`:latest"
+docker push $APP_IMAGE
 
-Push-Location landing
-# First, reinstall dependencies with updated package.json
-Write-Host "Reinstalling landing page dependencies with updated packages..." -ForegroundColor Cyan
-Remove-Item -Recurse -Force node_modules -ErrorAction SilentlyContinue
-Remove-Item package-lock.json -ErrorAction SilentlyContinue
-docker build -t $LANDING_IMAGE .
-docker push $LANDING_IMAGE
-Pop-Location
-
-Write-Host "Landing page image pushed successfully!" -ForegroundColor Green
+Write-Host "Image pushed successfully!" -ForegroundColor Green
 Write-Host ""
 
 # =============================================================================
-# STEP 7: Build and Push Frontend Image
+# STEP 7: Deploy Unified Service to Cloud Run
 # =============================================================================
-Write-Host "[7/11] Building and pushing Frontend Docker image..." -ForegroundColor Yellow
-
-$FRONTEND_IMAGE = "$REGION-docker.pkg.dev/$PROJECT_ID/$REPO_NAME/$FRONTEND_SERVICE`:latest"
-
-Push-Location frontend
-
-# Build with the backend URL as build arg
-docker build `
-    --build-arg NEXT_PUBLIC_API_URL="https://$BACKEND_SERVICE-$(gcloud projects describe $PROJECT_ID --format='value(projectNumber)').asia-south1.run.app" `
-    -t $FRONTEND_IMAGE .
-docker push $FRONTEND_IMAGE
-Pop-Location
-
-Write-Host "Frontend image pushed successfully!" -ForegroundColor Green
-Write-Host ""
-
-# =============================================================================
-# STEP 8: Deploy Backend to Cloud Run
-# =============================================================================
-Write-Host "[8/11] Deploying Backend to Cloud Run..." -ForegroundColor Yellow
+Write-Host "[7/8] Deploying unified service to Cloud Run..." -ForegroundColor Yellow
 
 # Get GROQ_API_KEY from environment if set
 $GROQ_KEY = $env:GROQ_API_KEY
@@ -179,84 +147,36 @@ if (-not $GROQ_KEY) {
 # Database URL for Cloud Run using Cloud SQL Proxy
 $DATABASE_URL = "postgresql+psycopg2://${DB_USER}:${DB_PASSWORD}@/${DB_NAME}?host=/cloudsql/${DB_CONNECTION_NAME}"
 
-gcloud run deploy $BACKEND_SERVICE `
-    --image=$BACKEND_IMAGE `
+gcloud run deploy $SERVICE_NAME `
+    --image=$APP_IMAGE `
     --region=$REGION `
     --platform=managed `
     --allow-unauthenticated `
-    --memory=2Gi `
-    --cpu=1 `
+    --memory=4Gi `
+    --cpu=2 `
     --min-instances=0 `
     --max-instances=10 `
     --timeout=300 `
+    --port=8080 `
     --add-cloudsql-instances=$DB_CONNECTION_NAME `
     --set-env-vars="SECRET_KEY=$(New-Guid),GOOGLE_CLIENT_ID=$GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET=$GOOGLE_CLIENT_SECRET,GROQ_API_KEY=$GROQ_KEY,CORS_ORIGINS=https://karyam.ai,https://app.karyam.ai,MOCK_OAUTH_ENABLED=false,DATABASE_URL=$DATABASE_URL" `
     --project=$PROJECT_ID
 
-# Get the backend URL
-$BACKEND_URL = gcloud run services describe $BACKEND_SERVICE --region=$REGION --project=$PROJECT_ID --format="value(status.url)"
-Write-Host "Backend deployed at: $BACKEND_URL" -ForegroundColor Green
+# Get the service URL
+$SERVICE_URL = gcloud run services describe $SERVICE_NAME --region=$REGION --project=$PROJECT_ID --format="value(status.url)"
+Write-Host "Service deployed at: $SERVICE_URL" -ForegroundColor Green
 Write-Host ""
 
 # =============================================================================
-# STEP 9: Deploy Landing Page to Cloud Run
+# STEP 8: Setup Domain Mappings
 # =============================================================================
-Write-Host "[9/11] Deploying Landing Page to Cloud Run..." -ForegroundColor Yellow
-
-gcloud run deploy $LANDING_SERVICE `
-    --image=$LANDING_IMAGE `
-    --region=$REGION `
-    --platform=managed `
-    --allow-unauthenticated `
-    --memory=256Mi `
-    --cpu=1 `
-    --min-instances=0 `
-    --max-instances=10 `
-    --project=$PROJECT_ID
-
-# Get the landing page URL
-$LANDING_URL = gcloud run services describe $LANDING_SERVICE --region=$REGION --project=$PROJECT_ID --format="value(status.url)"
-Write-Host "Landing page deployed at: $LANDING_URL" -ForegroundColor Green
-Write-Host ""
-
-# =============================================================================
-# STEP 10: Deploy Frontend to Cloud Run
-# =============================================================================
-Write-Host "[10/11] Deploying Frontend to Cloud Run..." -ForegroundColor Yellow
-
-gcloud run deploy $FRONTEND_SERVICE `
-    --image=$FRONTEND_IMAGE `
-    --region=$REGION `
-    --platform=managed `
-    --allow-unauthenticated `
-    --memory=512Mi `
-    --cpu=1 `
-    --min-instances=0 `
-    --max-instances=10 `
-    --set-env-vars="NEXT_PUBLIC_API_URL=$BACKEND_URL" `
-    --project=$PROJECT_ID
-
-# Get the frontend URL
-$FRONTEND_URL = gcloud run services describe $FRONTEND_SERVICE --region=$REGION --project=$PROJECT_ID --format="value(status.url)"
-Write-Host "Frontend deployed at: $FRONTEND_URL" -ForegroundColor Green
-Write-Host ""
-
-# =============================================================================
-# STEP 11: Setup Domain Mappings
-# =============================================================================
-Write-Host "[11/11] Setting up domain mappings..." -ForegroundColor Yellow
+Write-Host "[8/8] Setting up domain mappings..." -ForegroundColor Yellow
 
 Write-Host ""
-Write-Host "To map custom domains, run the following commands:" -ForegroundColor Cyan
+Write-Host "To map custom domain, run the following command:" -ForegroundColor Cyan
 Write-Host ""
-Write-Host "# Map karyam.ai to landing page:" -ForegroundColor White
-Write-Host "gcloud run domain-mappings create --service=$LANDING_SERVICE --domain=karyam.ai --region=$REGION --project=$PROJECT_ID" -ForegroundColor Gray
-Write-Host ""
-Write-Host "# Map app.karyam.ai to frontend:" -ForegroundColor White
-Write-Host "gcloud run domain-mappings create --service=$FRONTEND_SERVICE --domain=app.karyam.ai --region=$REGION --project=$PROJECT_ID" -ForegroundColor Gray
-Write-Host ""
-Write-Host "# Map api.karyam.ai to backend:" -ForegroundColor White
-Write-Host "gcloud run domain-mappings create --service=$BACKEND_SERVICE --domain=api.karyam.ai --region=$REGION --project=$PROJECT_ID" -ForegroundColor Gray
+Write-Host "# Map karyam.ai to the unified service:" -ForegroundColor White
+Write-Host "gcloud run domain-mappings create --service=$SERVICE_NAME --domain=karyam.ai --region=$REGION --project=$PROJECT_ID" -ForegroundColor Gray
 Write-Host ""
 
 # =============================================================================
@@ -267,10 +187,14 @@ Write-Host "========================================" -ForegroundColor Cyan
 Write-Host "  Deployment Complete!" -ForegroundColor Green
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host ""
-Write-Host "Services deployed:" -ForegroundColor White
-Write-Host "  Landing Page: $LANDING_URL" -ForegroundColor Yellow
-Write-Host "  Frontend App: $FRONTEND_URL" -ForegroundColor Yellow
-Write-Host "  Backend API:  $BACKEND_URL" -ForegroundColor Yellow
+Write-Host "Unified Service deployed:" -ForegroundColor White
+Write-Host "  URL: $SERVICE_URL" -ForegroundColor Yellow
+Write-Host ""
+Write-Host "Service Routes:" -ForegroundColor White
+Write-Host "  Landing Page: $SERVICE_URL/" -ForegroundColor Yellow
+Write-Host "  Frontend App: $SERVICE_URL/app/*" -ForegroundColor Yellow
+Write-Host "  Backend API:  $SERVICE_URL/api/*" -ForegroundColor Yellow
+Write-Host "  Auth Routes:  $SERVICE_URL/auth/*" -ForegroundColor Yellow
 Write-Host ""
 Write-Host "Database:" -ForegroundColor White
 Write-Host "  Instance:     $DB_INSTANCE_NAME" -ForegroundColor Yellow
@@ -278,11 +202,8 @@ Write-Host "  Database:     $DB_NAME" -ForegroundColor Yellow
 Write-Host "  Connection:   $DB_CONNECTION_NAME" -ForegroundColor Yellow
 Write-Host ""
 Write-Host "Next steps:" -ForegroundColor White
-Write-Host "  1. Update OAuth redirect URIs in GCP Console to include: $BACKEND_URL/auth/callback/google" -ForegroundColor Gray
-Write-Host "  2. Add domain mappings (commands shown above)" -ForegroundColor Gray
+Write-Host "  1. Update OAuth redirect URIs in GCP Console to include: $SERVICE_URL/auth/callback/google" -ForegroundColor Gray
+Write-Host "  2. Add domain mapping (command shown above)" -ForegroundColor Gray
 Write-Host "  3. Update DNS records with your domain registrar:" -ForegroundColor Gray
-Write-Host "     - karyam.ai       -> CNAME to ghs.googlehosted.com" -ForegroundColor Gray
-Write-Host "     - app.karyam.ai   -> CNAME to ghs.googlehosted.com" -ForegroundColor Gray
-Write-Host "     - api.karyam.ai   -> CNAME to ghs.googlehosted.com" -ForegroundColor Gray
+Write-Host "     - karyam.ai -> CNAME to ghs.googlehosted.com" -ForegroundColor Gray
 Write-Host ""
-
