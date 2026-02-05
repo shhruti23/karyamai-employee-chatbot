@@ -154,12 +154,12 @@ gcloud run deploy $SERVICE_NAME `
     --allow-unauthenticated `
     --memory=4Gi `
     --cpu=2 `
-    --min-instances=0 `
+    --min-instances=1 `
     --max-instances=10 `
     --timeout=300 `
     --port=8080 `
     --add-cloudsql-instances=$DB_CONNECTION_NAME `
-    --set-env-vars="SECRET_KEY=$(New-Guid),GOOGLE_CLIENT_ID=$GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET=$GOOGLE_CLIENT_SECRET,GROQ_API_KEY=$GROQ_KEY,CORS_ORIGINS=https://karyam.ai,https://app.karyam.ai,https://karyam-app-587121208045.asia-east1.run.app,MOCK_OAUTH_ENABLED=false,DATABASE_URL=$DATABASE_URL,FRONTEND_URL=https://karyam-app-587121208045.asia-east1.run.app/app" `
+    --set-env-vars="SECRET_KEY=$(New-Guid),GOOGLE_CLIENT_ID=$GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET=$GOOGLE_CLIENT_SECRET,GROQ_API_KEY=$GROQ_KEY,CORS_ORIGINS=https://karyam.ai,https://app.karyam.ai,https://karyam-app-587121208045.asia-east1.run.app,MOCK_OAUTH_ENABLED=false,DATABASE_URL=$DATABASE_URL,FRONTEND_URL=https://karyam.ai/app" `
     --project=$PROJECT_ID
 
 # Get the service URL

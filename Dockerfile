@@ -42,7 +42,7 @@ ARG NEXT_PUBLIC_API_URL=/api
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 
 # Build the Next.js application
-RUN npm run build
+RUN rm -f .env* && npm run build
 
 # =============================================================================
 # STAGE 3: Build Backend Dependencies
