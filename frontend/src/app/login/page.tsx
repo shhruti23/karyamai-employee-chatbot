@@ -62,7 +62,8 @@ function LoginContent() {
             }
 
             // Force a reload/redirect to ensure AuthContext picks up the new token from storage
-            window.location.href = redirectUrl;
+            // Note: Need to prepend /app since we're using window.location.href directly
+            window.location.href = `/app${redirectUrl}`;
         }
     }, [searchParams]);
 
