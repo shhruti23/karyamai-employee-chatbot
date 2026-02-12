@@ -379,7 +379,7 @@ function ExpenseModal({ isOpen, onClose, expense, categories, currentUser, onSav
 }) {
     const [formData, setFormData] = useState<Partial<Expense>>({
         employeeId: currentUser?.id || '',
-        employeeName: currentUser?.name || 'John Doe',
+        employeeName: currentUser?.name || '',
         date: new Date().toISOString().split('T')[0],
         category: 'Travel',
         description: '',

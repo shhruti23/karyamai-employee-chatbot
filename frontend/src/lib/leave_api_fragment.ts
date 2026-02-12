@@ -34,7 +34,7 @@ export const leaveApi = {
         return apiRequest<LeaveRequest[]>('/leaves/team');
     },
 
-    getHRApprovedLeaves: async (): Promise<ApiResponse<LeaveRequest[]>> => {
+    getAllLeavesAdmin: async (): Promise<ApiResponse<LeaveRequest[]>> => {
         return apiRequest<LeaveRequest[]>('/leaves/hr/all');
     },
 

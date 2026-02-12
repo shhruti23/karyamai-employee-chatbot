@@ -5,6 +5,7 @@ FastAPI application with all routes for the corporate dashboard
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
+from contextlib import asynccontextmanager
 
 from config import CORS_ORIGINS
 from routes.auth_routes import router as auth_router
@@ -18,10 +19,21 @@ from routes.interview_routes import router as interview_router
 from routes.document_routes import router as document_router
 from routes.leave_routes import router as leave_router
 from routes.learning_routes import router as learning_router
+from routes.landing_routes import router as landing_router
+from routes.attendance_routes import router as attendance_router
 from fastapi.staticfiles import StaticFiles
 import os
 from database import create_db_and_tables
 
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup actions
+    from create_db_and_seed import seed_data
+    seed_data()
+    yield
+    # Shutdown actions (if any)
 
 # Create FastAPI app
 app = FastAPI(
@@ -29,7 +41,8 @@ app = FastAPI(
     description="Backend API for Karyam.ai Corporate Dashboard",
     version="1.0.0",
     docs_url="/docs",
-    redoc_url="/redoc"
+    redoc_url="/redoc",
+    lifespan=lifespan
 )
 
 @app.middleware("http")
@@ -66,8 +79,12 @@ app.include_router(leave_router)
 # from routes.public_chat_routes import router as public_chat_router
 # app.include_router(public_chat_router)
 from routes.admin_routes import router as admin_router
+from routes.upload_routes import router as upload_router
 app.include_router(admin_router)
+app.include_router(upload_router)
 app.include_router(learning_router)
+app.include_router(landing_router)
+app.include_router(attendance_router)
 
 # Add Middleware (Last added = Outermost for Request)
 from starlette.middleware.sessions import SessionMiddleware
@@ -87,11 +104,7 @@ app.add_middleware(
 os.makedirs("uploads", exist_ok=True)
 app.mount("/static/documents", StaticFiles(directory="uploads"), name="documents")
 
-from create_db_and_seed import seed_data
 
-@app.on_event("startup")
-def on_startup():
-    seed_data()
 
 
 @app.get("/")

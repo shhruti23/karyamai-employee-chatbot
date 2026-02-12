@@ -1,6 +1,6 @@
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlmodel import Session, select
+from sqlmodel import Session, select, or_
 from typing import List, Optional
 from datetime import datetime
 from database import get_session
@@ -73,10 +73,20 @@ def get_team_leaves(
     if not manager:
         return []
         
-    # Find requests where manager_id matches this manager's ID
-    # Also filter for status=pending? Or all? Usually managers want to see pending first.
-    # We will return all for them to see history.
-    statement = select(LeaveRequest).where(LeaveRequest.manager_id == manager.id).order_by(LeaveRequest.created_at.desc())
+    # Find employees reporting to this manager (Dynamic Check)
+    subordinates = session.exec(select(Employee).where(Employee.manager_id == manager.id)).all()
+    subordinate_ids = [e.id for e in subordinates]
+    
+    # Return leaves where:
+    # 1. The request was explicitly assigned to this manager (legacy/snapshot)
+    # OR
+    # 2. The employee CURRENTLY reports to this manager (dynamic)
+    
+    conditions = [LeaveRequest.manager_id == manager.id]
+    if subordinate_ids:
+        conditions.append(LeaveRequest.employee_id.in_(subordinate_ids))
+        
+    statement = select(LeaveRequest).where(or_(*conditions)).order_by(LeaveRequest.created_at.desc())
     return session.exec(statement).all()
 
 @router.put("/leaves/{leave_id}/approve", response_model=LeaveRequest)
@@ -93,8 +103,16 @@ def approve_leave(
     statement = select(Employee).where(Employee.email == current_user.email)
     manager = session.exec(statement).first()
     
+    # Check dynamic relationship
+    leave_employee = session.get(Employee, leave.employee_id)
+    is_direct_manager = False
+    if manager and leave_employee:
+        is_direct_manager = leave_employee.manager_id == manager.id
+    
+    is_assigned_manager = manager and leave.manager_id == manager.id
+    
     # Allow Manager OR HR to approve
-    is_manager = manager and leave.manager_id == manager.id
+    is_manager = is_direct_manager or is_assigned_manager
     is_hr = current_user.department == "HR" or current_user.role == "hr" or current_user.role == "admin"
     
     if not (is_manager or is_hr):
@@ -122,16 +140,21 @@ def reject_leave(
     statement = select(Employee).where(Employee.email == current_user.email)
     manager = session.exec(statement).first()
     
-    is_manager = manager and leave.manager_id == manager.id
+    # Check dynamic relationship
+    leave_employee = session.get(Employee, leave.employee_id)
+    is_direct_manager = False
+    if manager and leave_employee:
+        is_direct_manager = leave_employee.manager_id == manager.id
+        
+    is_assigned_manager = manager and leave.manager_id == manager.id
+    
+    is_manager = is_direct_manager or is_assigned_manager
     is_hr = current_user.department == "HR" or current_user.role == "hr" or current_user.role == "admin"
     
     if not (is_manager or is_hr):
          raise HTTPException(status_code=403, detail="Not authorized")
 
     leave.status = "rejected"
-    # We could capture rejected_by too, but reusing approved_by logic for now or adding new field. 
-    # For simplicity, we just change status.
-    
     session.add(leave)
     session.commit()
     session.refresh(leave)
@@ -145,5 +168,5 @@ def get_all_leaves_hr(
     if current_user.department != 'HR' and current_user.role != 'hr' and current_user.role != 'admin':
          raise HTTPException(status_code=403, detail="HR access only")
          
-    statement = select(LeaveRequest).where(LeaveRequest.status == "approved").order_by(LeaveRequest.created_at.desc())
+    statement = select(LeaveRequest).order_by(LeaveRequest.created_at.desc())
     return session.exec(statement).all()

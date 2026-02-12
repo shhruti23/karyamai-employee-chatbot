@@ -153,7 +153,8 @@ async def create_user(
         role=new_user.position or new_user.role,
         department=new_user.department,
         position=new_user.position,
-        avatar=new_user.avatar
+        avatar=new_user.avatar,
+        manager_id=user_data.manager_id
     )
     session.add(new_employee)
     session.commit()
@@ -218,6 +219,8 @@ async def update_user(
             employee.position = update_data["position"]
         if "avatar" in update_data:
             employee.avatar = update_data["avatar"]
+        if "manager_id" in update_data:
+            employee.manager_id = update_data["manager_id"]
         session.add(employee)
         session.commit()
     

@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTheme } from 'next-themes';
 import { Lock, Key, Smartphone, FileText, CheckCircle, AlertCircle, X, User, Bell, Shield, Palette } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface SettingsModalProps {
     isOpen: boolean;
@@ -14,6 +15,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
     const [mounted, setMounted] = useState(false);
     const [activeTab, setActiveTab] = useState('profile');
     const { theme, setTheme } = useTheme();
+    const { user } = useAuth();
 
     React.useEffect(() => {
         setMounted(true);
@@ -81,9 +83,9 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                                 <div className="flex items-center gap-4 mb-8">
                                     <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 p-1">
                                         <img
-                                            src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop"
+                                            src={user?.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.name || 'U')}&background=random`}
                                             className="w-full h-full rounded-full object-cover border-2 border-white dark:border-gray-900"
-                                            alt="Profile"
+                                            alt={user?.name || 'Profile'}
                                         />
                                     </div>
                                     <button className="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors">
@@ -94,15 +96,15 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                                 <div className="space-y-4">
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Display Name</label>
-                                        <input type="text" defaultValue="John Doe" className="w-full px-4 py-2 bg-white/50 dark:bg-black/20 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none backdrop-blur-sm" />
+                                        <input type="text" defaultValue={user?.name || ''} className="w-full px-4 py-2 bg-white/50 dark:bg-black/20 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none backdrop-blur-sm" />
                                     </div>
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email Address</label>
-                                        <input type="email" defaultValue="john.doe@karyamai.com" className="w-full px-4 py-2 bg-white/50 dark:bg-black/20 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none backdrop-blur-sm" />
+                                        <input type="email" defaultValue={user?.email || ''} className="w-full px-4 py-2 bg-white/50 dark:bg-black/20 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none backdrop-blur-sm" />
                                     </div>
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Job Title</label>
-                                        <input type="text" defaultValue="Senior Manager" className="w-full px-4 py-2 bg-white/50 dark:bg-black/20 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none backdrop-blur-sm" />
+                                        <input type="text" defaultValue={user?.position || ''} className="w-full px-4 py-2 bg-white/50 dark:bg-black/20 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none backdrop-blur-sm" />
                                     </div>
                                 </div>
                             </div>

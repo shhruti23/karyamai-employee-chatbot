@@ -5,8 +5,11 @@ import { MainLayout } from '@/components/MainLayout';
 import { Avatar } from '@/components/ui/Avatar';
 import { MapPin, Link as LinkIcon, Mail, Calendar, Users, Briefcase, Award, TrendingUp } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function ManagerProfile() {
+    const { user } = useAuth();
+
     return (
         <MainLayout>
             <div className="flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
@@ -19,8 +22,8 @@ export default function ManagerProfile() {
                             <div className="relative flex justify-between items-end -mt-16 mb-6">
                                 <div className="rounded-full p-1.5 bg-white dark:bg-gray-800">
                                     <Avatar
-                                        src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop"
-                                        alt="John Doe"
+                                        src={user?.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.name || 'M')}&background=random&size=200`}
+                                        alt={user?.name || 'Manager'}
                                         size="md"
                                         className="w-24 h-24 rounded-full border-4 border-white dark:border-gray-800 shadow-md"
                                     />
@@ -36,29 +39,21 @@ export default function ManagerProfile() {
                             </div>
 
                             <div>
-                                <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-1">John Doe</h1>
-                                <p className="text-lg text-gray-600 dark:text-gray-400 font-medium mb-4">Senior Engineering Manager at Karyam.ai</p>
+                                <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-1">{user?.name || 'Manager'}</h1>
+                                <p className="text-lg text-gray-600 dark:text-gray-400 font-medium mb-4">{user?.position || 'Manager'} at Karyam.ai</p>
 
                                 <div className="flex flex-wrap gap-4 text-sm text-gray-500 dark:text-gray-400">
                                     <div className="flex items-center">
                                         <Briefcase className="w-4 h-4 mr-1.5" />
-                                        Engineering Dept
-                                    </div>
-                                    <div className="flex items-center">
-                                        <MapPin className="w-4 h-4 mr-1.5" />
-                                        San Francisco, CA
-                                    </div>
-                                    <div className="flex items-center">
-                                        <LinkIcon className="w-4 h-4 mr-1.5" />
-                                        <span className="text-blue-600 dark:text-blue-400 hover:underline cursor-pointer">linkedin.com/in/johndoe</span>
+                                        {user?.department || 'Department'}
                                     </div>
                                     <div className="flex items-center">
                                         <Mail className="w-4 h-4 mr-1.5" />
-                                        john.doe@karyam.ai
+                                        {user?.email || 'email@karyam.ai'}
                                     </div>
                                     <div className="flex items-center">
                                         <Calendar className="w-4 h-4 mr-1.5" />
-                                        Joined March 2019
+                                        Team Member
                                     </div>
                                 </div>
                             </div>
@@ -111,7 +106,7 @@ export default function ManagerProfile() {
                             <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm">
                                 <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">About</h3>
                                 <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-                                    Experienced Engineering Manager with over 10 years of experience in building scalable distributed systems and leading high-performing teams. Passionate about fostering a culture of technical excellence, continuous learning, and psychological safety. Currently leading the Platform Engineering group at Karyam.ai, focusing on developer productivity and core infrastructure.
+                                    Experienced Manager with expertise in building scalable systems and leading high-performing teams. Passionate about fostering a culture of technical excellence, continuous learning, and psychological safety. Currently part of the {user?.department || 'team'} at Karyam.ai.
                                 </p>
                             </div>
 
@@ -126,24 +121,10 @@ export default function ManagerProfile() {
                                             </div>
                                         </div>
                                         <div>
-                                            <h4 className="text-base font-bold text-gray-900 dark:text-white">Senior Engineering Manager</h4>
+                                            <h4 className="text-base font-bold text-gray-900 dark:text-white">{user?.position || 'Manager'}</h4>
                                             <p className="text-sm text-gray-600 dark:text-gray-400">Karyam.ai · Full-time</p>
-                                            <p className="text-xs text-gray-400 mb-2">Mar 2019 - Present · 4 yrs 10 mos</p>
-                                            <p className="text-sm text-gray-600 dark:text-gray-300">Leading the Core Platform team. Improved system uptime to 99.99% and reduced deployment time by 40%.</p>
-                                        </div>
-                                    </div>
-
-                                    <div className="flex gap-4">
-                                        <div className="mt-1">
-                                            <div className="w-12 h-12 bg-gray-100 dark:bg-gray-700/50 rounded-lg flex items-center justify-center text-gray-600 dark:text-gray-400 font-bold text-xl">
-                                                T
-                                            </div>
-                                        </div>
-                                        <div>
-                                            <h4 className="text-base font-bold text-gray-900 dark:text-white">Engineering Lead</h4>
-                                            <p className="text-sm text-gray-600 dark:text-gray-400">TechCorp Inc. · Full-time</p>
-                                            <p className="text-xs text-gray-400 mb-2">Jun 2015 - Feb 2019 · 3 yrs 9 mos</p>
-                                            <p className="text-sm text-gray-600 dark:text-gray-300">Led a team of 6 engineers building the flagship mobile application. Managed sprint planning and architectural reviews.</p>
+                                            <p className="text-xs text-gray-400 mb-2">Current Role</p>
+                                            <p className="text-sm text-gray-600 dark:text-gray-300">Leading the {user?.department || ''} team. Driving strategic initiatives and improving operational efficiency.</p>
                                         </div>
                                     </div>
                                 </div>
@@ -156,7 +137,7 @@ export default function ManagerProfile() {
                             <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm">
                                 <h3 className="text-base font-bold text-gray-900 dark:text-white mb-4">Top Skills</h3>
                                 <div className="flex flex-wrap gap-2">
-                                    {['Leadership', 'System Design', 'React', 'Node.js', 'Team Building', 'Agile', 'Cloud Architecture', 'Mentoring'].map((skill) => (
+                                    {['Leadership', 'Team Management', 'Strategy', 'Communication', 'Problem Solving', 'Agile', 'Project Planning', 'Mentoring'].map((skill) => (
                                         <span key={skill} className="px-3 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full text-sm font-medium">
                                             {skill}
                                         </span>
@@ -164,7 +145,7 @@ export default function ManagerProfile() {
                                 </div>
                             </div>
 
-                            {/* Team Distribution (Mock Graph) */}
+                            {/* Team Distribution */}
                             <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm">
                                 <h3 className="text-base font-bold text-gray-900 dark:text-white mb-4">Team Focus</h3>
                                 <div className="space-y-4">

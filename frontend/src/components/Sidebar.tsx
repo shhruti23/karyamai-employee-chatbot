@@ -58,7 +58,8 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         { icon: Briefcase, label: 'Workstream', href: '/workstream', roles: ['manager', 'employee', 'admin'], description: 'Tasks & Projects' },
         { icon: BookOpen, label: 'Learning', href: '/learning', roles: ['employee', 'manager', 'admin'], description: 'Training & Courses' },
         { icon: Trophy, label: 'Skills', href: '/skills', roles: ['employee', 'manager', 'admin'], description: 'Skill Assessment' },
-        { icon: Clock, label: 'Time & Absence', href: '/time-absence', roles: ['employee', 'manager', 'admin'], description: 'Leave & Attendance' },
+        { icon: Clock, label: 'Time & Absence', href: '/time-absence', roles: ['employee', 'manager', 'admin'], description: 'Leave Requests' },
+        { icon: UserCheck, label: 'Attendance', href: '/attendance', roles: ['employee', 'manager', 'admin'], description: 'Clock In/Out Logs' },
         { icon: Heart, label: 'Benefits', href: '/benefits', roles: ['employee', 'manager', 'admin'], description: 'Perks & Benefits' },
         { icon: MessageSquare, label: 'Communication', href: '/communication', roles: ['manager', 'employee', 'admin'], description: 'Messages' },
         { icon: Network, label: 'Team Directory', href: '/team-directory', roles: ['manager', 'employee', 'admin'], description: 'Org Structure' },
@@ -203,17 +204,14 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                                     router.push(target);
                                     onClose();
                                 }}>
-                                    <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/30">
-                                        <span className="text-white font-bold text-lg">K</span>
-                                    </div>
-                                    <div>
-                                        <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-gray-900 to-gray-600 dark:from-white dark:to-gray-300">
-                                            Karyam.ai
-                                        </span>
-                                        {user && (
-                                            <p className="text-xs text-gray-500 dark:text-gray-400">{user.department} • {user.role}</p>
-                                        )}
-                                    </div>
+                                    <img
+                                        src="/logo.png"
+                                        alt="Karyam.ai"
+                                        className="h-12 w-auto object-contain"
+                                    />
+                                    {user && (
+                                        <p className="text-xs text-gray-500 dark:text-gray-400 ml-2">{user.department} • {user.role}</p>
+                                    )}
                                 </div>
                                 <button
                                     onClick={onClose}

@@ -77,8 +77,15 @@ export async function apiRequest<T>(
 
         // Handle unauthorized responses (TOKEN INVALID/EXPIRED)
         if (response.status === 401) {
+            // Special handling for initial auth check - don't log error or redirect
+            if (endpoint.includes('/auth/me') || endpoint.includes('/auth/status')) {
+                removeAuthToken();
+                return { error: 'Not authenticated' };
+            }
+
             console.error(`API Error ${response.status}: request to ${endpoint} failed.`);
             removeAuthToken();
+
             if (typeof window !== 'undefined' && !window.location.pathname.includes('/login')) {
                 window.location.href = '/login';
                 return { error: 'Session expired. Please login again.' };
@@ -148,6 +155,24 @@ export const authApi = {
         return apiRequest('/auth/password-reset', {
             method: 'POST',
             body: { email },
+        });
+    },
+
+    updateMe: async (data: Partial<User>): Promise<ApiResponse<User>> => {
+        return apiRequest<User>('/auth/me', {
+            method: 'PUT',
+            body: data,
+        });
+    },
+};
+
+export const uploadApi = {
+    avatar: async (file: File): Promise<ApiResponse<{ url: string }>> => {
+        const formData = new FormData();
+        formData.append('file', file);
+        return apiRequest<{ url: string }>('/upload/avatar', {
+            method: 'POST',
+            body: formData,
         });
     },
 };
@@ -1196,7 +1221,7 @@ export const leaveApi = {
         return apiRequest<LeaveRequest[]>('/leaves/team');
     },
 
-    getHRApprovedLeaves: async (): Promise<ApiResponse<LeaveRequest[]>> => {
+    getAllLeavesAdmin: async (): Promise<ApiResponse<LeaveRequest[]>> => {
         return apiRequest<LeaveRequest[]>('/leaves/hr/all');
     },
 
@@ -1296,5 +1321,52 @@ export const learningApi = {
     // Get learning stats for an employee
     getStats: async (employeeId: string): Promise<ApiResponse<LearningStats>> => {
         return apiRequest<LearningStats>(`/learning/stats/${employeeId}`);
+    }
+};
+
+
+// ============== ATTENDANCE API ==============
+
+export interface Attendance {
+    id: string;
+    employee_id: string;
+    employee_name: string;
+    date: string;
+    clock_in: string;
+    clock_out?: string;
+    total_hours: number;
+    status: string;
+    notes?: string;
+}
+
+export interface AttendanceStatus {
+    is_clocked_in: boolean;
+    record?: Attendance;
+}
+
+export const attendanceApi = {
+    getStatus: async (): Promise<ApiResponse<AttendanceStatus>> => {
+        return apiRequest<AttendanceStatus>('/attendance/status');
+    },
+
+    clockIn: async (): Promise<ApiResponse<Attendance>> => {
+        return apiRequest<Attendance>('/attendance/clock-in', { method: 'POST' });
+    },
+
+    clockOut: async (): Promise<ApiResponse<Attendance>> => {
+        return apiRequest<Attendance>('/attendance/clock-out', { method: 'POST' });
+    },
+
+    getHistory: async (): Promise<ApiResponse<Attendance[]>> => {
+        return apiRequest<Attendance[]>('/attendance/history');
+    },
+
+    getTeamAttendance: async (): Promise<ApiResponse<Attendance[]>> => {
+        return apiRequest<Attendance[]>('/attendance/team');
+    },
+
+    getOrgAttendance: async (date?: string): Promise<ApiResponse<Attendance[]>> => {
+        const query = date ? `?date_filter=${date}` : '';
+        return apiRequest<Attendance[]>(`/attendance/organization${query}`);
     }
 };
