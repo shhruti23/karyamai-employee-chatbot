@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { channels, directMessages } from '@/lib/slackData';
 import { Avatar } from '@/components/ui/Avatar';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface SlackSidebarProps {
     currentChannelId: string;
@@ -17,6 +18,7 @@ interface SlackSidebarProps {
 }
 
 export function SlackSidebar({ currentChannelId, onChannelSelect }: SlackSidebarProps) {
+    const { user } = useAuth();
     return (
         <div className="w-64 bg-gray-900 border-r border-gray-800 flex flex-col h-full text-gray-300">
             {/* Workspace Header */}
@@ -105,15 +107,15 @@ export function SlackSidebar({ currentChannelId, onChannelSelect }: SlackSidebar
                 <div className="flex items-center p-2 rounded-md hover:bg-gray-800 transition-colors cursor-pointer">
                     <div className="relative">
                         <Avatar
-                            src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop"
-                            alt="Me"
+                            src={user?.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.name || 'U')}&background=random`}
+                            alt={user?.name || 'Me'}
                             size="sm"
                             status="available"
                             className="w-8 h-8 rounded"
                         />
                     </div>
                     <div className="ml-2 flex-col flex overflow-hidden">
-                        <span className="text-sm font-bold text-white truncate">John Doe</span>
+                        <span className="text-sm font-bold text-white truncate">{user?.name || 'User'}</span>
                         <span className="text-xs text-gray-500 truncate">Active</span>
                     </div>
                 </div>

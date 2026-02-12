@@ -7,15 +7,38 @@ import { useAuth } from '@/contexts/AuthContext';
 import { motion } from 'framer-motion';
 import {
     Plus, Search, ChevronRight, Calculator,
-    CheckCircle, Clock, AlertTriangle, FileText, Download, Filter
+    CheckCircle, Clock, AlertTriangle, FileText, Download, Filter, X
 } from 'lucide-react';
 import Link from 'next/link';
 
 export default function TaxManagementPage() {
     const { user } = useAuth();
-    const { taxRecords, updateTaxRecord } = useFinance();
+    const { taxRecords, updateTaxRecord, addTaxRecord } = useFinance();
     const [searchQuery, setSearchQuery] = useState('');
     const [typeFilter, setTypeFilter] = useState('all');
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [newRecord, setNewRecord] = useState<Partial<TaxRecord>>({
+        type: 'VAT',
+        period: '',
+        amount: 0,
+        dueDate: '',
+        status: 'Upcoming'
+    });
+
+    const handleAddRecord = () => {
+        if (newRecord.type && newRecord.amount && newRecord.dueDate) {
+            addTaxRecord({
+                type: newRecord.type as any,
+                period: newRecord.period || new Date().toISOString().slice(0, 7),
+                amount: Number(newRecord.amount),
+                dueDate: newRecord.dueDate,
+                status: newRecord.status as any,
+                paymentReference: newRecord.status === 'Paid' ? `REF-${Math.random().toString(36).substr(2, 6).toUpperCase()}` : undefined
+            });
+            setIsModalOpen(false);
+            setNewRecord({ type: 'VAT', period: '', amount: 0, dueDate: '', status: 'Upcoming' });
+        }
+    };
 
     const isManager = user?.role === 'manager' || user?.role === 'admin';
 
@@ -63,6 +86,7 @@ export default function TaxManagementPage() {
                         <motion.button
                             whileHover={{ scale: 1.02 }}
                             whileTap={{ scale: 0.98 }}
+                            onClick={() => setIsModalOpen(true)}
                             className="flex items-center space-x-2 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl font-medium shadow-lg shadow-red-500/25 transition-colors"
                         >
                             <Plus className="w-5 h-5" />
@@ -193,6 +217,93 @@ export default function TaxManagementPage() {
                     </div>
                 </div>
             </div>
+
+            {/* Add Tax Record Modal */}
+            {isModalOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl w-full max-w-md overflow-hidden"
+                    >
+                        <div className="flex justify-between items-center p-6 border-b border-gray-100 dark:border-gray-700">
+                            <h2 className="text-xl font-bold text-gray-900 dark:text-white">Log Tax Payment</h2>
+                            <button onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-gray-500">
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+                        <div className="p-6 space-y-4">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Tax Type</label>
+                                <select
+                                    value={newRecord.type}
+                                    onChange={(e) => setNewRecord({ ...newRecord, type: e.target.value as any })}
+                                    className="w-full px-4 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-red-500 outline-none text-gray-900 dark:text-white"
+                                >
+                                    <option value="VAT">VAT</option>
+                                    <option value="Corporate">Corporate Tax</option>
+                                    <option value="Payroll">Payroll Tax</option>
+                                    <option value="GST">GST</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Period</label>
+                                <input
+                                    type="text"
+                                    placeholder="e.g. Q1 2026 or Jan 2026"
+                                    value={newRecord.period}
+                                    onChange={(e) => setNewRecord({ ...newRecord, period: e.target.value })}
+                                    className="w-full px-4 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-red-500 outline-none text-gray-900 dark:text-white"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Amount</label>
+                                <input
+                                    type="number"
+                                    value={newRecord.amount}
+                                    onChange={(e) => setNewRecord({ ...newRecord, amount: Number(e.target.value) })}
+                                    className="w-full px-4 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-red-500 outline-none text-gray-900 dark:text-white"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Due Date</label>
+                                <input
+                                    type="date"
+                                    value={newRecord.dueDate}
+                                    onChange={(e) => setNewRecord({ ...newRecord, dueDate: e.target.value })}
+                                    className="w-full px-4 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-red-500 outline-none text-gray-900 dark:text-white"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Status</label>
+                                <select
+                                    value={newRecord.status}
+                                    onChange={(e) => setNewRecord({ ...newRecord, status: e.target.value as any })}
+                                    className="w-full px-4 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-red-500 outline-none text-gray-900 dark:text-white"
+                                >
+                                    <option value="Upcoming">Upcoming</option>
+                                    <option value="Paid">Paid</option>
+                                    <option value="Overdue">Overdue</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div className="p-6 border-t border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50 flex justify-end space-x-3">
+                            <button
+                                onClick={() => setIsModalOpen(false)}
+                                className="px-4 py-2 text-gray-700 dark:text-gray-300 font-medium hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-colors"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={handleAddRecord}
+                                className="px-4 py-2 bg-red-600 text-white font-medium rounded-xl hover:bg-red-700 shadow-lg shadow-red-500/20 transition-colors"
+                            >
+                                Save Record
+                            </button>
+                        </div>
+                    </motion.div>
+                </div>
+            )}
         </MainLayout>
     );
 }

@@ -13,9 +13,8 @@ export default defineConfig({
     assetsDir: 'assets',
     sourcemap: false,
     minify: 'esbuild'
-  },
-  define: {
-    'import.meta.env.VITE_FRONTEND_URL': JSON.stringify(process.env.VITE_FRONTEND_URL || '/app')
   }
+  // VITE_FRONTEND_URL is now set via .env.development (local) and .env.production (deployed)
 })
+
 

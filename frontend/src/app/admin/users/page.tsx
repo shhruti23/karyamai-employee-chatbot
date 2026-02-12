@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
     Users, Plus, Search, Filter, MoreHorizontal,
     Eye, Edit, Trash2, X, Check, AlertTriangle,
-    ChevronLeft, ChevronRight, Download, Upload, Shield
+    ChevronLeft, ChevronRight, Download, Upload, Shield, Camera
 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -20,6 +20,8 @@ interface User {
     department: string;
     position?: string;
     avatar?: string;
+    manager_id?: string;
+    manager_name?: string;
 }
 
 interface NewUser {
@@ -29,6 +31,8 @@ interface NewUser {
     department: string;
     position: string;
     password: string;
+    manager_id?: string;
+    avatar?: string;
 }
 
 export default function AdminUsersPage() {
@@ -37,6 +41,7 @@ export default function AdminUsersPage() {
     const { user } = useAuth();
     const router = useRouter();
     const [users, setUsers] = useState<User[]>([]);
+    const [managers, setManagers] = useState<User[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedRole, setSelectedRole] = useState<string>('all');
@@ -54,8 +59,13 @@ export default function AdminUsersPage() {
         role: 'employee',
         department: '',
         position: '',
-        password: ''
+        password: '',
+        manager_id: '',
+        avatar: ''
     });
+
+    const [uploadingAvatar, setUploadingAvatar] = useState(false);
+    const [avatarPreview, setAvatarPreview] = useState<string>('');
 
     const departments = ['Admin', 'HR', 'Accounts', 'Finance', 'Engineering', 'Design', 'Marketing', 'Sales', 'IT', 'Support'];
 
@@ -65,6 +75,7 @@ export default function AdminUsersPage() {
             return;
         }
         fetchUsers();
+        fetchManagers();
     }, [user, router]);
 
     const fetchUsers = async () => {
@@ -83,6 +94,94 @@ export default function AdminUsersPage() {
             console.error('Error fetching users:', error);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const fetchManagers = async () => {
+        try {
+            const token = localStorage.getItem('karyam_auth_token');
+            // Fetch users with role 'manager' or 'admin' 
+            const response = await fetch(`${API_BASE_URL}/admin/users?role=manager`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            if (response.ok) {
+                const data = await response.json();
+                // Also fetch admins as potential managers if needed, for simplicity using managers
+                // Could be improved to fetch all and filter
+                setManagers(data);
+            }
+        } catch (error) {
+            console.error('Error fetching managers:', error);
+        }
+    };
+
+    const handleAvatarUpload = async (file: File, isEditMode: boolean = false) => {
+        if (!file) return;
+
+        // Validate file type
+        if (!file.type.startsWith('image/')) {
+            setError('Please upload an image file');
+            return;
+        }
+
+        // Validate file size (max 5MB)
+        if (file.size > 5 * 1024 * 1024) {
+            setError('Image size should be less than 5MB');
+            return;
+        }
+
+        setUploadingAvatar(true);
+        setError(null);
+
+        try {
+            const token = localStorage.getItem('karyam_auth_token');
+
+            if (!token) {
+                setError('Please log in again to upload avatar');
+                setUploadingAvatar(false);
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            const response = await fetch(`${API_BASE_URL}/upload/avatar`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                },
+                body: formData
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                const avatarUrl = data.url || data.file_url;
+
+                // Update preview
+                setAvatarPreview(avatarUrl);
+
+                // Update the appropriate user object
+                if (isEditMode && selectedUser) {
+                    setSelectedUser({ ...selectedUser, avatar: avatarUrl });
+                } else {
+                    setNewUser({ ...newUser, avatar: avatarUrl });
+                }
+            } else {
+                // Try to get error message from response
+                try {
+                    const errorData = await response.json();
+                    setError(errorData.detail || 'Failed to upload avatar');
+                } catch {
+                    setError(`Failed to upload avatar (${response.status})`);
+                }
+            }
+        } catch (error) {
+            console.error('Avatar upload error:', error);
+            setError('Error uploading avatar. Please check your connection and try again.');
+        } finally {
+            setUploadingAvatar(false);
         }
     };
 
@@ -107,7 +206,7 @@ export default function AdminUsersPage() {
             });
 
             if (response.ok) {
-                await fetchUsers();
+                // Successfully created user
                 setShowAddModal(false);
                 setNewUser({
                     name: '',
@@ -115,13 +214,19 @@ export default function AdminUsersPage() {
                     role: 'employee',
                     department: '',
                     position: '',
-                    password: ''
+                    password: '',
+                    manager_id: '',
+                    avatar: ''
                 });
+                setAvatarPreview('');
+                // Reload the page to refresh all data cleanly
+                window.location.reload();
             } else {
                 const data = await response.json();
                 setError(data.detail || 'Failed to create user');
             }
         } catch (error) {
+            console.error('Error creating user:', error);
             setError('Error creating user');
         } finally {
             setSaving(false);
@@ -146,14 +251,17 @@ export default function AdminUsersPage() {
             });
 
             if (response.ok) {
-                await fetchUsers();
+                // Successfully updated user
                 setShowEditModal(false);
                 setSelectedUser(null);
+                // Reload the page to refresh all data cleanly
+                window.location.reload();
             } else {
                 const data = await response.json();
                 setError(data.detail || 'Failed to update user');
             }
         } catch (error) {
+            console.error('Error updating user:', error);
             setError('Error updating user');
         } finally {
             setSaving(false);
@@ -270,7 +378,7 @@ export default function AdminUsersPage() {
                 </div>
 
                 {/* Users Table */}
-                <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg shadow-gray-200/50 dark:shadow-none border border-gray-100 dark:border-gray-700 overflow-hidden">
+                <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg shadow-gray-200/50 dark:shadow-none border border-gray-100 dark:border-gray-700 overflow-hidden mb-24">
                     <div className="overflow-x-auto">
                         <table className="w-full">
                             <thead className="bg-gray-50 dark:bg-gray-900/50">
@@ -374,7 +482,7 @@ export default function AdminUsersPage() {
                                 initial={{ scale: 0.95, opacity: 0 }}
                                 animate={{ scale: 1, opacity: 1 }}
                                 exit={{ scale: 0.95, opacity: 0 }}
-                                className="bg-white dark:bg-gray-800 rounded-2xl w-full max-w-lg shadow-2xl"
+                                className="bg-white dark:bg-gray-800 rounded-2xl w-full max-w-lg shadow-2xl max-h-[90vh] flex flex-col"
                                 onClick={(e) => e.stopPropagation()}
                             >
                                 <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
@@ -386,7 +494,7 @@ export default function AdminUsersPage() {
                                         <X className="w-5 h-5 text-gray-500" />
                                     </button>
                                 </div>
-                                <div className="p-6 space-y-4">
+                                <div className="p-6 space-y-4 overflow-y-auto flex-1">
                                     {error && (
                                         <div className="p-3 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 rounded-lg text-sm">
                                             {error}
@@ -412,6 +520,45 @@ export default function AdminUsersPage() {
                                             placeholder="john.doe@karyam.ai"
                                         />
                                     </div>
+
+                                    {/* Profile Picture Upload */}
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Profile Picture</label>
+                                        <div className="flex items-center space-x-4">
+                                            <div className="relative">
+                                                <img
+                                                    src={avatarPreview || newUser.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(newUser.name || 'User')}&background=random`}
+                                                    alt="Avatar preview"
+                                                    className="w-20 h-20 rounded-full object-cover border-2 border-gray-200 dark:border-gray-700"
+                                                />
+                                                {uploadingAvatar && (
+                                                    <div className="absolute inset-0 bg-black/50 rounded-full flex items-center justify-center">
+                                                        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-white"></div>
+                                                    </div>
+                                                )}
+                                            </div>
+                                            <div className="flex-1">
+                                                <label className="cursor-pointer">
+                                                    <input
+                                                        type="file"
+                                                        accept="image/*"
+                                                        className="hidden"
+                                                        onChange={(e) => {
+                                                            const file = e.target.files?.[0];
+                                                            if (file) handleAvatarUpload(file, false);
+                                                        }}
+                                                        disabled={uploadingAvatar}
+                                                    />
+                                                    <div className="flex items-center space-x-2 px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg transition-colors">
+                                                        <Camera className="w-4 h-4" />
+                                                        <span className="text-sm">Upload Photo</span>
+                                                    </div>
+                                                </label>
+                                                <p className="text-xs text-gray-500 mt-1">JPG, PNG or GIF (max. 5MB)</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
                                     <div className="grid grid-cols-2 gap-4">
                                         <div>
                                             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Role *</label>
@@ -448,6 +595,19 @@ export default function AdminUsersPage() {
                                             className="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
                                             placeholder="Senior Developer"
                                         />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Manager (Optional)</label>
+                                        <select
+                                            value={newUser.manager_id || ''}
+                                            onChange={(e) => setNewUser({ ...newUser, manager_id: e.target.value })}
+                                            className="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                        >
+                                            <option value="">Select Manager...</option>
+                                            {managers.map(mgr => (
+                                                <option key={mgr.id} value={mgr.id}>{mgr.name} ({mgr.department})</option>
+                                            ))}
+                                        </select>
                                     </div>
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Password *</label>
@@ -495,7 +655,7 @@ export default function AdminUsersPage() {
                                 initial={{ scale: 0.95, opacity: 0 }}
                                 animate={{ scale: 1, opacity: 1 }}
                                 exit={{ scale: 0.95, opacity: 0 }}
-                                className="bg-white dark:bg-gray-800 rounded-2xl w-full max-w-lg shadow-2xl"
+                                className="bg-white dark:bg-gray-800 rounded-2xl w-full max-w-lg shadow-2xl max-h-[90vh] flex flex-col"
                                 onClick={(e) => e.stopPropagation()}
                             >
                                 <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
@@ -507,7 +667,7 @@ export default function AdminUsersPage() {
                                         <X className="w-5 h-5 text-gray-500" />
                                     </button>
                                 </div>
-                                <div className="p-6 space-y-4">
+                                <div className="p-6 space-y-4 overflow-y-auto flex-1">
                                     {error && (
                                         <div className="p-3 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 rounded-lg text-sm">
                                             {error}
@@ -531,6 +691,45 @@ export default function AdminUsersPage() {
                                             className="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
                                         />
                                     </div>
+
+                                    {/* Profile Picture Upload */}
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Profile Picture</label>
+                                        <div className="flex items-center space-x-4">
+                                            <div className="relative">
+                                                <img
+                                                    src={selectedUser.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(selectedUser.name)}&background=random`}
+                                                    alt="Avatar"
+                                                    className="w-20 h-20 rounded-full object-cover border-2 border-gray-200 dark:border-gray-700"
+                                                />
+                                                {uploadingAvatar && (
+                                                    <div className="absolute inset-0 bg-black/50 rounded-full flex items-center justify-center">
+                                                        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-white"></div>
+                                                    </div>
+                                                )}
+                                            </div>
+                                            <div className="flex-1">
+                                                <label className="cursor-pointer">
+                                                    <input
+                                                        type="file"
+                                                        accept="image/*"
+                                                        className="hidden"
+                                                        onChange={(e) => {
+                                                            const file = e.target.files?.[0];
+                                                            if (file) handleAvatarUpload(file, true);
+                                                        }}
+                                                        disabled={uploadingAvatar}
+                                                    />
+                                                    <div className="flex items-center space-x-2 px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg transition-colors">
+                                                        <Camera className="w-4 h-4" />
+                                                        <span className="text-sm">Change Photo</span>
+                                                    </div>
+                                                </label>
+                                                <p className="text-xs text-gray-500 mt-1">JPG, PNG or GIF (max. 5MB)</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
                                     <div className="grid grid-cols-2 gap-4">
                                         <div>
                                             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Role</label>
@@ -565,6 +764,19 @@ export default function AdminUsersPage() {
                                             onChange={(e) => setSelectedUser({ ...selectedUser, position: e.target.value })}
                                             className="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
                                         />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Manager</label>
+                                        <select
+                                            value={selectedUser.manager_id || ''}
+                                            onChange={(e) => setSelectedUser({ ...selectedUser, manager_id: e.target.value })}
+                                            className="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                        >
+                                            <option value="">No Manager</option>
+                                            {managers.map(mgr => (
+                                                <option key={mgr.id} value={mgr.id}>{mgr.name} ({mgr.department})</option>
+                                            ))}
+                                        </select>
                                     </div>
                                 </div>
                                 <div className="flex items-center justify-end space-x-3 p-6 border-t border-gray-200 dark:border-gray-700">

@@ -43,7 +43,7 @@ export default function TimeAbsencePage() {
             }
 
             if (isHR) {
-                const hrLeavesRes = await leaveApi.getHRApprovedLeaves();
+                const hrLeavesRes = await leaveApi.getAllLeavesAdmin();
                 if (hrLeavesRes.data) setHrLeaves(hrLeavesRes.data);
             }
         } catch (error) {
@@ -151,8 +151,8 @@ export default function TimeAbsencePage() {
                         <button
                             onClick={() => setActiveTab('my')}
                             className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${activeTab === 'my'
-                                    ? 'border-blue-600 text-blue-600 dark:text-blue-400'
-                                    : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400'
+                                ? 'border-blue-600 text-blue-600 dark:text-blue-400'
+                                : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400'
                                 }`}
                         >
                             My Requests
@@ -161,8 +161,8 @@ export default function TimeAbsencePage() {
                             <button
                                 onClick={() => setActiveTab('team')}
                                 className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${activeTab === 'team'
-                                        ? 'border-blue-600 text-blue-600 dark:text-blue-400'
-                                        : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400'
+                                    ? 'border-blue-600 text-blue-600 dark:text-blue-400'
+                                    : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400'
                                     }`}
                             >
                                 Team Approvals
@@ -177,11 +177,16 @@ export default function TimeAbsencePage() {
                             <button
                                 onClick={() => setActiveTab('hr')}
                                 className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${activeTab === 'hr'
-                                        ? 'border-blue-600 text-blue-600 dark:text-blue-400'
-                                        : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400'
+                                    ? 'border-blue-600 text-blue-600 dark:text-blue-400'
+                                    : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400'
                                     }`}
                             >
-                                All Approved Leaves (HR)
+                                All Leaves (HR)
+                                {hrLeaves.filter(l => l.status === 'pending').length > 0 && (
+                                    <span className="ml-2 bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400 text-xs px-2 py-0.5 rounded-full">
+                                        {hrLeaves.filter(l => l.status === 'pending').length}
+                                    </span>
+                                )}
                             </button>
                         )}
                     </div>
@@ -201,8 +206,8 @@ export default function TimeAbsencePage() {
                                                 <div>
                                                     <div className="flex items-center gap-3">
                                                         <span className={`px-2 py-1 rounded-md text-xs font-medium ${leave.status === 'approved' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
-                                                                leave.status === 'rejected' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' :
-                                                                    'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'
+                                                            leave.status === 'rejected' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' :
+                                                                'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'
                                                             }`}>
                                                             {leave.status.charAt(0).toUpperCase() + leave.status.slice(1)}
                                                         </span>
@@ -268,30 +273,59 @@ export default function TimeAbsencePage() {
 
                                 {activeTab === 'hr' && (
                                     hrLeaves.length === 0 ? (
-                                        <div className="p-8 text-center text-gray-500">No approved leaves found.</div>
+                                        <div className="p-8 text-center text-gray-500">No leaves found.</div>
                                     ) : (
-                                        hrLeaves.map(leave => (
-                                            <div key={leave.id} className="p-6 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors border-l-4 border-green-500">
-                                                <div className="flex justify-between items-start">
-                                                    <div>
-                                                        <h3 className="font-semibold text-gray-900 dark:text-white text-lg">{leave.employee_name}</h3>
-                                                        <div className="flex items-center gap-2 mt-1">
-                                                            <span className="text-sm font-medium text-blue-600 dark:text-blue-400">{leave.leave_type}</span>
-                                                            <span className="text-gray-300">•</span>
-                                                            <span className="text-sm text-gray-600 dark:text-gray-300">{leave.start_date} - {leave.end_date}</span>
+                                        hrLeaves
+                                            .sort((a, b) => (a.status === 'pending' ? -1 : 1)) // Show pending first
+                                            .map(leave => (
+                                                <div key={leave.id} className={`p-6 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors border-l-4 ${leave.status === 'approved' ? 'border-green-500' :
+                                                        leave.status === 'rejected' ? 'border-red-500' : 'border-yellow-500'
+                                                    }`}>
+                                                    <div className="flex justify-between items-start">
+                                                        <div>
+                                                            <h3 className="font-semibold text-gray-900 dark:text-white text-lg">{leave.employee_name}</h3>
+                                                            <div className="flex items-center gap-2 mt-1">
+                                                                <span className="text-sm font-medium text-blue-600 dark:text-blue-400">{leave.leave_type}</span>
+                                                                <span className="text-gray-300">•</span>
+                                                                <span className="text-sm text-gray-600 dark:text-gray-300">{leave.start_date} - {leave.end_date}</span>
+                                                            </div>
+                                                            {leave.reason && <p className="text-sm text-gray-500 mt-2 italic">"{leave.reason}"</p>}
+                                                            {leave.approved_by && (
+                                                                <p className="text-sm text-gray-500 mt-2">
+                                                                    {leave.status === 'approved' ? 'Approved' : 'Rejected'} by <span className="font-medium text-gray-700 dark:text-gray-200">{leave.approved_by}</span> {leave.approved_at && `on ${new Date(leave.approved_at).toLocaleDateString()}`}
+                                                                </p>
+                                                            )}
                                                         </div>
-                                                        <p className="text-sm text-gray-500 mt-2">
-                                                            Approved by <span className="font-medium text-gray-700 dark:text-gray-200">{leave.approved_by}</span> on {new Date(leave.approved_at || '').toLocaleDateString()}
-                                                        </p>
-                                                    </div>
-                                                    <div className="text-right">
-                                                        <span className="px-2 py-1 rounded-md text-xs font-medium bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">
-                                                            Verified
-                                                        </span>
+
+                                                        <div className="text-right">
+                                                            {leave.status === 'pending' ? (
+                                                                <div className="flex gap-2">
+                                                                    <button
+                                                                        onClick={() => handleReject(leave.id)}
+                                                                        className="p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors border border-gray-200 dark:border-gray-700"
+                                                                        title="Reject"
+                                                                    >
+                                                                        <X className="w-5 h-5" />
+                                                                    </button>
+                                                                    <button
+                                                                        onClick={() => handleApprove(leave.id)}
+                                                                        className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 shadow-sm flex items-center gap-2"
+                                                                    >
+                                                                        <Check className="w-4 h-4" /> Approve
+                                                                    </button>
+                                                                </div>
+                                                            ) : (
+                                                                <span className={`px-2 py-1 rounded-md text-xs font-medium ${leave.status === 'approved' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
+                                                                        leave.status === 'rejected' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' :
+                                                                            'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30'
+                                                                    }`}>
+                                                                    {leave.status.charAt(0).toUpperCase() + leave.status.slice(1)}
+                                                                </span>
+                                                            )}
+                                                        </div>
                                                     </div>
                                                 </div>
-                                            </div>
-                                        ))
+                                            ))
                                     )
                                 )}
                             </div>
@@ -302,7 +336,7 @@ export default function TimeAbsencePage() {
 
                 {/* Create Modal */}
                 {isModalOpen && (
-                    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+                    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
                         <div className="bg-white dark:bg-gray-800 rounded-2xl w-full max-w-md shadow-2xl p-6 transform transition-all">
                             <h2 className="text-2xl font-bold mb-4 text-gray-900 dark:text-white">Request Time Off</h2>
                             <form onSubmit={handleCreateLeave} className="space-y-4">

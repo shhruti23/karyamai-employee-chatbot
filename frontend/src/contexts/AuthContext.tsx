@@ -26,7 +26,10 @@ interface AuthContextType {
     logout: () => void;
     useApiAuth: boolean;
     setUseApiAuth: (value: boolean) => void;
+    updateProfile: (data: Partial<User>) => Promise<{ success: boolean; error?: string }>;
 }
+
+import { LoadingScreen } from '@/components/LoadingScreen';
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -121,6 +124,7 @@ const MOCK_USERS: Record<UserRole, User> = {
 export function AuthProvider({ children }: { children: React.ReactNode }) {
     const [user, setUser] = useState<User | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [isInitialLoad, setIsInitialLoad] = useState(true);
     const [useApiAuth, setUseApiAuth] = useState(true);
 
     useEffect(() => {
@@ -135,9 +139,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                     setUser(response.data as User);
                 }
                 setIsLoading(false);
+                setIsInitialLoad(false);
             }).catch(() => {
                 removeAuthToken();
                 setIsLoading(false);
+                setIsInitialLoad(false);
             });
         } else if (storedUserId) {
             const foundUser = ACCOUNTS_USERS.find(u => u.id === storedUserId);
@@ -146,8 +152,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 setUser(userWithoutPassword);
             }
             setIsLoading(false);
+            setIsInitialLoad(false);
         } else {
             setIsLoading(false);
+            setIsInitialLoad(false);
         }
     }, [useApiAuth]);
 
@@ -206,6 +214,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
     };
 
+    const updateProfile = async (data: Partial<User>): Promise<{ success: boolean; error?: string }> => {
+        try {
+            const response = await authApi.updateMe(data);
+            if (response.data) {
+                setUser(response.data as User);
+                return { success: true };
+            }
+            return { success: false, error: response.error };
+        } catch (error) {
+            return { success: false, error: 'Failed to update profile' };
+        }
+    };
+
     const logout = () => {
         setUser(null);
         localStorage.removeItem('karyam_accounts_user');
@@ -218,6 +239,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
     };
 
+    // Show loading screen during initial app load
+    if (isInitialLoad) {
+        return <LoadingScreen message="Initializing..." />;
+    }
+
     return (
         <AuthContext.Provider value={{
             user,
@@ -228,7 +254,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             loginWithApi,
             logout,
             useApiAuth,
-            setUseApiAuth
+            setUseApiAuth,
+            updateProfile
         }}>
             {children}
         </AuthContext.Provider>

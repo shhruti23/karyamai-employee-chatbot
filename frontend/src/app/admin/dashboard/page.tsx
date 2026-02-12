@@ -166,7 +166,7 @@ export default function AdminDashboard() {
     ];
 
     const quickActions = [
-        { label: 'Add User', icon: UserPlus, href: '/admin/users/new', color: 'blue' },
+        { label: 'Add User', icon: UserPlus, href: '/admin/users', color: 'blue' },
         { label: 'View Reports', icon: BarChart3, href: '/admin/reports', color: 'purple' },
         { label: 'System Settings', icon: Settings, href: '/admin/settings', color: 'gray' },
         { label: 'Activity Log', icon: Activity, href: '/admin/activity', color: 'emerald' }
@@ -226,7 +226,7 @@ export default function AdminDashboard() {
                         </div>
                         <div className="hidden md:flex items-center space-x-3">
                             <Link
-                                href="/admin/users/new"
+                                href="/admin/users"
                                 className="flex items-center space-x-2 px-6 py-3 bg-white/20 hover:bg-white/30 text-white rounded-xl transition-all font-semibold backdrop-blur-sm border border-white/30 shadow-lg"
                             >
                                 <UserPlus className="w-5 h-5" />

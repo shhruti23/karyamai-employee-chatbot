@@ -265,40 +265,7 @@ function LoginContent() {
                         </motion.button>
                     </motion.form>
 
-                    {/* Demo Credentials */}
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ delay: 0.7 }}
-                        className="mt-8 pt-6 border-t border-gray-700/50"
-                    >
-                        <p className="text-center text-gray-500 text-xs mb-4">Demo Credentials</p>
-                        <div className="grid grid-cols-2 gap-3">
-                            <div className="col-span-2 p-3 rounded-lg bg-red-900/30 border border-red-700/50 text-center">
-                                <p className="text-xs text-red-400 mb-1">Admin (Full Access)</p>
-                                <p className="text-sm font-mono text-red-300">ABC123 or Google: itadmin@deepsoft.io</p>
-                            </div>
-                            <div className="p-3 rounded-lg bg-gray-700/30 border border-gray-600/30 text-center">
-                                <p className="text-xs text-gray-400 mb-1">Accounts Manager</p>
-                                <p className="text-sm font-mono text-blue-400">AM1</p>
-                                <p className="text-xs font-mono text-gray-500 mt-1">Google: accounthead@deepsoft.io</p>
-                            </div>
-                            <div className="p-3 rounded-lg bg-gray-700/30 border border-gray-600/30 text-center">
-                                <p className="text-xs text-gray-400 mb-1">Accounts Employees</p>
-                                <p className="text-sm font-mono text-emerald-400">AE1, AE2, AE3</p>
-                            </div>
-                            <div className="p-3 rounded-lg bg-gray-700/30 border border-gray-600/30 text-center">
-                                <p className="text-xs text-gray-400 mb-1">HR Manager</p>
-                                <p className="text-sm font-mono text-purple-400">HRM1</p>
-                                <p className="text-xs font-mono text-gray-500 mt-1">Google: hrmanager@deepsoft.io</p>
-                            </div>
-                            <div className="p-3 rounded-lg bg-gray-700/30 border border-gray-600/30 text-center">
-                                <p className="text-xs text-gray-400 mb-1">HR Employee</p>
-                                <p className="text-sm font-mono text-pink-400">HRE1</p>
-                                <p className="text-xs font-mono text-gray-500 mt-1">Google: hremployee@deepsoft.io</p>
-                            </div>
-                        </div>
-                    </motion.div>
+
                 </div>
 
                 {/* Footer */}

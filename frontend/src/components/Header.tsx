@@ -1,14 +1,14 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Search, Bell, Menu, User, Settings, LogOut, Shield, ChevronDown, CheckCircle, XCircle, Info } from 'lucide-react';
+import { Search, Bell, Menu, User, Settings, LogOut, Shield, ChevronDown, CheckCircle, XCircle, Info, Camera } from 'lucide-react';
 import { Avatar } from './ui/Avatar';
 import { useTheme } from 'next-themes';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
-import { notificationApi, Notification } from '@/lib/api';
+import { notificationApi, Notification, uploadApi } from '@/lib/api';
 
 interface HeaderProps {
   onMenuClick: () => void;
@@ -24,6 +24,7 @@ export function Header({
   const [isNotificationsOpen, setIsNotificationsOpen] = React.useState(false);
   const settingsRef = React.useRef<HTMLDivElement>(null);
   const notificationsRef = React.useRef<HTMLDivElement>(null);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
   const [mounted, setMounted] = useState(false);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -135,6 +136,41 @@ export function Header({
     window.location.href = '/login';
   };
 
+  const { updateProfile } = useAuth();
+  const [isUploading, setIsUploading] = useState(false);
+
+  const handleAvatarUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // Check file size (e.g., 2MB limit)
+    if (file.size > 2 * 1024 * 1024) {
+      alert('File size must be less than 2MB');
+      return;
+    }
+
+    setIsUploading(true);
+    try {
+      const response = await uploadApi.avatar(file);
+      if (response.data) {
+        const result = await updateProfile({ avatar: response.data.url });
+        if (result.success) {
+          // Success
+          console.log('Profile picture updated');
+        } else {
+          alert(result.error || 'Failed to update profile');
+        }
+      } else {
+        alert(response.error || 'Failed to upload image');
+      }
+    } catch (error) {
+      alert('An error occurred during upload');
+    } finally {
+      setIsUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
   // Determine display name and role
   const displayName = user?.name || 'Guest';
   const displayRole = user?.position || (user?.role === 'manager' ? 'Manager' : user?.role === 'employee' ? 'Employee' : 'User');
@@ -150,11 +186,12 @@ export function Header({
         >
           <Menu className="w-6 h-6" />
         </button>
-        <div className="flex items-center space-x-2">
-          <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-lg flex items-center justify-center shadow-md shadow-blue-500/20">
-            <span className="text-white font-bold text-sm">K</span>
-          </div>
-          <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-gray-900 to-gray-600 dark:from-white dark:to-gray-300">Karyam.ai</span>
+        <div className="flex items-center">
+          <img
+            src="/logo.png"
+            alt="Karyam.ai"
+            className="h-10 w-auto object-contain"
+          />
         </div>
       </div>
 
@@ -257,6 +294,21 @@ export function Header({
                   <User className="w-4 h-4" />
                   <span>View Profile</span>
                 </Link>
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  className="hidden"
+                  accept="image/*"
+                  onChange={handleAvatarUpload}
+                />
+                <button
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={isUploading}
+                  className="flex items-center space-x-2 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors w-full text-left disabled:opacity-50"
+                >
+                  <Camera className="w-4 h-4" />
+                  <span>{isUploading ? 'Uploading...' : 'Change Profile Picture'}</span>
+                </button>
                 <button className="flex items-center space-x-2 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors w-full text-left">
                   <Shield className="w-4 h-4" />
                   <span>Privacy & Security</span>

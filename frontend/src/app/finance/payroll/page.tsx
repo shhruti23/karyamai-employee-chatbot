@@ -45,6 +45,20 @@ export default function PayrollPage() {
     const totalPayroll = payrollRecords.filter(r => r.period === 'January 2026').reduce((sum, r) => sum + r.netPay, 0);
     const totalTaxes = payrollRecords.filter(r => r.period === 'January 2026').reduce((sum, r) => sum + r.taxWithheld, 0);
 
+    const [newPayroll, setNewPayroll] = useState({
+        period: '',
+        paymentDate: '',
+        totalAmount: 0,
+        employeesCount: 0
+    });
+
+    const handleProcessPayroll = () => {
+        // Mock processing logic
+        setIsProcessModalOpen(false);
+        // Here you would trigger an API call to create payroll records
+        alert('Payroll processed successfully for ' + newPayroll.period);
+    };
+
     return (
         <MainLayout>
             <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-blue-50/30 dark:from-gray-900 dark:via-gray-900 dark:to-blue-900/10 p-6">
@@ -187,6 +201,62 @@ export default function PayrollPage() {
                     </div>
                 </div>
             </div>
+
+            {/* Process Payroll Modal */}
+            {isProcessModalOpen && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl w-full max-w-lg overflow-hidden"
+                    >
+                        <div className="flex justify-between items-center p-6 border-b border-gray-100 dark:border-gray-700">
+                            <h2 className="text-xl font-bold text-gray-900 dark:text-white">Process New Payroll</h2>
+                            <button onClick={() => setIsProcessModalOpen(false)} className="text-gray-400 hover:text-gray-500">
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+                        <div className="p-6 space-y-4">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Pay Period</label>
+                                <input
+                                    type="text"
+                                    placeholder="e.g. February 2026"
+                                    value={newPayroll.period}
+                                    onChange={(e) => setNewPayroll({ ...newPayroll, period: e.target.value })}
+                                    className="w-full px-4 py-2 border border-gray-200 dark:border-gray-700 rounded-xl bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Payment Date</label>
+                                <input
+                                    type="date"
+                                    value={newPayroll.paymentDate}
+                                    onChange={(e) => setNewPayroll({ ...newPayroll, paymentDate: e.target.value })}
+                                    className="w-full px-4 py-2 border border-gray-200 dark:border-gray-700 rounded-xl bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none"
+                                />
+                            </div>
+                            <div className="p-4 bg-blue-50 dark:bg-blue-900/10 rounded-xl text-sm text-blue-700 dark:text-blue-300">
+                                This will generate payroll slips for all active employees for the selected period.
+                            </div>
+                        </div>
+                        <div className="p-6 border-t border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50 flex justify-end space-x-3">
+                            <button
+                                onClick={() => setIsProcessModalOpen(false)}
+                                className="px-4 py-2 text-gray-700 dark:text-gray-300 font-medium hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-colors"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={handleProcessPayroll}
+                                className="px-4 py-2 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 shadow-lg shadow-blue-500/20 transition-colors"
+                            >
+                                Run Payroll
+                            </button>
+                        </div>
+                    </motion.div>
+                </div>
+            )}
         </MainLayout>
     );
 }

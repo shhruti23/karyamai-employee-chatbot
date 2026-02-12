@@ -1,0 +1,372 @@
+/* ============================================
+   DEMOS PAGE - Premium Landing Experience
+   ============================================ */
+
+.demos-page {
+    min-height: 100vh;
+    background: linear-gradient(180deg, #0a0a12 0%, #0f0f1a 50%, #0a0a12 100%);
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* Animated Background */
+.demos-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.demos-background .gradient-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(150px);
+    animation: floatOrbs 20s infinite ease-in-out;
+}
+
+.demos-background .orb-1 {
+    width: 700px;
+    height: 700px;
+    background: radial-gradient(circle, rgba(124, 58, 237, 0.5) 0%, transparent 70%);
+    top: -300px;
+    left: -200px;
+    animation-delay: 0s;
+}
+
+.demos-background .orb-2 {
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(236, 72, 153, 0.4) 0%, transparent 70%);
+    bottom: -200px;
+    right: -200px;
+    animation-delay: 10s;
+}
+
+@keyframes floatOrbs {
+
+    0%,
+    100% {
+        transform: translate(0, 0) scale(1);
+    }
+
+    25% {
+        transform: translate(50px, -30px) scale(1.1);
+    }
+
+    50% {
+        transform: translate(-30px, 50px) scale(0.95);
+    }
+
+    75% {
+        transform: translate(30px, 30px) scale(1.05);
+    }
+}
+
+/* Grid pattern overlay */
+.demos-page::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image:
+        linear-gradient(rgba(124, 58, 237, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(124, 58, 237, 0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* ============================================
+   HEADER - Premium Glass Effect
+   ============================================ */
+.demos-header {
+    position: relative;
+    z-index: 1;
+    padding: 40px 48px;
+    border-bottom: 1px solid rgba(124, 58, 237, 0.15);
+    background: linear-gradient(180deg, rgba(15, 15, 26, 0.95) 0%, rgba(15, 15, 26, 0.8) 100%);
+    backdrop-filter: blur(30px);
+}
+
+.demos-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #e2e8f0;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 12px 20px;
+    border-radius: 12px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 32px;
+}
+
+.demos-back-btn:hover {
+    color: white;
+    background: rgba(124, 58, 237, 0.15);
+    border-color: rgba(124, 58, 237, 0.3);
+    transform: translateX(-4px);
+}
+
+.demos-title-section {
+    text-align: center;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.demos-title-section h1 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    color: white;
+    font-size: 48px;
+    font-weight: 800;
+    margin: 0 0 20px;
+    background: linear-gradient(135deg, #ffffff 0%, #a78bfa 50%, #7c3aed 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -1px;
+}
+
+.demos-title-section h1 .title-icon {
+    color: #a78bfa;
+    -webkit-text-fill-color: initial;
+    animation: sparkle 2s infinite;
+}
+
+@keyframes sparkle {
+
+    0%,
+    100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+    }
+
+    50% {
+        transform: scale(1.1) rotate(10deg);
+        opacity: 0.8;
+    }
+}
+
+.demos-title-section p {
+    color: #94a3b8;
+    font-size: 18px;
+    margin: 0;
+    line-height: 1.7;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+/* ============================================
+   FILTERS - Modern Search & Categories
+   ============================================ */
+.demos-filters {
+    position: relative;
+    z-index: 1;
+    padding: 36px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    max-width: 1500px;
+    margin: 0 auto;
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 16px 24px;
+    max-width: 450px;
+    transition: all 0.3s;
+}
+
+.search-box:focus-within {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(124, 58, 237, 0.4);
+    box-shadow: 0 0 30px rgba(124, 58, 237, 0.15);
+}
+
+.search-box svg {
+    color: #64748b;
+    flex-shrink: 0;
+}
+
+.search-box input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: white;
+    font-size: 16px;
+    font-weight: 400;
+}
+
+.search-box input::placeholder {
+    color: #64748b;
+}
+
+.category-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.category-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 22px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    color: #94a3b8;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.category-btn:hover {
+    background: rgba(124, 58, 237, 0.1);
+    border-color: rgba(124, 58, 237, 0.25);
+    color: #e2e8f0;
+    transform: translateY(-2px);
+}
+
+.category-btn.active {
+    background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+    border-color: transparent;
+    color: white;
+    box-shadow: 0 8px 30px rgba(124, 58, 237, 0.4);
+    transform: translateY(-2px);
+}
+
+/* ============================================
+   DEMOS GRID - Premium Card Layout
+   ============================================ */
+.demos-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 28px;
+    padding: 0 48px 80px;
+    max-width: 1500px;
+    margin: 0 auto;
+}
+
+.no-results {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 100px 20px;
+    color: #64748b;
+    font-size: 18px;
+}
+
+.no-results::before {
+    content: '🔍';
+    display: block;
+    font-size: 48px;
+    margin-bottom: 20px;
+    opacity: 0.5;
+}
+
+/* ============================================
+   RESPONSIVE DESIGN
+   ============================================ */
+@media (max-width: 1024px) {
+    .demos-header {
+        padding: 32px 32px;
+    }
+
+    .demos-filters {
+        padding: 28px 32px;
+    }
+
+    .demos-grid {
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        padding: 0 32px 60px;
+        gap: 24px;
+    }
+}
+
+@media (max-width: 768px) {
+    .demos-header {
+        padding: 24px 20px;
+    }
+
+    .demos-back-btn {
+        padding: 10px 16px;
+        margin-bottom: 24px;
+    }
+
+    .demos-title-section h1 {
+        font-size: 32px;
+        gap: 12px;
+    }
+
+    .demos-title-section h1 .title-icon {
+        width: 28px;
+        height: 28px;
+    }
+
+    .demos-title-section p {
+        font-size: 15px;
+    }
+
+    .demos-filters {
+        padding: 20px;
+    }
+
+    .search-box {
+        max-width: 100%;
+        padding: 14px 18px;
+    }
+
+    .category-filters {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        padding-bottom: 12px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .category-filters::-webkit-scrollbar {
+        display: none;
+    }
+
+    .category-btn {
+        white-space: nowrap;
+        padding: 10px 16px;
+    }
+
+    .category-btn span {
+        display: none;
+    }
+
+    .demos-grid {
+        grid-template-columns: 1fr;
+        padding: 0 20px 50px;
+        gap: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .demos-title-section h1 {
+        font-size: 26px;
+    }
+}

@@ -313,16 +313,50 @@ export default function TeamDirectoryPage() {
         user?.department === 'HR' ? 'HR' : user?.department === 'Accounts' ? 'Accounts' : 'all'
     );
 
-    const getOrgData = () => {
-        if (selectedDepartment === 'Accounts') return ACCOUNTS_ORG_DATA;
-        if (selectedDepartment === 'HR') return HR_ORG_DATA;
-        return null;
+    const [orgData, setOrgData] = useState<OrgNode | null>(null);
+    const [loading, setLoading] = useState(false);
+    const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+
+    const fetchOrgTree = async (dept: string) => {
+        setLoading(true);
+        try {
+            const token = localStorage.getItem('karyam_auth_token');
+            const response = await fetch(`${API_BASE_URL}/employees/org-tree?department=${dept}`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            if (response.ok) {
+                const data = await response.json();
+                setOrgData(data);
+            } else {
+                // Fallback to static data if API fails or empty (for demo/dev)
+                if (dept === 'Accounts') setOrgData(ACCOUNTS_ORG_DATA);
+                else if (dept === 'HR') setOrgData(HR_ORG_DATA);
+                else setOrgData(null);
+            }
+        } catch (error) {
+            console.error("Failed to fetch org tree", error);
+            // Fallback
+            if (dept === 'Accounts') setOrgData(ACCOUNTS_ORG_DATA);
+            else if (dept === 'HR') setOrgData(HR_ORG_DATA);
+            else setOrgData(null);
+        } finally {
+            setLoading(false);
+        }
     };
 
-    const orgData = getOrgData();
+    React.useEffect(() => {
+        if (selectedDepartment !== 'all') {
+            fetchOrgTree(selectedDepartment);
+        } else {
+            setOrgData(null);
+        }
+    }, [selectedDepartment]);
 
     // Count total employees in an org tree
-    const countEmployees = (node: OrgNode): number => {
+    const countEmployees = (node: OrgNode | null): number => {
+        if (!node) return 0;
         let count = 1;
         if (node.children) {
             node.children.forEach(child => {
@@ -332,8 +366,12 @@ export default function TeamDirectoryPage() {
         return count;
     };
 
-    const totalAccountsEmployees = countEmployees(ACCOUNTS_ORG_DATA);
-    const totalHREmployees = countEmployees(HR_ORG_DATA);
+    // We can't easily count total employees for tabs without fetching all trees or a summary endpoint.
+    // For now, we will just remove the counts or use a placeholder if not loaded.
+    // Or we could fetch counts separately. For simplicity, showing static counts or 0? 
+    // Let's hidden the counts dynamically or just use a safe fallback.
+    const totalAccountsEmployees = 0; // Placeholder
+    const totalHREmployees = 0; // Placeholder
 
     return (
         <MainLayout>
@@ -375,7 +413,6 @@ export default function TeamDirectoryPage() {
                             >
                                 <Building2 className="w-4 h-4" />
                                 <span>Accounts</span>
-                                <span className="ml-1 px-2 py-0.5 text-xs rounded-full bg-white/20">{totalAccountsEmployees}</span>
                             </button>
                             <button
                                 onClick={() => setSelectedDepartment('HR')}
@@ -388,7 +425,6 @@ export default function TeamDirectoryPage() {
                             >
                                 <Users className="w-4 h-4" />
                                 <span>Human Resources</span>
-                                <span className="ml-1 px-2 py-0.5 text-xs rounded-full bg-white/20">{totalHREmployees}</span>
                             </button>
                         </div>
 
@@ -422,42 +458,92 @@ export default function TeamDirectoryPage() {
                     </div>
 
                     {/* Org Chart */}
-                    {orgData && viewMode === 'tree' && (
-                        <motion.div
-                            key={selectedDepartment}
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-lg overflow-hidden"
-                        >
-                            <div className="p-6 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-gray-50 to-white dark:from-gray-800 dark:to-gray-750">
-                                <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-                                    {selectedDepartment} Department Structure
-                                </h2>
-                                <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                                    Click on employees with the expand icon to see their reports
-                                </p>
-                            </div>
-                            <div className="p-6 overflow-x-auto">
-                                <OrgTree data={orgData} department={selectedDepartment} />
-                            </div>
-                        </motion.div>
+                    {loading ? (
+                        <div className="flex justify-center p-12">
+                            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+                        </div>
+                    ) : (
+                        orgData && viewMode === 'tree' && (
+                            <motion.div
+                                key={selectedDepartment}
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-lg overflow-hidden"
+                            >
+                                <div className="p-6 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-gray-50 to-white dark:from-gray-800 dark:to-gray-750">
+                                    <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+                                        {selectedDepartment} Department Structure
+                                    </h2>
+                                    <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                                        Click on employees with the expand icon to see their reports
+                                    </p>
+                                </div>
+                                <div className="p-6 overflow-x-auto">
+                                    <OrgTree data={orgData} department={selectedDepartment} />
+                                </div>
+                            </motion.div>
+                        )
                     )}
 
-                    {/* List View Placeholder */}
-                    {viewMode === 'list' && (
-                        <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-lg p-12 text-center"
-                        >
+                    {/* List View Implementation */}
+                    {viewMode === 'list' && orgData && (
+                        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-lg overflow-hidden">
+                            <div className="p-6 border-b border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50">
+                                <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+                                    {selectedDepartment} Team List
+                                </h2>
+                            </div>
+                            <div className="divide-y divide-gray-100 dark:divide-gray-700">
+                                {(() => {
+                                    const flattenOrgNodes = (node: OrgNode | null): OrgNode[] => {
+                                        if (!node) return [];
+                                        let list = [node];
+                                        if (node.children) {
+                                            node.children.forEach(child => {
+                                                list = [...list, ...flattenOrgNodes(child)];
+                                            });
+                                        }
+                                        return list;
+                                    };
+
+                                    const allEmployees = flattenOrgNodes(orgData);
+
+                                    if (allEmployees.length === 0) return <div className="p-8 text-center text-gray-500">No employees found.</div>;
+
+                                    return allEmployees.map((node) => (
+                                        <div key={node.id} className="p-4 flex items-center gap-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                                            <img
+                                                src={node.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(node.name)}&background=random`}
+                                                alt={node.name}
+                                                className="w-12 h-12 rounded-full object-cover border-2 border-white dark:border-gray-800 shadow-sm"
+                                            />
+                                            <div className="flex-1 min-w-0">
+                                                <h3 className="text-sm font-bold text-gray-900 dark:text-white truncate">{node.name}</h3>
+                                                <p className="text-xs text-blue-600 dark:text-blue-400 font-medium truncate">{node.role}</p>
+                                                <div className="flex items-center gap-4 mt-1 text-xs text-gray-500">
+                                                    <span>{node.email}</span>
+                                                    {node.phone && <span>• {node.phone}</span>}
+                                                </div>
+                                            </div>
+                                            <div className="text-right hidden sm:block">
+                                                <span className={`px-2 py-1 text-xs font-semibold rounded-full ${node.department === 'HR' ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300' : 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'}`}>
+                                                    {node.department}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    ));
+                                })()}
+                            </div>
+                        </div>
+                    )}
+
+                    {viewMode === 'list' && !orgData && (
+                        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-lg p-12 text-center">
                             <List className="w-16 h-16 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
                             <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-                                List View
+                                Select a department to view the list
                             </h3>
-                            <p className="text-gray-500 dark:text-gray-400">
-                                Switch to Tree View to see the organizational hierarchy
-                            </p>
-                        </motion.div>
+                        </div>
                     )}
 
                     {!orgData && (

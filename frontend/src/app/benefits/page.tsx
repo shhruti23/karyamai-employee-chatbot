@@ -3,8 +3,15 @@
 import React from 'react';
 import { MainLayout } from '@/components/MainLayout';
 import { Heart, Umbrella, DollarSign, Clock, Users, ArrowRight, ShieldCheck, Sun } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 export default function BenefitsPage() {
+    const router = useRouter();
+
+    const handleCardClick = (feature: string) => {
+        router.push(`/benefits/${feature}`);
+    };
+
     return (
         <MainLayout>
             <div className="flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-900 transition-colors duration-300 p-8">
@@ -23,7 +30,10 @@ export default function BenefitsPage() {
 
                     {/* Quick Stats Grid */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <div className="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-all">
+                        <div
+                            onClick={() => handleCardClick('health-plan')}
+                            className="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-all cursor-pointer"
+                        >
                             <div className="flex items-center gap-4 mb-4">
                                 <div className="p-3 bg-red-50 dark:bg-red-900/20 text-red-600 rounded-lg">
                                     <Heart className="w-6 h-6" />
@@ -39,7 +49,10 @@ export default function BenefitsPage() {
                             <p className="text-xs text-gray-500">Deductible: $1,200 / $2,000 paid</p>
                         </div>
 
-                        <div className="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-all">
+                        <div
+                            onClick={() => handleCardClick('401k')}
+                            className="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-all cursor-pointer"
+                        >
                             <div className="flex items-center gap-4 mb-4">
                                 <div className="p-3 bg-green-50 dark:bg-green-900/20 text-green-600 rounded-lg">
                                     <DollarSign className="w-6 h-6" />
@@ -66,8 +79,18 @@ export default function BenefitsPage() {
                                 </div>
                             </div>
                             <div className="flex gap-2">
-                                <button className="flex-1 py-1.5 text-xs font-medium bg-blue-50 dark:bg-blue-900/20 text-blue-600 rounded hover:bg-blue-100 transition-colors">Request Off</button>
-                                <button className="flex-1 py-1.5 text-xs font-medium border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 rounded hover:bg-gray-50 transition-colors">History</button>
+                                <button
+                                    onClick={(e) => { e.stopPropagation(); router.push('/time-absence'); }}
+                                    className="flex-1 py-1.5 text-xs font-medium bg-blue-50 dark:bg-blue-900/20 text-blue-600 rounded hover:bg-blue-100 transition-colors"
+                                >
+                                    Request Off
+                                </button>
+                                <button
+                                    onClick={(e) => { e.stopPropagation(); router.push('/time-absence'); }}
+                                    className="flex-1 py-1.5 text-xs font-medium border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 rounded hover:bg-gray-50 transition-colors"
+                                >
+                                    History
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -77,7 +100,7 @@ export default function BenefitsPage() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
                         {/* Item 1 */}
-                        <div className="group bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 flex gap-4 hover:border-blue-400 transition-all cursor-pointer">
+                        <div onClick={() => handleCardClick('insurance')} className="group bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 flex gap-4 hover:border-blue-400 transition-all cursor-pointer">
                             <div className="text-gray-400 group-hover:text-blue-500">
                                 <Umbrella className="w-8 h-8" />
                             </div>
@@ -95,7 +118,7 @@ export default function BenefitsPage() {
                         </div>
 
                         {/* Item 2 */}
-                        <div className="group bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 flex gap-4 hover:border-blue-400 transition-all cursor-pointer">
+                        <div onClick={() => handleCardClick('wellness')} className="group bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 flex gap-4 hover:border-blue-400 transition-all cursor-pointer">
                             <div className="text-gray-400 group-hover:text-amber-500">
                                 <Sun className="w-8 h-8" />
                             </div>
@@ -112,7 +135,7 @@ export default function BenefitsPage() {
                         </div>
 
                         {/* Item 3 */}
-                        <div className="group bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 flex gap-4 hover:border-blue-400 transition-all cursor-pointer">
+                        <div onClick={() => handleCardClick('legal')} className="group bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 flex gap-4 hover:border-blue-400 transition-all cursor-pointer">
                             <div className="text-gray-400 group-hover:text-purple-500">
                                 <ShieldCheck className="w-8 h-8" />
                             </div>
@@ -129,7 +152,7 @@ export default function BenefitsPage() {
                         </div>
 
                         {/* Item 4 */}
-                        <div className="group bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 flex gap-4 hover:border-blue-400 transition-all cursor-pointer">
+                        <div onClick={() => handleCardClick('family-support')} className="group bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 flex gap-4 hover:border-blue-400 transition-all cursor-pointer">
                             <div className="text-gray-400 group-hover:text-indigo-500">
                                 <Users className="w-8 h-8" />
                             </div>

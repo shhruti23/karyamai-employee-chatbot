@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth, getAccountsTeam } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { useFinance } from '@/contexts/FinanceContext';
 import { MainLayout } from '@/components/MainLayout';
 import { motion } from 'framer-motion';
@@ -18,13 +18,43 @@ export default function ManagerDashboard() {
     const { user, isAuthenticated, isLoading, logout } = useAuth();
     const { expenses, invoices, getDashboardStats } = useFinance();
     const stats = getDashboardStats();
-    const team = getAccountsTeam().filter(u => u.role === 'employee');
+
+    // Replace hardcoded team with state
+    const [team, setTeam] = React.useState<any[]>([]);
+    const [teamLoading, setTeamLoading] = React.useState(true);
+    const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
     useEffect(() => {
         if (!isLoading && (!isAuthenticated || !user)) {
             router.push('/login');
+            return;
         } else if (!isLoading && user?.role !== 'manager') {
             router.push('/accounts/employee');
+            return;
+        }
+
+        // Fetch actual team from API
+        if (isAuthenticated) {
+            const fetchTeam = async () => {
+                try {
+                    const token = localStorage.getItem('karyam_auth_token');
+                    const response = await fetch(`${API_BASE_URL}/employees?department=Accounts`, {
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        }
+                    });
+                    if (response.ok) {
+                        const data = await response.json();
+                        // Filter to show only employees (not the manager themselves)
+                        setTeam(data.filter((u: any) => u.role === 'employee'));
+                    }
+                } catch (error) {
+                    console.error('Error fetching team:', error);
+                } finally {
+                    setTeamLoading(false);
+                }
+            };
+            fetchTeam();
         }
     }, [user, isAuthenticated, isLoading, router]);
 

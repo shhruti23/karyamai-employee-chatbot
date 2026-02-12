@@ -804,6 +804,7 @@ class UserCreate(BaseModel):
     department: str
     position: Optional[str] = None
     avatar: Optional[str] = None
+    manager_id: Optional[str] = None
     password: str  # Required for new users
 
 
@@ -815,7 +816,16 @@ class UserUpdate(BaseModel):
     department: Optional[str] = None
     position: Optional[str] = None
     avatar: Optional[str] = None
+    manager_id: Optional[str] = None
     password: Optional[str] = None  # Optional - only update if provided
+
+
+class ProfileUpdate(BaseModel):
+    """Schema for a user to update their own profile"""
+    name: Optional[str] = None
+    avatar: Optional[str] = None
+    phone: Optional[str] = None
+    location: Optional[str] = None
 
 
 class AdminDashboardStats(BaseModel):

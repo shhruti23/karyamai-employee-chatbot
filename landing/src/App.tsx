@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Sparkles,
@@ -45,7 +46,13 @@ import {
   ResponsiveContainer
 } from 'recharts';
 import { Chatbot } from './components/Chatbot';
+import { Banner } from './components/Banner';
+import { GetStartedModal } from './components/GetStartedModal';
+import { DemosPage } from './components/DemosPage';
 import './App.css';
+
+// Frontend URL - uses environment variable for local vs production routing
+const FRONTEND_URL = import.meta.env.VITE_FRONTEND_URL || '/app';
 
 // Animation Variants
 const fadeInUp = {
@@ -324,6 +331,14 @@ function App() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeIntegration, setActiveIntegration] = useState('all');
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  // If we're on the demos page, render DemosPage directly
+  if (location.pathname === '/demos') {
+    return <DemosPage onBack={() => navigate('/')} />;
+  }
 
   useEffect(() => {
     const handleScroll = () => {
@@ -508,6 +523,8 @@ function App() {
 
   return (
     <div className="app">
+      <Banner onClick={() => setIsModalOpen(true)} />
+      <GetStartedModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
       {/* Animated Background */}
       <div className="hero-background">
         <div className="gradient-orb orb-1" />
@@ -520,10 +537,7 @@ function App() {
       <nav className={`navbar ${isScrolled ? 'scrolled' : ''}`}>
         <div className="nav-container">
           <a href="#" className="logo">
-            <div className="logo-icon">
-              <Sparkles size={24} color="white" />
-            </div>
-            <span className="logo-text">Karyam.ai</span>
+            <img src="/logo.png" alt="Karyam.ai" className="logo-image" style={{ height: '40px', width: 'auto' }} />
           </a>
 
           <ul className="nav-links">
@@ -534,8 +548,8 @@ function App() {
           </ul>
 
           <div className="nav-buttons">
-            <a href="/app/login" className="btn btn-ghost">Sign In</a>
-            <a href="/app/login" className="btn btn-primary">Get Started</a>
+            <a href={`${FRONTEND_URL}/login`} className="btn btn-ghost">Sign In</a>
+            <button onClick={() => setIsModalOpen(true)} className="btn btn-primary">Get Started</button>
           </div>
 
           <button
@@ -561,8 +575,8 @@ function App() {
             <a href="#integrations" onClick={() => setIsMobileMenuOpen(false)}>Integrations</a>
             <a href="#pricing" onClick={() => setIsMobileMenuOpen(false)}>Pricing</a>
             <div className="mobile-menu-buttons">
-              <a href="/app/login" className="btn btn-ghost">Sign In</a>
-              <a href="/app/login" className="btn btn-primary">Get Started</a>
+              <a href={`${FRONTEND_URL}/login`} className="btn btn-ghost">Sign In</a>
+              <button onClick={() => setIsModalOpen(true)} className="btn btn-primary">Get Started</button>
             </div>
           </motion.div>
         )}
@@ -591,12 +605,12 @@ function App() {
           </motion.p>
 
           <motion.div variants={fadeInUp} className="hero-buttons">
-            <a href="/app/login" className="btn btn-primary btn-large">
+            <button onClick={() => setIsModalOpen(true)} className="btn btn-primary btn-large">
               Start Free Trial <ArrowRight size={20} />
-            </a>
-            <a href="#ai" className="btn btn-ghost btn-large">
+            </button>
+            <button onClick={() => navigate('/demos')} className="btn btn-ghost btn-large">
               <Play size={20} /> Watch Demo
-            </a>
+            </button>
           </motion.div>
 
           <motion.div variants={scaleIn} className="hero-dashboard-container">
@@ -988,7 +1002,7 @@ function App() {
                   </li>
                 ))}
               </ul>
-              <a href="/app/login" className={`btn ${plan.featured ? 'btn-primary' : 'btn-ghost'}`} style={{ width: '100%', justifyContent: 'center' }}>
+              <a href={`${FRONTEND_URL}/login`} className={`btn ${plan.featured ? 'btn-primary' : 'btn-ghost'}`} style={{ width: '100%', justifyContent: 'center' }}>
                 Get Started
               </a>
             </motion.div>
@@ -1013,7 +1027,7 @@ function App() {
             Start your free trial today—no credit card required.
           </p>
           <div className="hero-buttons" style={{ position: 'relative', zIndex: 1 }}>
-            <a href="/app/login" className="btn btn-primary btn-large">
+            <a href={`${FRONTEND_URL}/login`} className="btn btn-primary btn-large">
               Start Free Trial <ArrowRight size={20} />
             </a>
             <a href="mailto:sales@karyam.ai" className="btn btn-ghost btn-large">
@@ -1029,10 +1043,7 @@ function App() {
           <div className="footer-grid">
             <div className="footer-brand">
               <a href="#" className="logo">
-                <div className="logo-icon">
-                  <Sparkles size={24} color="white" />
-                </div>
-                <span className="logo-text">Karyam.ai</span>
+                <img src="/logo.png" alt="Karyam.ai" style={{ height: '36px', width: 'auto' }} />
               </a>
               <p>
                 Transforming enterprise operations with intelligent automation.

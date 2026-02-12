@@ -16,6 +16,9 @@ export function Avatar({
   status,
   className
 }: AvatarProps) {
+  const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+  const fullSrc = src && src.startsWith('/static') ? `${API_BASE_URL}${src}` : src;
+
   const sizeStyles = {
     sm: 'w-8 h-8',
     md: 'w-10 h-10',
@@ -30,7 +33,7 @@ export function Avatar({
 
   return (
     <div className={cn("relative inline-block", sizeStyles[size], className)}>
-      <img src={src} alt={alt} className="w-full h-full rounded-full object-cover border-2 border-white shadow-sm" />
+      <img src={fullSrc} alt={alt} className="w-full h-full rounded-full object-cover border-2 border-white shadow-sm" />
       {status && <span className={`absolute bottom-0 right-0 w-[25%] h-[25%] rounded-full border-2 border-white ${statusColors[status]}`} />}
     </div>
   );

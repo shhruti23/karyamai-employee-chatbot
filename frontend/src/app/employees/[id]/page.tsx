@@ -151,7 +151,46 @@ const employeesData: Record<string, any> = {
 export default function EmployeeProfile({ params }: { params: Promise<{ id: string }> }) {
     // Unwrap params using React.use() for Next.js 15+ compatibility
     const resolvedParams = React.use(params);
-    const employee = employeesData[resolvedParams.id] || employeesData['1']; // Fallback to 1 if not found
+    const [employee, setEmployee] = React.useState<any>(employeesData[resolvedParams.id] || employeesData['1']);
+    const [loading, setLoading] = React.useState(true);
+
+    React.useEffect(() => {
+        const fetchEmployee = async () => {
+            try {
+                const { employeeApi } = await import('@/lib/api');
+                const res = await employeeApi.get(resolvedParams.id);
+                if (res.data) {
+                    // Merge API data with demo chart/project data
+                    const demoData = employeesData[resolvedParams.id] || employeesData['1'];
+                    setEmployee({
+                        ...demoData,
+                        name: res.data.name || demoData.name,
+                        role: res.data.role || demoData.role,
+                        email: res.data.email || demoData.email,
+                        phone: res.data.phone || demoData.phone,
+                        location: res.data.location || demoData.location,
+                        avatar: res.data.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(res.data.name || 'E')}&background=random&size=200`,
+                        status: res.data.status || 'available',
+                    });
+                }
+            } catch (error) {
+                console.error('Error fetching employee:', error);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchEmployee();
+    }, [resolvedParams.id]);
+
+    if (loading) {
+        return (
+            <MainLayout>
+                <div className="flex-1 flex items-center justify-center bg-gray-50 dark:bg-gray-900">
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+                </div>
+            </MainLayout>
+        );
+    }
 
     return (
         <MainLayout>

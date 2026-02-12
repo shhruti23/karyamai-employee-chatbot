@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException, status, Depends
 from datetime import timedelta
 from sqlmodel import Session, select
 
-from schemas import LoginRequest, TokenResponse, UserResponse
+from schemas import LoginRequest, TokenResponse, UserResponse, ProfileUpdate
 from models.auth import User
 from database import get_session
 from auth import (
@@ -72,6 +72,40 @@ async def refresh_token(current_user: User = Depends(get_current_user)):
         token_type="bearer",
         user=current_user
     )
+
+
+@router.put("/me", response_model=UserResponse)
+async def update_profile(
+    update_data: ProfileUpdate,
+    current_user: User = Depends(get_current_user),
+    session: Session = Depends(get_session)
+):
+    """Update current user's profile."""
+    # Update User model
+    if update_data.name:
+        current_user.name = update_data.name
+    if update_data.avatar:
+        current_user.avatar = update_data.avatar
+    
+    session.add(current_user)
+    
+    # Update Employee model if exists
+    from models.employee import Employee
+    employee = session.get(Employee, current_user.id)
+    if employee:
+        if update_data.name:
+            employee.name = update_data.name
+        if update_data.avatar:
+            employee.avatar = update_data.avatar
+        if update_data.phone:
+            employee.phone = update_data.phone
+        if update_data.location:
+            employee.location = update_data.location
+        session.add(employee)
+        
+    session.commit()
+    session.refresh(current_user)
+    return current_user
 
 
 @router.post("/password-reset")
@@ -239,10 +273,35 @@ async def oauth_callback(provider: str, request: Request, session: Session = Dep
                 user.name = mapped_name
                 needs_update = True
         
-        if needs_update:
             session.add(user)
             session.commit()
             session.refresh(user)
+    
+    # Ensure Employee record exists
+    from models.employee import Employee
+    employee = session.exec(select(Employee).where(Employee.email == email)).first()
+    
+    if not employee:
+        # Create corresponding Employee record
+        new_employee = Employee(
+            name=user.name,
+            email=user.email,
+            role=user.role,
+            department=user.department,
+            avatar=user.avatar,
+            position=f"{user.department} {user.role.capitalize()}", # Default position
+            status="available"
+        )
+        session.add(new_employee)
+        session.commit()
+    elif needs_update:
+        # Update Employee record if User details changed
+        employee.name = user.name
+        employee.role = user.role
+        employee.department = user.department
+        employee.avatar = user.avatar
+        session.add(employee)
+        session.commit()
     
     # Generate JWT
     access_token = create_access_token(

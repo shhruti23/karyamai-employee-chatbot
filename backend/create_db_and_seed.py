@@ -143,5 +143,12 @@ def seed_data():
         session.commit()
         print("Seeding complete.")
 
+    # Always seed documents (checks for duplicates internally)
+    try:
+        from seed_documents import seed_documents
+        seed_documents()
+    except Exception as e:
+        print(f"Document seeding skipped: {e}")
+
 if __name__ == "__main__":
     seed_data()

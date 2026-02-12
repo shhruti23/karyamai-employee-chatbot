@@ -3,27 +3,30 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ClipboardList, BookOpen, Clock, Calendar, CheckSquare, Bell, Users, CheckCircle, XCircle, Loader2, Video, ExternalLink } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { interviewApi, InterviewRequest, InterviewSlot } from '@/lib/api';
 import ExpenseWidget from '@/components/ExpenseWidget';
 
+
 export default function HREmployeeDashboard() {
-    const { user } = useAuth();
+    const { user, isAuthenticated, isLoading: authLoading } = useAuth();
+    const router = useRouter();
     const [interviewRequests, setInterviewRequests] = useState<InterviewRequest[]>([]);
     const [upcomingInterviews, setUpcomingInterviews] = useState<InterviewSlot[]>([]);
     const [loading, setLoading] = useState(true);
     const [processingRequest, setProcessingRequest] = useState<string | null>(null);
 
-    // Mock user if context is empty during initial load
-    const displayUser = user || {
-        name: 'John Krasinski',
-        position: 'Recruitment Specialist',
-        avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop'
-    };
-
     useEffect(() => {
+        if (authLoading) return;
+
+        if (!isAuthenticated) {
+            router.push('/login');
+            return;
+        }
         fetchInterviewData();
-    }, []);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [authLoading, isAuthenticated, router]);
 
     const fetchInterviewData = async () => {
         setLoading(true);
@@ -93,10 +96,20 @@ export default function HREmployeeDashboard() {
         });
     };
 
+    if (authLoading || !user) {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
+            </div>
+        );
+    }
+
+    const displayUser = user;
+
     return (
         <div className="space-y-6">
             {/* Wellbeing / Welcome Header */}
-            <div className="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-2xl p-8 text-white relative overflow-hidden shadow-lg">
+            <div className="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-2xl p-8 text-white relative overflow-hidden shadow-lg mb-8">
                 <div className="relative z-10 flex items-center space-x-6">
                     <img
                         src={displayUser.avatar}
@@ -120,7 +133,7 @@ export default function HREmployeeDashboard() {
             </div>
 
             {/* Stats Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
                 <div className="bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 flex items-center gap-4">
                     <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
                         <Users className="w-6 h-6 text-blue-600 dark:text-blue-400" />
@@ -331,7 +344,7 @@ export default function HREmployeeDashboard() {
                 {/* Right Column - Announcements & Quick Links */}
                 <div className="space-y-6">
                     {/* Expense Widget */}
-                    <ExpenseWidget />
+
 
                     <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
                         <div className="flex items-center justify-between mb-4">

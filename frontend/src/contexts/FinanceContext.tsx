@@ -638,9 +638,26 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
     }, []);
 
     // Taxes
-    const addTaxRecord = useCallback((record: Omit<TaxRecord, 'id'>) => {
-        setTaxRecords(prev => [...prev, { ...record, id: generateId() }]);
-    }, []);
+    const addTaxRecord = useCallback(async (record: Omit<TaxRecord, 'id'>) => {
+        // Optimistic update
+        const tempId = generateId();
+        setTaxRecords(prev => [...prev, { ...record, id: tempId }]);
+
+        if (useApiData) {
+            try {
+                const response = await financeApi.createTaxRecord(record);
+                if (response.data) {
+                    setTaxRecords(prev => prev.map(t =>
+                        t.id === tempId ? response.data! : t
+                    ));
+                }
+            } catch (error) {
+                console.error('Failed to create tax record via API:', error);
+                // Revert optimistic update
+                setTaxRecords(prev => prev.filter(t => t.id !== tempId));
+            }
+        }
+    }, [useApiData]);
     const updateTaxRecord = useCallback((id: string, record: Partial<TaxRecord>) => {
         setTaxRecords(prev => prev.map(t => t.id === id ? { ...t, ...record } : t));
     }, []);

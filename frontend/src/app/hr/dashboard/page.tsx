@@ -1,33 +1,122 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Users, FileText, Calendar, Briefcase, TrendingUp, UserPlus, Clock, CheckCircle } from 'lucide-react';
+import { Users, FileText, Calendar, Briefcase, TrendingUp, UserPlus, Clock, CheckCircle, Loader2 } from 'lucide-react';
 import PostJobModal from '@/components/hr/PostJobModal';
 import { useAuth } from '@/contexts/AuthContext';
+import { hrApi, employeeApi, Candidate } from '@/lib/api';
 
-const stats = [
-    { label: 'Open Positions', value: '12', change: '+2', icon: Briefcase, color: 'blue' },
-    { label: 'Total Applications', value: '1,234', change: '+15%', icon: FileText, color: 'purple' },
-    { label: 'Interviews Scheduled', value: '45', change: '+5', icon: Calendar, color: 'orange' },
-    { label: 'Total Employees', value: '156', change: '+12%', icon: Users, color: 'emerald' },
-];
 
-const recentApplications = [
-    { id: 1, name: 'John Doe', role: 'Senior Developer', status: 'Reviewing', date: '2h ago', avatar: 'https://ui-avatars.com/api/?name=John+Doe&background=random' },
-    { id: 2, name: 'Alice Smith', role: 'UX Designer', status: 'Interview', date: '4h ago', avatar: 'https://ui-avatars.com/api/?name=Alice+Smith&background=random' },
-    { id: 3, name: 'Bob Johnson', role: 'Product Manager', status: 'New', date: '1d ago', avatar: 'https://ui-avatars.com/api/?name=Bob+Johnson&background=random' },
-    { id: 4, name: 'Eva Brown', role: 'Data Analyst', status: 'Rejected', date: '2d ago', avatar: 'https://ui-avatars.com/api/?name=Eva+Brown&background=random' },
-];
 
 export default function HRManagerDashboard() {
-    const { user } = useAuth();
+    const { user, isAuthenticated, isLoading } = useAuth();
+    const router = useRouter();
     const [isPostJobModalOpen, setIsPostJobModalOpen] = useState(false);
+    const [candidates, setCandidates] = useState<Candidate[]>([]);
+    const [statsData, setStatsData] = useState({
+        openPositions: 0,
+        totalApplications: 0,
+        interviewsScheduled: 0,
+        totalEmployees: 0,
+    });
+    const [dataLoading, setDataLoading] = useState(true);
+
+    useEffect(() => {
+        if (!isLoading) {
+            if (!isAuthenticated) {
+                router.push('/login');
+            } else if (user?.role !== 'manager' && user?.role !== 'admin') {
+                router.push('/hr/employee-dashboard');
+            }
+        }
+    }, [user, isAuthenticated, isLoading, router]);
+
+    useEffect(() => {
+        if (isAuthenticated && user) {
+            fetchDashboardData();
+        }
+    }, [isAuthenticated, user]);
+
+    const fetchDashboardData = async () => {
+        setDataLoading(true);
+        try {
+            const [candidatesRes, employeesRes, jobsRes] = await Promise.all([
+                hrApi.listCandidates(),
+                employeeApi.list(),
+                hrApi.listJobs(),
+            ]);
+
+            if (candidatesRes.data) {
+                setCandidates(candidatesRes.data);
+                const interviewCount = candidatesRes.data.filter(c => c.status === 'interview').length;
+                setStatsData(prev => ({
+                    ...prev,
+                    totalApplications: candidatesRes.data!.length,
+                    interviewsScheduled: interviewCount,
+                }));
+            }
+
+            if (employeesRes.data) {
+                setStatsData(prev => ({ ...prev, totalEmployees: employeesRes.data!.length }));
+            }
+
+            if (jobsRes.data) {
+                const openJobs = jobsRes.data.filter(j => j.status === 'Open').length;
+                setStatsData(prev => ({ ...prev, openPositions: openJobs || jobsRes.data!.length }));
+            }
+        } catch (error) {
+            console.error('Error fetching dashboard data:', error);
+        } finally {
+            setDataLoading(false);
+        }
+    };
 
     const handleJobPosted = () => {
-        // Here we would ideally refresh the stats or show a toast
-        console.log('Job posted successfully!');
+        fetchDashboardData();
     };
+
+    const getStatusLabel = (status: string) => {
+        switch (status) {
+            case 'applied': return 'New';
+            case 'screening': return 'Screening';
+            case 'interview': return 'Interview';
+            case 'offer': return 'Offer';
+            case 'hired': return 'Hired';
+            case 'rejected': return 'Rejected';
+            default: return status;
+        }
+    };
+
+    const getStatusColor = (status: string) => {
+        switch (status) {
+            case 'applied': return 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400';
+            case 'screening': return 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400';
+            case 'interview': return 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400';
+            case 'offer': return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400';
+            case 'hired': return 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400';
+            case 'rejected': return 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400';
+            default: return 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-400';
+        }
+    };
+
+    if (isLoading || !user) {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
+            </div>
+        );
+    }
+
+    const stats = [
+        { label: 'Open Positions', value: dataLoading ? '...' : String(statsData.openPositions), change: '+2', icon: Briefcase, color: 'blue' },
+        { label: 'Total Applications', value: dataLoading ? '...' : String(statsData.totalApplications), change: '+15%', icon: FileText, color: 'purple' },
+        { label: 'Interviews Scheduled', value: dataLoading ? '...' : String(statsData.interviewsScheduled), change: '+5', icon: Calendar, color: 'orange' },
+        { label: 'Total Employees', value: dataLoading ? '...' : String(statsData.totalEmployees), change: '+12%', icon: Users, color: 'emerald' },
+    ];
+
+    const recentApplications = candidates.slice(0, 4);
 
     return (
         <div className="space-y-6">
@@ -124,27 +213,38 @@ export default function HRManagerDashboard() {
                 {/* Recent Applications */}
                 <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
                     <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">Recent Applications</h3>
-                    <div className="space-y-4">
-                        {recentApplications.map((app) => (
-                            <div key={app.id} className="flex items-center justify-between p-3 hover:bg-gray-50 dark:hover:bg-gray-700/50 rounded-xl transition-colors">
-                                <div className="flex items-center space-x-3">
-                                    <img src={app.avatar} alt={app.name} className="w-10 h-10 rounded-full" />
-                                    <div>
-                                        <p className="text-sm font-semibold text-gray-900 dark:text-white">{app.name}</p>
-                                        <p className="text-xs text-gray-500 dark:text-gray-400">{app.role}</p>
+                    {dataLoading ? (
+                        <div className="flex items-center justify-center py-8">
+                            <Loader2 className="w-6 h-6 text-blue-500 animate-spin" />
+                        </div>
+                    ) : recentApplications.length > 0 ? (
+                        <div className="space-y-4">
+                            {recentApplications.map((candidate) => (
+                                <div key={candidate.id} className="flex items-center justify-between p-3 hover:bg-gray-50 dark:hover:bg-gray-700/50 rounded-xl transition-colors cursor-pointer"
+                                    onClick={() => router.push('/hr/recruitment')}>
+                                    <div className="flex items-center space-x-3">
+                                        <img src={`https://ui-avatars.com/api/?name=${encodeURIComponent(candidate.name)}&background=random`} alt={candidate.name} className="w-10 h-10 rounded-full" />
+                                        <div>
+                                            <p className="text-sm font-semibold text-gray-900 dark:text-white">{candidate.name}</p>
+                                            <p className="text-xs text-gray-500 dark:text-gray-400">{candidate.position}</p>
+                                        </div>
                                     </div>
+                                    <span className={`px-2 py-1 text-xs font-medium rounded-lg ${getStatusColor(candidate.status)}`}>
+                                        {getStatusLabel(candidate.status)}
+                                    </span>
                                 </div>
-                                <span className={`px-2 py-1 text-xs font-medium rounded-lg 
-                                    ${app.status === 'New' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' :
-                                        app.status === 'Reviewing' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' :
-                                            app.status === 'Interview' ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400' :
-                                                'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-400'}`}>
-                                    {app.status}
-                                </span>
-                            </div>
-                        ))}
-                    </div>
-                    <button className="w-full mt-4 py-2 text-sm text-blue-600 dark:text-blue-400 font-medium hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors">
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="text-center py-8 text-gray-500">
+                            <FileText className="w-8 h-8 mx-auto mb-2 text-gray-300" />
+                            <p className="text-sm">No applications yet</p>
+                        </div>
+                    )}
+                    <button
+                        onClick={() => router.push('/hr/recruitment')}
+                        className="w-full mt-4 py-2 text-sm text-blue-600 dark:text-blue-400 font-medium hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors"
+                    >
                         View All Applications
                     </button>
                 </div>

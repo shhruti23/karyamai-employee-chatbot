@@ -91,7 +91,7 @@ USERS = [
 
 EMPLOYEES = [
     {
-        "id": "1",
+        "id": "ae1",
         "name": "Accounts Employee 1",
         "email": "employee@deepsoft.io",
         "role": "Senior Accountant",
@@ -105,10 +105,11 @@ EMPLOYEES = [
         "workload_percentage": 65,
         "active_tasks": 3,
         "logged_hours": 32,
-        "attendance_percentage": 98
+        "attendance_percentage": 98,
+        "manager_id": "am1"
     },
     {
-        "id": "2",
+        "id": "ae2",
         "name": "Accounts Employee 2",
         "email": "employee2@deepsoft.io",
         "role": "Financial Analyst",
@@ -122,10 +123,11 @@ EMPLOYEES = [
         "workload_percentage": 85,
         "active_tasks": 4,
         "logged_hours": 38,
-        "attendance_percentage": 95
+        "attendance_percentage": 95,
+        "manager_id": "am1"
     },
     {
-        "id": "3",
+        "id": "ae3",
         "name": "Accounts Employee 3",
         "email": "employee3@deepsoft.io",
         "role": "Accounts Clerk",
@@ -139,7 +141,8 @@ EMPLOYEES = [
         "workload_percentage": 0,
         "active_tasks": 0,
         "logged_hours": 0,
-        "attendance_percentage": 90
+        "attendance_percentage": 90,
+        "manager_id": "am1"
     },
     {
         "id": "4",
