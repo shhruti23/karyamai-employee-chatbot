@@ -31,7 +31,7 @@ export default function TaxManagementPage() {
                 type: newRecord.type as any,
                 period: newRecord.period || new Date().toISOString().slice(0, 7),
                 amount: Number(newRecord.amount),
-                dueDate: newRecord.dueDate,
+                dueDate: newRecord.dueDate || '',
                 status: newRecord.status as any,
                 paymentReference: newRecord.status === 'Paid' ? `REF-${Math.random().toString(36).substr(2, 6).toUpperCase()}` : undefined
             });

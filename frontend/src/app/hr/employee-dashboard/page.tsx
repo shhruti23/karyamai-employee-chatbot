@@ -25,6 +25,14 @@ export default function HREmployeeDashboard() {
             return;
         }
         fetchInterviewData();
+
+        // Auto-refresh every 15 seconds so interview requests disappear
+        // when another employee accepts them
+        const intervalId = setInterval(() => {
+            refreshInterviewData();
+        }, 15000);
+
+        return () => clearInterval(intervalId);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [authLoading, isAuthenticated, router]);
 
@@ -49,6 +57,26 @@ export default function HREmployeeDashboard() {
         }
     };
 
+    // Silent refresh (no loading spinner) for polling updates
+    const refreshInterviewData = async () => {
+        try {
+            const [requestsRes, upcomingRes] = await Promise.all([
+                interviewApi.listRequests(),
+                interviewApi.getUpcoming()
+            ]);
+
+            if (requestsRes.data) {
+                setInterviewRequests(requestsRes.data);
+            }
+            if (upcomingRes.data) {
+                setUpcomingInterviews(upcomingRes.data);
+            }
+        } catch (err) {
+            // Silently fail on refresh - don't disrupt user
+            console.debug('Silent refresh failed:', err);
+        }
+    };
+
     const handleAcceptRequest = async (requestId: string) => {
         setProcessingRequest(requestId);
         try {
@@ -58,10 +86,18 @@ export default function HREmployeeDashboard() {
                 setInterviewRequests(prev => prev.filter(r => r.id !== requestId));
                 setUpcomingInterviews(prev => [...prev, response.data!.slot]);
             } else if (response.error) {
-                alert(response.error);
+                // Handle 409 conflict - slot already taken by another interviewer
+                if (response.error.includes('already been taken') || response.error.includes('already')) {
+                    alert('This interview slot has already been accepted by another interviewer. Refreshing your requests...');
+                    await refreshInterviewData();
+                } else {
+                    alert(response.error);
+                }
             }
         } catch (err) {
             console.error('Failed to accept request:', err);
+            // Refetch to sync state
+            await refreshInterviewData();
         } finally {
             setProcessingRequest(null);
         }

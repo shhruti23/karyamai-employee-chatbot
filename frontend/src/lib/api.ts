@@ -1327,6 +1327,9 @@ export const learningApi = {
 
 // ============== ATTENDANCE API ==============
 
+
+// ============== ATTENDANCE API ==============
+
 export interface Attendance {
     id: string;
     employee_id: string;
@@ -1334,14 +1337,40 @@ export interface Attendance {
     date: string;
     clock_in: string;
     clock_out?: string;
+    // New fields
+    break_logs?: string;
+    total_break_minutes: number;
     total_hours: number;
     status: string;
     notes?: string;
+    clock_in_location?: string;
+    clock_in_image?: string;
+    clock_out_location?: string;
+    is_regularized: boolean;
+    regularization_status?: string;
+    regularization_reason?: string;
 }
 
 export interface AttendanceStatus {
     is_clocked_in: boolean;
+    is_on_break: boolean;
+    break_start_time?: string;
     record?: Attendance;
+}
+
+export interface AttendanceRegularizationRequest {
+    id: string;
+    attendance_id: string;
+    employee_id: string;
+    employee_name: string;
+    date: string;
+    original_clock_in?: string;
+    original_clock_out?: string;
+    requested_clock_in?: string;
+    requested_clock_out?: string;
+    reason: string;
+    status: 'Pending' | 'Approved' | 'Rejected';
+    manager_comments?: string;
 }
 
 export const attendanceApi = {
@@ -1349,24 +1378,70 @@ export const attendanceApi = {
         return apiRequest<AttendanceStatus>('/attendance/status');
     },
 
-    clockIn: async (): Promise<ApiResponse<Attendance>> => {
-        return apiRequest<Attendance>('/attendance/clock-in', { method: 'POST' });
+    clockIn: async (imageFile?: File, latitude?: number, longitude?: number): Promise<ApiResponse<Attendance>> => {
+        const formData = new FormData();
+        if (imageFile) formData.append('image', imageFile);
+        if (latitude) formData.append('latitude', latitude.toString());
+        if (longitude) formData.append('longitude', longitude.toString());
+
+        // Use generic apiRequest but specifically for FormData, we handle body correctly
+        // However apiRequest sets JSON content type if not formdata.
+        // Let's rely on apiRequest handling FormData detection: "if (!(body instanceof FormData))"
+        return apiRequest<Attendance>('/attendance/clock-in', {
+            method: 'POST',
+            body: formData
+        });
     },
 
-    clockOut: async (): Promise<ApiResponse<Attendance>> => {
-        return apiRequest<Attendance>('/attendance/clock-out', { method: 'POST' });
+    clockOut: async (latitude?: number, longitude?: number): Promise<ApiResponse<Attendance>> => {
+        const formData = new FormData();
+        if (latitude) formData.append('latitude', latitude.toString());
+        if (longitude) formData.append('longitude', longitude.toString());
+
+        return apiRequest<Attendance>('/attendance/clock-out', {
+            method: 'POST',
+            body: formData
+        });
+    },
+
+    startBreak: async (): Promise<ApiResponse<Attendance>> => {
+        return apiRequest<Attendance>('/attendance/break/start', { method: 'POST' });
+    },
+
+    endBreak: async (): Promise<ApiResponse<Attendance>> => {
+        return apiRequest<Attendance>('/attendance/break/end', { method: 'POST' });
     },
 
     getHistory: async (): Promise<ApiResponse<Attendance[]>> => {
-        return apiRequest<Attendance[]>('/attendance/history');
+        return apiRequest<Attendance[]>('/attendance/history?mode=my');
     },
 
     getTeamAttendance: async (): Promise<ApiResponse<Attendance[]>> => {
-        return apiRequest<Attendance[]>('/attendance/team');
+        return apiRequest<Attendance[]>('/attendance/history?mode=team');
     },
 
     getOrgAttendance: async (date?: string): Promise<ApiResponse<Attendance[]>> => {
-        const query = date ? `?date_filter=${date}` : '';
-        return apiRequest<Attendance[]>(`/attendance/organization${query}`);
+        const query = date ? `&date_filter=${date}` : '';
+        return apiRequest<Attendance[]>(`/attendance/history?mode=org${query}`);
+    },
+
+    // Regularization
+    requestRegularization: async (data: Partial<AttendanceRegularizationRequest>): Promise<ApiResponse<AttendanceRegularizationRequest>> => {
+        return apiRequest<AttendanceRegularizationRequest>('/attendance/regularize', {
+            method: 'POST',
+            body: data
+        });
+    },
+
+    getPendingRegularizations: async (): Promise<ApiResponse<AttendanceRegularizationRequest[]>> => {
+        return apiRequest<AttendanceRegularizationRequest[]>('/attendance/regularization/pending');
+    },
+
+    actionRegularization: async (id: string, action: 'approve' | 'reject', comments?: string): Promise<ApiResponse<void>> => {
+        const query = `action=${action}${comments ? `&comments=${encodeURIComponent(comments)}` : ''}`;
+        return apiRequest<void>(`/attendance/regularization/${id}/action?${query}`, {
+            method: 'PUT'
+        });
     }
 };
+

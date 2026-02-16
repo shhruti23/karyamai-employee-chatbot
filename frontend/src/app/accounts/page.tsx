@@ -3,26 +3,36 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
+import { ProtectedRoute } from '@/components/ProtectedRoute';
 
-export default function AccountsRedirect() {
+function AccountsRedirectContent() {
     const router = useRouter();
-    const { user, isAuthenticated, isLoading } = useAuth();
+    const { user } = useAuth();
 
     useEffect(() => {
-        if (isLoading) return;
+        if (!user) return;
 
-        if (!isAuthenticated || !user) {
-            router.push('/login');
+        // Only allow Accounts department
+        if (user.department !== 'Accounts' && user.role !== 'admin') {
+            // Redirect to appropriate dashboard
+            const dept = user.department?.toLowerCase();
+            if (dept === 'hr') {
+                router.push('/hr');
+            } else if (dept === 'sales') {
+                router.push('/sales');
+            } else {
+                router.push('/');
+            }
             return;
         }
 
-        // Redirect based on role
+        // Redirect based on role within Accounts
         if (user.role === 'manager') {
             router.push('/accounts/manager');
         } else {
             router.push('/accounts/employee');
         }
-    }, [user, isAuthenticated, isLoading, router]);
+    }, [user, router]);
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
@@ -31,5 +41,13 @@ export default function AccountsRedirect() {
                 <p className="text-gray-400 text-sm">Redirecting to your dashboard...</p>
             </div>
         </div>
+    );
+}
+
+export default function AccountsRedirect() {
+    return (
+        <ProtectedRoute>
+            <AccountsRedirectContent />
+        </ProtectedRoute>
     );
 }

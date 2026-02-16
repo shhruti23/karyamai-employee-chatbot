@@ -12,6 +12,16 @@ class LoginRequest(BaseModel):
     password: str
 
 
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str
+    new_password: str
+
+
+
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
@@ -25,6 +35,7 @@ class UserBase(BaseModel):
     department: str
     position: Optional[str] = None
     avatar: Optional[str] = None
+    phone: Optional[str] = None
 
 
 class UserResponse(UserBase):
@@ -59,6 +70,9 @@ class EmployeeBase(BaseModel):
 
 class EmployeeCreate(EmployeeBase):
     pass
+
+
+
 
 
 class EmployeeUpdate(BaseModel):
@@ -799,25 +813,27 @@ class JobPostingResponse(JobPostingBase):
 class UserCreate(BaseModel):
     """Schema for creating a new user (admin only)"""
     name: str
-    email: str
+    email: EmailStr
     role: Literal["manager", "employee", "admin"]
     department: str
     position: Optional[str] = None
     avatar: Optional[str] = None
     manager_id: Optional[str] = None
-    password: str  # Required for new users
+    password: Optional[str] = None  # Optional - auto-generated if not provided
+    phone: Optional[str] = None
 
 
 class UserUpdate(BaseModel):
     """Schema for updating a user (admin only)"""
     name: Optional[str] = None
-    email: Optional[str] = None
+    email: Optional[EmailStr] = None
     role: Optional[Literal["manager", "employee", "admin"]] = None
     department: Optional[str] = None
     position: Optional[str] = None
     avatar: Optional[str] = None
     manager_id: Optional[str] = None
     password: Optional[str] = None  # Optional - only update if provided
+    phone: Optional[str] = None
 
 
 class ProfileUpdate(BaseModel):

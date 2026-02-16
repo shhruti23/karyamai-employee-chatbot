@@ -79,8 +79,44 @@ html {
 }
 
 /* Feature card hover glow */
+.feature-card {
+  position: relative;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.feature-card::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: linear-gradient(135deg,
+      rgba(124, 58, 237, 0.4),
+      rgba(236, 72, 153, 0.4),
+      rgba(6, 182, 212, 0.4));
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  z-index: -1;
+  filter: blur(8px);
+}
+
+.feature-card:hover::before {
+  opacity: 1;
+}
+
+.feature-card:hover {
+  transform: translateY(-6px);
+  box-shadow:
+    0 20px 40px rgba(124, 58, 237, 0.25),
+    0 0 60px rgba(168, 85, 247, 0.15);
+}
+
 .feature-card:hover .feature-icon {
-  box-shadow: 0 0 30px rgba(168, 85, 247, 0.5);
+  transform: scale(1.1) rotate(5deg);
+  box-shadow: 0 0 40px currentColor;
+}
+
+.feature-icon {
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Integration card transition */
@@ -100,8 +136,69 @@ html {
 }
 
 /* Pricing card enhancements */
+.pricing-card {
+  position: relative;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.pricing-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.3), rgba(236, 72, 153, 0.3));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.pricing-card:hover::before {
+  opacity: 1;
+}
+
+.pricing-card.featured {
+  transform: scale(1.05);
+  box-shadow: 0 20px 60px rgba(168, 85, 247, 0.3);
+}
+
+.pricing-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 30px 70px rgba(168, 85, 247, 0.4);
+}
+
+.pricing-card.featured:hover {
+  transform: scale(1.08) translateY(-8px);
+}
+
 .pricing-card .btn {
   margin-top: auto;
+  transition: all 0.3s ease;
+}
+
+.pricing-card:hover .btn {
+  transform: scale(1.02);
+}
+
+.pricing-badge {
+  animation: pulse-badge 2s ease-in-out infinite;
+}
+
+@keyframes pulse-badge {
+
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.9;
+    transform: scale(1.05);
+  }
 }
 
 /* Testimonial card hover effect */
@@ -123,10 +220,84 @@ html {
   border-color: rgba(168, 85, 247, 0.4);
 }
 
-/* AI Brain inner glow */
-.ai-brain svg {
-  filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.3));
+/* AI Section Styles - Restored & Fixed */
+.ai-visual {
+  position: relative;
+  height: 500px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
+
+.ai-brain {
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7c3aed, #a855f7, #ec4899);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  animation: pulse 3s ease-in-out infinite;
+  box-shadow: 0 0 100px rgba(168, 85, 247, 0.5);
+  z-index: 10;
+}
+
+.ai-brain::before {
+  content: '';
+  position: absolute;
+  inset: -30px;
+  border-radius: 50%;
+  border: 2px dashed rgba(168, 85, 247, 0.3);
+  animation: spin 20s linear infinite;
+}
+
+.ai-brain::after {
+  content: '';
+  position: absolute;
+  inset: -60px;
+  border-radius: 50%;
+  border: 1px dashed rgba(168, 85, 247, 0.2);
+  animation: spin 30s linear reverse infinite;
+}
+
+@keyframes pulse {
+
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.floating-node {
+  position: absolute;
+  width: 50px;
+  height: 50px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(10px);
+  z-index: 20;
+}
+
 
 /* Section dividers */
 .features-section,

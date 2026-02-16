@@ -29,6 +29,7 @@ import {
   Linkedin,
   Github,
   ChevronDown,
+  Clock,
   PieChart as PieChartIcon
 } from 'lucide-react';
 import {
@@ -335,10 +336,12 @@ function App() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // If we're on the demos page, render DemosPage directly
-  if (location.pathname === '/demos') {
-    return <DemosPage onBack={() => navigate('/')} />;
-  }
+  const isDemosPage = location.pathname === '/demos';
+
+  // Scroll to top when navigating between pages
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -352,44 +355,58 @@ function App() {
     {
       icon: <Users size={28} />,
       title: "Human Resources",
-      description: "Complete HR management with employee directory, performance reviews, recruitment pipelines, and onboarding workflows.",
+      description: "Complete HR lifecycle management with employee directory, performance reviews, 360° feedback, recruitment pipelines, and intelligent onboarding workflows.",
       color: "purple",
-      tags: ["Onboarding", "Performance", "Recruitment"]
-    },
-    {
-      icon: <DollarSign size={28} />,
-      title: "Finance & Accounting",
-      description: "Enterprise-grade financial management with ledger, payables, receivables, budgeting, and comprehensive reporting.",
-      color: "green",
-      tags: ["Payroll", "Budgeting", "Invoicing"]
+      tags: ["Onboarding", "Performance 360°", "Talent Management"]
     },
     {
       icon: <Briefcase size={28} />,
-      title: "IT Infrastructure",
-      description: "Streamlined IT service management with asset tracking, help desk, and infrastructure monitoring.",
+      title: "Project & Resource Management",
+      description: "Plan and execute projects with milestone tracking, task management, resource allocation, utilization analytics, and skill-based matching. Supports Time & Material, Milestone, and Retainer projects.",
       color: "blue",
-      tags: ["ServiceNow", "Asset Management", "Help Desk"]
+      tags: ["Project Planning", "Resource Optimization", "WBS"]
+    },
+    {
+      icon: <Clock size={28} />,
+      title: "Time & Expense Tracking",
+      description: "Accurate timesheet management with project-level tracking, expense recording, approval workflows, and real-time cost monitoring for precise billing.",
+      color: "cyan",
+      tags: ["Timesheets", "Expense Management", "Approval Flows"]
+    },
+    {
+      icon: <DollarSign size={28} />,
+      title: "Finance & Billing",
+      description: "Enterprise-grade financial suite with general ledger, accounts payable/receivable, multi-currency invoicing, revenue forecasting, credit notes, and comprehensive financial reporting.",
+      color: "green",
+      tags: ["Invoicing", "Multi-Currency", "Revenue Analytics"]
+    },
+    {
+      icon: <BarChart3 size={28} />,
+      title: "Analytics & Dashboards",
+      description: "Real-time insights with advanced analytics dashboards for project profitability, resource utilization, financial performance, and predictive risk monitoring.",
+      color: "amber",
+      tags: ["Real-time Reporting", "Profitability", "Forecasting"]
     },
     {
       icon: <Calendar size={28} />,
       title: "Attendance & Payroll",
-      description: "Integrated with Keka and other payroll systems for seamless attendance tracking and payroll processing.",
-      color: "amber",
-      tags: ["Keka Integration", "Time Tracking", "Leave Management"]
+      description: "Seamless integration with Keka and other systems for attendance tracking, leave management, and direct payroll generation from timesheets with compliance automation.",
+      color: "rose",
+      tags: ["Keka Integration", "Payroll Automation", "Compliance"]
     },
     {
-      icon: <HeartPulse size={28} />,
-      title: "Healthcare Support",
-      description: "Comprehensive employee health records management with secure access controls and compliance features.",
-      color: "rose",
-      tags: ["Medical Records", "Insurance", "Wellness"]
+      icon: <CircuitBoard size={28} />,
+      title: "IT Service Management",
+      description: "ServiceNow-integrated IT operations with asset tracking, help desk ticketing, infrastructure monitoring, and automated service delivery.",
+      color: "indigo",
+      tags: ["ServiceNow", "Asset Tracking", "Help Desk"]
     },
     {
       icon: <UserCheck size={28} />,
-      title: "Smart Recruitment",
-      description: "AI-powered candidate matching that finds the best interviewers based on skills, availability, and past experience.",
-      color: "cyan",
-      tags: ["Skill Matching", "Auto-Scheduling", "AI Screening"]
+      title: "AI-Powered Recruitment",
+      description: "Intelligent candidate matching, automated interview scheduling based on interviewer skills and availability, CRM for lead nurturing, and proposal creation.",
+      color: "violet",
+      tags: ["Smart Matching", "Auto-Scheduling", "Lead Management"]
     }
   ];
 
@@ -477,49 +494,75 @@ function App() {
 
   const pricingPlans = [
     {
-      name: "Starter",
-      price: "₹49,999",
-      period: "/month",
-      description: "Perfect for growing teams",
+      name: "Free Demo",
+      price: "Free",
+      period: "",
+      description: "Try before you buy",
       features: [
-        "Up to 100 employees",
-        "HR & Attendance modules",
-        "Basic AI automation",
+        "7-day full access trial",
+        "All features unlocked",
+        "Sample data included",
+        "Interactive tutorials",
         "Email support",
-        "5 integrations"
-      ]
+        "No credit card required"
+      ],
+      ctaText: "Start Free Demo",
+      ctaLink: `${FRONTEND_URL}/login`
+    },
+    {
+      name: "Professional",
+      price: "₹49",
+      period: "/employee/month",
+      description: "Everything your team needs",
+      featured: true,
+      features: [
+        "Complete HR Management",
+        "Project & Resource Management",
+        "Time & Expense Tracking",
+        "Billing & Invoicing",
+        "Advanced Analytics & Reporting",
+        "Finance & Accounting Suite",
+        "Attendance & Payroll Integration",
+        "IT Service Management",
+        "Healthcare Records Management",
+        "AI-Powered Automation",
+        "RAG Knowledge Base",
+        "Smart Interview Scheduling",
+        "Multi-currency Support",
+        "Custom Workflows",
+        "50+ Enterprise Integrations",
+        "24/7 Priority Support",
+        "Dedicated Account Manager"
+      ],
+      ctaText: "Get Started",
+      ctaLink: `${FRONTEND_URL}/login`
     },
     {
       name: "Enterprise",
-      price: "₹1,49,999",
-      period: "/month",
-      description: "For large organizations",
-      featured: true,
-      features: [
-        "Unlimited employees",
-        "All modules included",
-        "Advanced AI with RAG",
-        "24/7 priority support",
-        "Unlimited integrations",
-        "Custom workflows",
-        "Healthcare module",
-        "Dedicated success manager"
-      ]
-    },
-    {
-      name: "Custom",
       price: "Custom",
       period: "",
-      description: "Tailored for your needs",
+      description: "Tailored solutions for large organizations",
       features: [
-        "Everything in Enterprise",
-        "On-premise deployment",
-        "Custom AI training",
-        "SLA guarantees",
-        "Dedicated infrastructure"
-      ]
+        "Everything in Professional",
+        "On-premise deployment option",
+        "Custom AI model training",
+        "White-label solution",
+        "SLA guarantees (99.99% uptime)",
+        "Dedicated infrastructure",
+        "Advanced security & compliance",
+        "Custom integrations",
+        "Priority feature development",
+        "Dedicated success team"
+      ],
+      ctaText: "Contact Sales",
+      ctaLink: "mailto:sales@karyam.ai"
     }
   ];
+
+  // Render demos page or main landing page
+  if (isDemosPage) {
+    return <DemosPage onBack={() => navigate('/')} />;
+  }
 
   return (
     <div className="app">
@@ -841,6 +884,7 @@ function App() {
 
           <motion.div
             className="integrations-grid"
+            key={activeIntegration}
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
@@ -1002,40 +1046,16 @@ function App() {
                   </li>
                 ))}
               </ul>
-              <a href={`${FRONTEND_URL}/login`} className={`btn ${plan.featured ? 'btn-primary' : 'btn-ghost'}`} style={{ width: '100%', justifyContent: 'center' }}>
-                Get Started
+              <a href={plan.ctaLink || `${FRONTEND_URL}/login`} className={`btn ${plan.featured ? 'btn-primary' : 'btn-ghost'}`} style={{ width: '100%', justifyContent: 'center' }}>
+                {plan.ctaText || 'Get Started'}
               </a>
             </motion.div>
           ))}
         </motion.div>
       </section>
 
-      {/* CTA Section */}
-      <section className="cta-section">
-        <motion.div
-          className="cta-container"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          variants={scaleIn}
-        >
-          <h2 className="cta-title">
-            Ready to Transform Your Enterprise?
-          </h2>
-          <p className="cta-subtitle">
-            Join 500+ companies who've already embraced the future of work.
-            Start your free trial today—no credit card required.
-          </p>
-          <div className="hero-buttons" style={{ position: 'relative', zIndex: 1 }}>
-            <a href={`${FRONTEND_URL}/login`} className="btn btn-primary btn-large">
-              Start Free Trial <ArrowRight size={20} />
-            </a>
-            <a href="mailto:sales@karyam.ai" className="btn btn-ghost btn-large">
-              Talk to Sales
-            </a>
-          </div>
-        </motion.div>
-      </section>
+      {/* CTA Section Removed as per request */}
+
 
       {/* Footer */}
       <footer className="footer">

@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth, ACCOUNTS_USERS } from '@/contexts/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Eye, EyeOff, Lock, Building2, ArrowRight, Loader2 } from 'lucide-react';
+import { InterestModal } from '@/components/InterestModal';
 
 // Google and Microsoft SVG icons
 const GoogleIcon = () => (
@@ -231,6 +232,24 @@ function LoginContent() {
                             </div>
                         </div>
 
+                        <div className="flex items-center justify-between">
+                            <button
+                                type="button"
+                                onClick={() => router.push('/forgot-password')}
+                                className="text-sm font-medium text-blue-400 hover:text-blue-300 transition-colors"
+                            >
+                                Forgot password?
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => document.getElementById('request-access-btn')?.click()}
+                                className="text-sm font-medium text-gray-400 hover:text-white transition-colors"
+                            >
+                                Create account
+                            </button>
+                        </div>
+
+
                         {/* Error Message */}
                         <AnimatePresence>
                             {error && (
@@ -322,7 +341,38 @@ export default function LoginPage() {
                 </div>
             }>
                 <LoginContent />
+                <InterestModalWrapper />
             </Suspense>
         </div>
     );
 }
+
+function InterestModalWrapper() {
+    const [showInterestModal, setShowInterestModal] = React.useState(false);
+
+    return (
+        <>
+            <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.9 }}
+                className="absolute top-6 right-6 z-20"
+            >
+                <button
+                    id="request-access-btn"
+                    onClick={() => setShowInterestModal(true)}
+                    className="px-6 py-2.5 bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 rounded-full text-white font-medium text-sm transition-all shadow-lg"
+                >
+                    Request Access
+                </button>
+            </motion.div>
+
+            <InterestModal
+                isOpen={showInterestModal}
+                onClose={() => setShowInterestModal(false)}
+            />
+        </>
+    );
+}
+
+

@@ -9,4 +9,5 @@ class User(SQLModel, table=True):
     department: str
     position: Optional[str] = None
     avatar: Optional[str] = None
+    phone: Optional[str] = None
     password: str  # In a real app, this should be hashed

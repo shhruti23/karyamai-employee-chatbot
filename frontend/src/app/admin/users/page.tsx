@@ -22,15 +22,16 @@ interface User {
     avatar?: string;
     manager_id?: string;
     manager_name?: string;
+    phone?: string;
 }
 
 interface NewUser {
     name: string;
     email: string;
+    phone: string;
     role: 'admin' | 'manager' | 'employee';
     department: string;
     position: string;
-    password: string;
     manager_id?: string;
     avatar?: string;
 }
@@ -52,14 +53,15 @@ export default function AdminUsersPage() {
     const [selectedUser, setSelectedUser] = useState<User | null>(null);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [errors, setErrors] = useState<Record<string, string>>({});
 
     const [newUser, setNewUser] = useState<NewUser>({
         name: '',
         email: '',
+        phone: '',
         role: 'employee',
         department: '',
         position: '',
-        password: '',
         manager_id: '',
         avatar: ''
     });
@@ -120,26 +122,36 @@ export default function AdminUsersPage() {
     const handleAvatarUpload = async (file: File, isEditMode: boolean = false) => {
         if (!file) return;
 
+        // Helper to set error based on mode
+        const handleError = (msg: string) => {
+            if (isEditMode) {
+                setError(msg);
+            } else {
+                setErrors({ general: msg });
+            }
+        };
+
         // Validate file type
         if (!file.type.startsWith('image/')) {
-            setError('Please upload an image file');
+            handleError('Please upload an image file');
             return;
         }
 
         // Validate file size (max 5MB)
         if (file.size > 5 * 1024 * 1024) {
-            setError('Image size should be less than 5MB');
+            handleError('Image size should be less than 5MB');
             return;
         }
 
         setUploadingAvatar(true);
-        setError(null);
+        if (isEditMode) setError(null);
+        else setErrors({});
 
         try {
             const token = localStorage.getItem('karyam_auth_token');
 
             if (!token) {
-                setError('Please log in again to upload avatar');
+                handleError('Please log in again to upload avatar');
                 setUploadingAvatar(false);
                 return;
             }
@@ -172,27 +184,51 @@ export default function AdminUsersPage() {
                 // Try to get error message from response
                 try {
                     const errorData = await response.json();
-                    setError(errorData.detail || 'Failed to upload avatar');
+                    handleError(errorData.detail || 'Failed to upload avatar');
                 } catch {
-                    setError(`Failed to upload avatar (${response.status})`);
+                    handleError(`Failed to upload avatar (${response.status})`);
                 }
             }
         } catch (error) {
             console.error('Avatar upload error:', error);
-            setError('Error uploading avatar. Please check your connection and try again.');
+            handleError('Error uploading avatar. Please check your connection and try again.');
         } finally {
             setUploadingAvatar(false);
         }
     };
 
+    const validateForm = () => {
+        const newErrors: Record<string, string> = {};
+
+        if (!newUser.name.trim()) newErrors.name = 'Full Name is required';
+        else if (/\d/.test(newUser.name)) newErrors.name = 'Name should not contain numbers';
+
+        if (!newUser.email.trim()) newErrors.email = 'Email is required';
+        else if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(newUser.email)) newErrors.email = 'Please enter a valid email address';
+
+        if (!newUser.phone.trim()) newErrors.phone = 'Phone number is required';
+        else if (!/^\d{10}$/.test(newUser.phone)) newErrors.phone = 'Phone number must be exactly 10 digits';
+
+        if (!newUser.department) newErrors.department = 'Department is required';
+
+        setErrors(newErrors);
+        return Object.keys(newErrors).length === 0;
+    };
+
     const handleAddUser = async () => {
-        if (!newUser.name || !newUser.email || !newUser.password || !newUser.department) {
-            setError('Please fill in all required fields');
+        if (!validateForm()) {
             return;
         }
 
         setSaving(true);
-        setError(null);
+        // setError(null); // Managed by field errors now
+
+        const payload = {
+            ...newUser,
+            name: newUser.name.trim(),
+            email: newUser.email.trim(),
+            phone: newUser.phone ? newUser.phone.trim() : undefined
+        };
 
         try {
             const token = localStorage.getItem('karyam_auth_token');
@@ -202,7 +238,7 @@ export default function AdminUsersPage() {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${token}`
                 },
-                body: JSON.stringify(newUser)
+                body: JSON.stringify(payload)
             });
 
             if (response.ok) {
@@ -211,23 +247,35 @@ export default function AdminUsersPage() {
                 setNewUser({
                     name: '',
                     email: '',
+                    phone: '',
                     role: 'employee',
                     department: '',
                     position: '',
-                    password: '',
                     manager_id: '',
                     avatar: ''
                 });
                 setAvatarPreview('');
+                setErrors({});
                 // Reload the page to refresh all data cleanly
                 window.location.reload();
             } else {
                 const data = await response.json();
-                setError(data.detail || 'Failed to create user');
+                // Check if it's a validation error array (FastAPI default)
+                if (Array.isArray(data.detail)) {
+                    const backendErrors: Record<string, string> = {};
+                    data.detail.forEach((err: any) => {
+                        // err.loc is usually ["body", "field_name"]
+                        const field = err.loc[err.loc.length - 1];
+                        backendErrors[field] = err.msg;
+                    });
+                    setErrors({ ...backendErrors, general: 'Please correct the errors below.' });
+                } else {
+                    setErrors({ general: data.detail || 'Failed to create user' });
+                }
             }
         } catch (error) {
             console.error('Error creating user:', error);
-            setError('Error creating user');
+            setErrors({ general: 'Error creating user' });
         } finally {
             setSaving(false);
         }
@@ -236,8 +284,29 @@ export default function AdminUsersPage() {
     const handleUpdateUser = async () => {
         if (!selectedUser) return;
 
+        const newErrors: Record<string, string> = {};
+        if (!selectedUser.name.trim()) newErrors.name = 'Full Name is required';
+        else if (/\d/.test(selectedUser.name)) newErrors.name = 'Name should not contain numbers';
+
+        if (!selectedUser.email.trim()) newErrors.email = 'Email is required';
+        else if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(selectedUser.email)) newErrors.email = 'Please enter a valid email address';
+
+        if (selectedUser.phone && !/^\d{10}$/.test(selectedUser.phone)) newErrors.phone = 'Phone number must be exactly 10 digits';
+
+        if (Object.keys(newErrors).length > 0) {
+            setErrors(newErrors);
+            return;
+        }
+
         setSaving(true);
-        setError(null);
+        setErrors({});
+
+        const payload = {
+            ...selectedUser,
+            name: selectedUser.name.trim(),
+            email: selectedUser.email.trim(),
+            phone: selectedUser.phone ? selectedUser.phone.trim() : undefined
+        };
 
         try {
             const token = localStorage.getItem('karyam_auth_token');
@@ -247,22 +316,32 @@ export default function AdminUsersPage() {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${token}`
                 },
-                body: JSON.stringify(selectedUser)
+                body: JSON.stringify(payload)
             });
 
             if (response.ok) {
                 // Successfully updated user
                 setShowEditModal(false);
                 setSelectedUser(null);
+                setErrors({});
                 // Reload the page to refresh all data cleanly
                 window.location.reload();
             } else {
                 const data = await response.json();
-                setError(data.detail || 'Failed to update user');
+                if (Array.isArray(data.detail)) {
+                    const backendErrors: Record<string, string> = {};
+                    data.detail.forEach((err: any) => {
+                        const field = err.loc[err.loc.length - 1];
+                        backendErrors[field] = err.msg;
+                    });
+                    setErrors({ ...backendErrors, general: 'Please correct the errors below.' });
+                } else {
+                    setErrors({ general: data.detail || 'Failed to update user' });
+                }
             }
         } catch (error) {
             console.error('Error updating user:', error);
-            setError('Error updating user');
+            setErrors({ general: 'Error updating user' });
         } finally {
             setSaving(false);
         }
@@ -495,9 +574,9 @@ export default function AdminUsersPage() {
                                     </button>
                                 </div>
                                 <div className="p-6 space-y-4 overflow-y-auto flex-1">
-                                    {error && (
+                                    {errors.general && (
                                         <div className="p-3 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 rounded-lg text-sm">
-                                            {error}
+                                            {errors.general}
                                         </div>
                                     )}
                                     <div>
@@ -505,20 +584,43 @@ export default function AdminUsersPage() {
                                         <input
                                             type="text"
                                             value={newUser.name}
-                                            onChange={(e) => setNewUser({ ...newUser, name: e.target.value })}
-                                            className="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                            onChange={(e) => {
+                                                setNewUser({ ...newUser, name: e.target.value });
+                                                if (errors.name) setErrors({ ...errors, name: '' });
+                                            }}
+                                            className={`w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900 border ${errors.name ? 'border-red-500' : 'border-gray-200 dark:border-gray-700'} rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500`}
                                             placeholder="John Doe"
                                         />
+                                        {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name}</p>}
                                     </div>
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email *</label>
                                         <input
                                             type="email"
                                             value={newUser.email}
-                                            onChange={(e) => setNewUser({ ...newUser, email: e.target.value })}
-                                            className="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                            onChange={(e) => {
+                                                setNewUser({ ...newUser, email: e.target.value });
+                                                if (errors.email) setErrors({ ...errors, email: '' });
+                                            }}
+                                            className={`w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900 border ${errors.email ? 'border-red-500' : 'border-gray-200 dark:border-gray-700'} rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500`}
                                             placeholder="john.doe@karyam.ai"
                                         />
+                                        {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email}</p>}
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Phone Number *</label>
+                                        <input
+                                            type="text"
+                                            value={newUser.phone}
+                                            onChange={(e) => {
+                                                setNewUser({ ...newUser, phone: e.target.value });
+                                                if (errors.phone) setErrors({ ...errors, phone: '' });
+                                            }}
+                                            className={`w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900 border ${errors.phone ? 'border-red-500' : 'border-gray-200 dark:border-gray-700'} rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                                            placeholder="9876543210"
+                                            maxLength={10}
+                                        />
+                                        {errors.phone && <p className="text-xs text-red-500 mt-1">{errors.phone}</p>}
                                     </div>
 
                                     {/* Profile Picture Upload */}
@@ -576,14 +678,18 @@ export default function AdminUsersPage() {
                                             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Department *</label>
                                             <select
                                                 value={newUser.department}
-                                                onChange={(e) => setNewUser({ ...newUser, department: e.target.value })}
-                                                className="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                                onChange={(e) => {
+                                                    setNewUser({ ...newUser, department: e.target.value });
+                                                    if (errors.department) setErrors({ ...errors, department: '' });
+                                                }}
+                                                className={`w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900 border ${errors.department ? 'border-red-500' : 'border-gray-200 dark:border-gray-700'} rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500`}
                                             >
                                                 <option value="">Select...</option>
                                                 {departments.map(dept => (
                                                     <option key={dept} value={dept}>{dept}</option>
                                                 ))}
                                             </select>
+                                            {errors.department && <p className="text-xs text-red-500 mt-1">{errors.department}</p>}
                                         </div>
                                     </div>
                                     <div>
@@ -608,17 +714,6 @@ export default function AdminUsersPage() {
                                                 <option key={mgr.id} value={mgr.id}>{mgr.name} ({mgr.department})</option>
                                             ))}
                                         </select>
-                                    </div>
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Password *</label>
-                                        <input
-                                            type="text"
-                                            value={newUser.password}
-                                            onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
-                                            className="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                            placeholder="Login password (uppercase, e.g., EMP1)"
-                                        />
-                                        <p className="text-xs text-gray-500 mt-1">Password will be stored in uppercase for login.</p>
                                     </div>
                                 </div>
                                 <div className="flex items-center justify-end space-x-3 p-6 border-t border-gray-200 dark:border-gray-700">
@@ -668,9 +763,9 @@ export default function AdminUsersPage() {
                                     </button>
                                 </div>
                                 <div className="p-6 space-y-4 overflow-y-auto flex-1">
-                                    {error && (
+                                    {errors.general && (
                                         <div className="p-3 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 rounded-lg text-sm">
-                                            {error}
+                                            {errors.general}
                                         </div>
                                     )}
                                     <div>
@@ -678,18 +773,41 @@ export default function AdminUsersPage() {
                                         <input
                                             type="text"
                                             value={selectedUser.name}
-                                            onChange={(e) => setSelectedUser({ ...selectedUser, name: e.target.value })}
-                                            className="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                            onChange={(e) => {
+                                                setSelectedUser({ ...selectedUser, name: e.target.value });
+                                                if (errors.name) setErrors({ ...errors, name: '' });
+                                            }}
+                                            className={`w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900 border ${errors.name ? 'border-red-500' : 'border-gray-200 dark:border-gray-700'} rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500`}
                                         />
+                                        {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name}</p>}
                                     </div>
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email</label>
                                         <input
                                             type="email"
                                             value={selectedUser.email}
-                                            onChange={(e) => setSelectedUser({ ...selectedUser, email: e.target.value })}
-                                            className="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                            onChange={(e) => {
+                                                setSelectedUser({ ...selectedUser, email: e.target.value });
+                                                if (errors.email) setErrors({ ...errors, email: '' });
+                                            }}
+                                            className={`w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900 border ${errors.email ? 'border-red-500' : 'border-gray-200 dark:border-gray-700'} rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500`}
                                         />
+                                        {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email}</p>}
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Phone Number</label>
+                                        <input
+                                            type="text"
+                                            value={selectedUser.phone || ''}
+                                            onChange={(e) => {
+                                                setSelectedUser({ ...selectedUser, phone: e.target.value });
+                                                if (errors.phone) setErrors({ ...errors, phone: '' });
+                                            }}
+                                            className={`w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900 border ${errors.phone ? 'border-red-500' : 'border-gray-200 dark:border-gray-700'} rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                                            placeholder="9876543210"
+                                            maxLength={10}
+                                        />
+                                        {errors.phone && <p className="text-xs text-red-500 mt-1">{errors.phone}</p>}
                                     </div>
 
                                     {/* Profile Picture Upload */}

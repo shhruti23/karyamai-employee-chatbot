@@ -10,6 +10,4 @@ from .document import Document
 from .leave import LeaveRequest
 from .learning import CourseProgress
 from .interested_people import InterestedPerson
-from .attendance import Attendance
-
-
+from .attendance import Attendance, AttendanceRegularizationRequest
