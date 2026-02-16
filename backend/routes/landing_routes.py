@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks
+from fastapi.responses import FileResponse
 from sqlmodel import Session
 from database import get_session
 from models.interested_people import InterestedPerson
@@ -79,6 +80,34 @@ async def submit_interest(
 
     # Send confirmation email in background
     background_tasks.add_task(email_service.send_confirmation_email, [submission.email], submission.name)
+    background_tasks.add_task(email_service.send_sales_notification, name=submission.name, email=submission.email, phone=submission.phone_number)
 
     return person
+
+@router.get("/interested-people")
+def get_interested_people(password: str):
+    if password != "abc123":
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    
+    if not os.path.exists(EXCEL_FILE):
+        return []
+    
+    wb = openpyxl.load_workbook(EXCEL_FILE)
+    ws = wb.active
+    data = []
+    # Ensure headers are strings to avoid issues
+    headers = [str(cell.value) for cell in ws[1]]
+    for row in ws.iter_rows(min_row=2, values_only=True):
+        data.append(dict(zip(headers, row)))
+    return data
+
+@router.get("/interested-people/download")
+def download_interested_people(password: str):
+    if password != "abc123":
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    
+    if not os.path.exists(EXCEL_FILE):
+        raise HTTPException(status_code=404, detail="File not found")
+        
+    return FileResponse(EXCEL_FILE, media_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', filename="interested_people.xlsx")
 

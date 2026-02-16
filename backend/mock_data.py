@@ -22,6 +22,7 @@ USERS = [
         "department": "Admin",
         "position": "System Administrator",
         "avatar": "https://ui-avatars.com/api/?name=IT+Admin&background=dc2626&color=fff",
+        "phone": "+1-555-0000",
         "password": "ABC123"
     },
     {
@@ -83,6 +84,16 @@ USERS = [
         "position": "Recruitment Specialist",
         "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop",
         "password": "HRE1"
+    },
+    {
+        "id": "sales1",
+        "name": "Sales Manager",
+        "email": "sales@karyam.ai",
+        "role": "manager",
+        "department": "Sales",
+        "position": "Sales Director",
+        "avatar": "https://ui-avatars.com/api/?name=Sales+Manager&background=2563eb&color=fff",
+        "password": "SALES1"
     }
 ]
 
@@ -177,6 +188,24 @@ EMPLOYEES = [
         "active_tasks": 2,
         "logged_hours": 40,
         "attendance_percentage": 99
+    },
+    {
+        "id": "sales1",
+        "name": "Sales Manager",
+        "email": "sales@karyam.ai",
+        "role": "Sales Director",
+        "department": "Sales",
+        "position": "Sales Director",
+        "avatar": "https://ui-avatars.com/api/?name=Sales+Manager&background=2563eb&color=fff",
+        "phone": "+1-555-0106",
+        "location": "Chicago, IL",
+        "status": "available",
+        "workload_level": "high",
+        "workload_percentage": 90,
+        "active_tasks": 5,
+        "logged_hours": 45,
+        "attendance_percentage": 98,
+        "manager_id": "admin1"
     }
 ]
 

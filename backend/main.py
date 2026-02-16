@@ -101,8 +101,11 @@ app.add_middleware(
 )
 
 # Mount static files for documents
+# Mount static files for documents and attendance
 os.makedirs("uploads", exist_ok=True)
+os.makedirs("uploads/attendance", exist_ok=True)
 app.mount("/static/documents", StaticFiles(directory="uploads"), name="documents")
+app.mount("/static/attendance", StaticFiles(directory="uploads/attendance"), name="attendance")
 
 
 

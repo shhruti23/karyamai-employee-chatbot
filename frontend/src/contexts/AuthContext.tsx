@@ -111,6 +111,17 @@ export const ACCOUNTS_USERS: AccountsUser[] = [
         position: 'Recruitment Specialist',
         avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop',
         password: 'HRE1'
+    },
+    // Sales Team
+    {
+        id: 'sales1',
+        name: 'Sales Manager',
+        email: 'sales@karyam.ai',
+        role: 'manager',
+        department: 'Sales',
+        position: 'Sales Director',
+        avatar: 'https://ui-avatars.com/api/?name=Sales+Manager&background=2563eb&color=fff',
+        password: 'SALES1'
     }
 ];
 
@@ -236,6 +247,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // Optionally call API logout
         if (useApiAuth) {
             authApi.logout().catch(console.error);
+        }
+
+        // Clear browser history to prevent back button access
+        // This replaces current history entry with login page
+        if (typeof window !== 'undefined') {
+            window.history.pushState(null, '', '/login');
+            window.history.replaceState(null, '', '/login');
         }
     };
 

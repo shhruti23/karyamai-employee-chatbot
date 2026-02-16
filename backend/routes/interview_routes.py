@@ -88,30 +88,56 @@ def find_qualified_interviewers(
 ) -> List[Employee]:
     """
     Find employees who are qualified to interview a candidate.
-    Criteria:
-    - Employee.is_interviewer == True
-    - Skills match (at least one common skill)
-    - Interview level >= required level (if specified)
+    Matching strategy (in order of priority):
+    1. Skills match + interview level check (strictest)
+    2. Skills match only (if no level-matching interviewers found)
+    3. Same department match (fallback if no skill matches)
+    
+    All results are filtered to only include employees marked as interviewers.
     """
     query = select(Employee).where(Employee.is_interviewer == True)
     employees = session.exec(query).all()
     
-    qualified = []
-    for emp in employees:
-        # Check skills match
-        if not skills_match(emp.skills, candidate.skills):
-            continue
-        
-        # Check interview level if required
-        if required_level:
-            emp_rank = get_level_rank(emp.interview_level or "")
-            req_rank = get_level_rank(required_level)
-            if emp_rank < req_rank:
-                continue
-        
-        qualified.append(emp)
+    import logging
+    logger = logging.getLogger(__name__)
+    logger.info(f"Found {len(employees)} interviewers total. Candidate skills: {candidate.skills}, level: {required_level}")
     
-    return qualified
+    skill_and_level_match = []
+    skill_match_only = []
+    dept_match = []
+    
+    for emp in employees:
+        has_skill = skills_match(emp.skills, candidate.skills)
+        same_dept = emp.department and candidate.department and emp.department.lower() == candidate.department.lower()
+        
+        if has_skill:
+            # Check interview level if required
+            if required_level:
+                emp_rank = get_level_rank(emp.interview_level or "")
+                req_rank = get_level_rank(required_level)
+                if emp_rank >= req_rank:
+                    skill_and_level_match.append(emp)
+                else:
+                    skill_match_only.append(emp)
+            else:
+                skill_and_level_match.append(emp)
+        elif same_dept:
+            dept_match.append(emp)
+    
+    # Return the best available matches
+    if skill_and_level_match:
+        logger.info(f"Found {len(skill_and_level_match)} skill+level matched interviewers")
+        return skill_and_level_match
+    elif skill_match_only:
+        logger.info(f"Found {len(skill_match_only)} skill-only matched interviewers (level mismatch)")
+        return skill_match_only
+    elif dept_match:
+        logger.info(f"No skill matches found. Using {len(dept_match)} same-department interviewers as fallback")
+        return dept_match
+    else:
+        # Last resort: return ALL interviewers so the broadcast can proceed
+        logger.info(f"No matching interviewers found by skill or department. Returning all {len(employees)} interviewers.")
+        return employees
 
 
 def check_interviewer_availability(
@@ -554,8 +580,8 @@ async def accept_interview_request(
     
     session.commit()
     
-    # Get interviewer name
-    interviewer = session.get(Employee, current_user.id)
+    # Get interviewer name - use the employee object we already found (not user id)
+    interviewer = employee
     
     return InterviewAcceptResponse(
         message="Interview request accepted successfully",

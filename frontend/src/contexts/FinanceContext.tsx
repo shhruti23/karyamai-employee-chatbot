@@ -645,10 +645,21 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
 
         if (useApiData) {
             try {
-                const response = await financeApi.createTaxRecord(record);
+                const response = await financeApi.createTaxRecord({
+                    type: record.type,
+                    period: record.period,
+                    amount: record.amount,
+                    due_date: record.dueDate,
+                    status: record.status,
+                    payment_reference: record.paymentReference
+                } as any);
                 if (response.data) {
                     setTaxRecords(prev => prev.map(t =>
-                        t.id === tempId ? response.data! : t
+                        t.id === tempId ? {
+                            ...response.data!,
+                            dueDate: (response.data! as any).due_date || (response.data! as any).dueDate,
+                            paymentReference: (response.data! as any).payment_reference || (response.data! as any).paymentReference
+                        } : t
                     ));
                 }
             } catch (error) {

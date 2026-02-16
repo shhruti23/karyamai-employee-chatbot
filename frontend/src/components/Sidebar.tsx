@@ -128,6 +128,23 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 { icon: UserCheck, label: 'Onboarding', href: '/hr/onboarding', roles: ['manager', 'admin'] },
             ]
         },
+        // Sales Section
+        {
+            id: 'sales',
+            icon: TrendingUp,
+            label: 'Sales',
+            color: 'text-blue-600 dark:text-blue-400',
+            bgColor: 'bg-blue-50/50 dark:bg-blue-900/20',
+            borderColor: 'border-blue-100 dark:border-blue-900/50',
+            departments: ['Sales'],
+            roles: ['manager', 'employee', 'admin'],
+            items: [
+                { icon: TrendingUp, label: 'Sales Dashboard', href: '/sales/dashboard', roles: ['manager', 'admin'] },
+                { icon: FileText, label: 'Interested Prospects', href: '/sales/prospects', roles: ['manager', 'employee', 'admin'] },
+                { icon: Users, label: 'Leads', href: '/sales/leads', roles: ['manager', 'employee', 'admin'] },
+                { icon: Briefcase, label: 'Opportunities', href: '/sales/opportunities', roles: ['manager', 'employee', 'admin'] },
+            ]
+        },
     ];
 
     // Employees list (for managers)
@@ -197,6 +214,9 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                                             target = user.role === 'manager' ? '/hr/dashboard' : '/hr/employee-dashboard';
                                         } else if (user.department === 'Accounts') {
                                             target = user.role === 'manager' ? '/finance' : '/accounts/employee';
+                                            target = '/accounts/employee';
+                                        } else if (user.department === 'Sales') {
+                                            target = '/sales/dashboard';
                                         } else {
                                             target = '/accounts/employee';
                                         }

@@ -3,6 +3,8 @@ Admin Routes - Full system access for administrators
 """
 from fastapi import APIRouter, HTTPException, status, Depends, Query
 from typing import List, Optional
+from email_validator import validate_email, EmailNotValidError
+import re
 from datetime import datetime
 from sqlmodel import Session, select
 import uuid
@@ -19,7 +21,9 @@ from models.employee import Employee, PerformanceReview, Candidate, OnboardingCh
 from models.finance import GLAccount, Expense, Invoice, Budget
 from models.workstream import Project, Task
 from database import get_session
-from auth import get_current_user, get_admin_only, get_admin_or_manager
+from services.email_service import email_service
+from auth import get_current_user, get_admin_only, get_admin_or_manager, create_access_token
+from datetime import timedelta
 
 router = APIRouter(prefix="/admin", tags=["Admin"])
 
@@ -115,6 +119,11 @@ async def list_all_users(
     return users
 
 
+import secrets
+import string
+
+# ... imports ...
+
 @router.post("/users", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 async def create_user(
     user_data: UserCreate,
@@ -122,6 +131,21 @@ async def create_user(
     session: Session = Depends(get_session)
 ):
     """Create a new user in the system. Admin only."""
+    # Validate email explicitly(check domain mx record)
+    try:
+        # Check deliverability ensuring the domain can actually receive mail
+        validate_email(user_data.email, check_deliverability=True)
+    except EmailNotValidError as e:
+        # Provide a user-friendly error message
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, 
+            detail=f"Invalid email address: {str(e)}. Please provide a working email address."
+        )
+        
+    # Validate phone explicitly
+    if user_data.phone and not re.match(r'^\d{10}$', user_data.phone):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Phone number must be exactly 10 digits")
+
     # Check if email already exists
     existing = session.exec(select(User).where(User.email == user_data.email)).first()
     if existing:
@@ -130,6 +154,15 @@ async def create_user(
             detail="User with this email already exists"
         )
     
+    # Generate secure password
+    alphabet = string.ascii_letters + string.digits
+    while True:
+        password = ''.join(secrets.choice(alphabet) for i in range(12))
+        if (any(c.islower() for c in password)
+                and any(c.isupper() for c in password)
+                and sum(c.isdigit() for c in password) >= 3):
+            break
+
     new_user = User(
         id=generate_id(),
         name=user_data.name,
@@ -138,7 +171,8 @@ async def create_user(
         department=user_data.department,
         position=user_data.position,
         avatar=user_data.avatar or f"https://ui-avatars.com/api/?name={user_data.name.replace(' ', '+')}&background=random",
-        password=user_data.password.upper()  # Store password uppercase for case-insensitive matching
+        phone=user_data.phone,
+        password=password.upper()  # Store password uppercase for case-insensitive matching
     )
     
     session.add(new_user)
@@ -154,10 +188,49 @@ async def create_user(
         department=new_user.department,
         position=new_user.position,
         avatar=new_user.avatar,
-        manager_id=user_data.manager_id
+        manager_id=user_data.manager_id,
+        phone=user_data.phone
     )
+    
     session.add(new_employee)
     session.commit()
+
+    # --- EMAIL NOTIFICATIONS ---
+    
+    # 1. Send Welcome Email to User with Password
+    try:
+        await email_service.send_welcome_email(new_user.email, new_user.name, password)
+    except Exception as e:
+        print(f"Error sending welcome email: {e}")
+
+    # 2. Send Notification to Manager (if assigned)
+    if user_data.manager_id:
+        try:
+            manager = session.get(User, user_data.manager_id)
+            if manager and manager.email:
+                await email_service.send_manager_notification(
+                    manager.email, 
+                    manager.name, 
+                    new_user.name, 
+                    new_user.role
+                )
+        except Exception as e:
+            print(f"Error sending manager notification: {e}")
+
+    # 3. Send Notification to HR
+    try:
+        # Find an HR Manager to notify
+        hr_manager = session.exec(select(User).where(User.department == "HR" and User.role == "manager")).first()
+        hr_email_to_notify = hr_manager.email if hr_manager else "hrmanager@deepsoft.io" # Fallback
+        
+        await email_service.send_hr_notification(
+            hr_email_to_notify,
+            new_user.name,
+            new_user.role,
+            new_user.department
+        )
+    except Exception as e:
+        print(f"Error sending HR notification: {e}")
     
     return new_user
 
@@ -193,6 +266,20 @@ async def update_user(
             detail="User not found"
         )
     
+    # Validate email if provided
+    if user_update.email:
+        try:
+            validate_email(user_update.email, check_deliverability=True)
+        except EmailNotValidError as e:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST, 
+                detail=f"Invalid email address: {str(e)}"
+            )
+            
+    # Validate phone if provided
+    if user_update.phone and not re.match(r'^\d{10}$', user_update.phone):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Phone number must be exactly 10 digits")
+
     update_data = user_update.model_dump(exclude_unset=True)
     
     # Handle password separately (uppercase it)
@@ -221,6 +308,8 @@ async def update_user(
             employee.avatar = update_data["avatar"]
         if "manager_id" in update_data:
             employee.manager_id = update_data["manager_id"]
+        if "phone" in update_data:
+            employee.phone = update_data["phone"]
         session.add(employee)
         session.commit()
     
