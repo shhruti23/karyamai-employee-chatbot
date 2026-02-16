@@ -10,13 +10,15 @@ class ChatRequest(BaseModel):
 class ChatResponse(BaseModel):
     response: str
 
-@router.on_event("startup")
-async def startup_event():
-    # Initialize the RAG service on startup
-    rag_service.initialize()
+# Initialize RAG service on first request (lazy load)
+_initialized = False
 
 @router.post("/public/chat", response_model=ChatResponse)
 async def chat_endpoint(request: ChatRequest):
+    global _initialized
+    if not _initialized:
+        rag_service.initialize()
+        _initialized = True
     try:
         response_text = rag_service.query(request.message)
         return ChatResponse(response=response_text)

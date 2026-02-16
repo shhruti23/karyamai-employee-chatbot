@@ -61,7 +61,6 @@ export default function AdminSettingsPage() {
             color: 'purple',
             items: [
                 { label: 'Google OAuth', value: 'Configured', type: 'status', enabled: true },
-                { label: 'Microsoft OAuth', value: 'Configured', type: 'status', enabled: true },
                 { label: 'SMTP Server', value: 'smtp.karyam.ai', type: 'text' },
                 { label: 'API Rate Limit', value: '1000 requests/hour', type: 'number' },
             ]

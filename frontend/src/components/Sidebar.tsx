@@ -225,7 +225,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                                     onClose();
                                 }}>
                                     <img
-                                        src="/logo.png"
+                                        src="/logo_png.jpg"
                                         alt="Karyam.ai"
                                         className="h-12 w-auto object-contain"
                                     />

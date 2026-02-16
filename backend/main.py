@@ -88,8 +88,8 @@ app.include_router(notification_router)
 app.include_router(interview_router)
 app.include_router(document_router)
 app.include_router(leave_router)
-# from routes.public_chat_routes import router as public_chat_router
-# app.include_router(public_chat_router)
+from routes.public_chat_routes import router as public_chat_router
+app.include_router(public_chat_router)
 from routes.admin_routes import router as admin_router
 from routes.upload_routes import router as upload_router
 app.include_router(admin_router)

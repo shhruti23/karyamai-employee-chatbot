@@ -18,11 +18,19 @@ import json
 def seed_data():
     create_db_and_tables()
     
+    # Always seed/regenerate documents to ensure files exist on ephemeral filesystems
+    try:
+        from seed_documents import seed_documents
+        print("Running document seeding/restoration...")
+        seed_documents()
+    except Exception as e:
+        print(f"Document seeding skipped: {e}")
+
     with Session(engine) as session:
         # Check if users exist to avoid duplicate seeding if run multiple times
         existing_user = session.exec(select(User)).first()
         if existing_user:
-            print("Database already contains data. Skipping seed.")
+            print("Database already contains data. Skipping main seed.")
             return
 
         print("Seeding database...")
@@ -143,12 +151,7 @@ def seed_data():
         session.commit()
         print("Seeding complete.")
 
-    # Always seed documents (checks for duplicates internally)
-    try:
-        from seed_documents import seed_documents
-        seed_documents()
-    except Exception as e:
-        print(f"Document seeding skipped: {e}")
+
 
 if __name__ == "__main__":
     seed_data()

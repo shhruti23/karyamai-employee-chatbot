@@ -23,7 +23,7 @@ export function LoadingScreen({ message = 'Loading...' }: LoadingScreenProps) {
                 className="relative z-10"
             >
                 <motion.img
-                    src="/logo.png"
+                    src="/logo_png.jpg"
                     alt="Karyam.ai"
                     className="h-24 w-auto object-contain drop-shadow-lg"
                     animate={{
