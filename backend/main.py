@@ -30,8 +30,15 @@ from database import create_db_and_tables
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup actions
-    from create_db_and_seed import seed_data
-    seed_data()
+    try:
+        from create_db_and_seed import seed_data
+        print("Starting database seeding...", flush=True)
+        seed_data()
+        print("Database seeding completed successfully.", flush=True)
+    except Exception as e:
+        print(f"CRITICAL ERROR during startup/seeding: {e}", flush=True)
+        # We don't re-raise here to allow the app to start even if DB fails
+        # This helps in debugging via health check endpoints
     yield
     # Shutdown actions (if any)
 
