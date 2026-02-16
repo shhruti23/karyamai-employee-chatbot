@@ -10,6 +10,10 @@ import { AIChatbot } from '../components/AIChatbot';
 export const metadata: Metadata = {
     title: 'Karyam.ai Dashboard',
     description: 'AI-Powered Manager Dashboard',
+    icons: {
+        icon: '/favicon.svg',
+        apple: '/logo_png.jpg',
+    },
 };
 
 export default function RootLayout({

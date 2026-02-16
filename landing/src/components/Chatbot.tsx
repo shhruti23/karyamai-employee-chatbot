@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { MessageSquare, X, Send } from 'lucide-react';
+import { MessageSquare, X, Send, HelpCircle } from 'lucide-react';
 import karyaMascot from '../assets/karya_mascot.png';
 
 interface ChatMessage {
@@ -8,6 +8,46 @@ interface ChatMessage {
     message: string;
     timestamp: string;
 }
+
+interface FAQ {
+    question: string;
+    answer: string;
+}
+
+const FAQ_LIST: FAQ[] = [
+    {
+        question: "What is Karyam.ai?",
+        answer: "Karyam.ai is an AI-powered enterprise platform that unifies HR, Finance, IT, Healthcare, and Operations under one intelligent roof. It automates repetitive tasks, provides real-time analytics, and uses RAG-powered AI to understand your company's context."
+    },
+    {
+        question: "What are the key features?",
+        answer: "Our key features include:\n\n• **HR Management** – Employee directory, performance reviews, recruitment & onboarding\n• **Finance & Billing** – General ledger, invoicing, multi-currency, payroll\n• **Project Management** – Task tracking, resource allocation, sprints\n• **AI Automation** – Smart email drafting, calendar management, workflow automation\n• **IT Service Management** – ServiceNow integration, asset tracking, help desk\n• **Real-time Analytics** – Dashboards, forecasting, profitability tracking"
+    },
+    {
+        question: "How much does it cost?",
+        answer: "We offer flexible pricing:\n\n• **Free Demo** – 7-day full access trial, no credit card required\n• **Professional** – ₹49 per employee/month with all features included\n• **Enterprise** – Custom pricing with on-premise deployment, SLA guarantees, and dedicated support\n\nVisit our pricing section for more details!"
+    },
+    {
+        question: "What integrations are supported?",
+        answer: "Karyam.ai integrates with 50+ enterprise tools including:\n\n• **HR** – Keka, Workday\n• **Finance** – SAP, Oracle\n• **IT** – ServiceNow, Jira\n• **Communication** – Slack, Microsoft Teams, Gmail, Zoom\n• **Productivity** – Google Calendar, DocuSign\n\nWe also offer custom integrations for Enterprise plans."
+    },
+    {
+        question: "Is there a free trial?",
+        answer: "Yes! We offer a 7-day free demo with full access to all features. No credit card is required. You'll get sample data included so you can explore the entire platform. Click 'Start Free Demo' on our homepage to get started!"
+    },
+    {
+        question: "How does the AI work?",
+        answer: "Our AI is powered by Retrieval-Augmented Generation (RAG) technology. It:\n\n• Learns from your company's documents and data\n• Drafts emails and awaits your confirmation before sending\n• Schedules meetings and resolves conflicts automatically\n• Provides instant answers from your knowledge base\n• Continuously improves based on your team's interactions"
+    },
+    {
+        question: "Is my data secure?",
+        answer: "Absolutely! We take security very seriously:\n\n• Enterprise-grade encryption at rest and in transit\n• 99.99% uptime SLA for Enterprise plans\n• On-premise deployment option for full data control\n• Role-based access controls\n• Regular security audits and compliance certifications\n• GDPR and SOC 2 compliant"
+    },
+    {
+        question: "How do I get started?",
+        answer: "Getting started is easy:\n\n1. **Sign up** for a free 7-day trial on our website\n2. **Connect** your existing tools and systems\n3. **Let AI learn** your workflows and processes\n4. **Start automating** – watch tasks get completed!\n\nOr contact our sales team at sales@karyam.ai for a personalized demo."
+    }
+];
 
 const welcomeMessage: ChatMessage = {
     id: '0',
@@ -21,6 +61,8 @@ export function Chatbot() {
     const [messages, setMessages] = useState<ChatMessage[]>([welcomeMessage]);
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
+    const [showFaqs, setShowFaqs] = useState(true);
+    const [askedFaqs, setAskedFaqs] = useState<Set<string>>(new Set());
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
     const scrollToBottom = () => {
@@ -35,6 +77,25 @@ export function Chatbot() {
         console.log("Chatbot component initialized on Landing Page");
     }, []);
 
+    const handleFaqClick = (faq: FAQ) => {
+        const userMessage: ChatMessage = {
+            id: Date.now().toString(),
+            type: 'user',
+            message: faq.question,
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        };
+
+        const aiResponse: ChatMessage = {
+            id: (Date.now() + 1).toString(),
+            type: 'ai',
+            message: faq.answer,
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        };
+
+        setMessages(prev => [...prev, userMessage, aiResponse]);
+        setAskedFaqs(prev => new Set(prev).add(faq.question));
+    };
+
     const handleSend = async () => {
         if (!input.trim()) return;
 
@@ -48,9 +109,11 @@ export function Chatbot() {
         setMessages(prev => [...prev, userMessage]);
         setInput('');
         setIsLoading(true);
+        setShowFaqs(false);
 
         try {
-            const response = await fetch('http://127.0.0.1:8000/public/chat', {
+            const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
+            const response = await fetch(`${API_URL}/public/chat`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ message: input })
@@ -78,6 +141,20 @@ export function Chatbot() {
         } finally {
             setIsLoading(false);
         }
+    };
+
+    const renderMessage = (text: string) => {
+        const lines = text.split('\n');
+        return lines.map((line, i) => {
+            let rendered = line.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            if (rendered.startsWith('• ')) {
+                return <div key={i} style={{ paddingLeft: '8px', marginBottom: '2px' }} dangerouslySetInnerHTML={{ __html: rendered }} />;
+            }
+            if (/^\d+\.\s/.test(rendered)) {
+                return <div key={i} style={{ paddingLeft: '8px', marginBottom: '2px' }} dangerouslySetInnerHTML={{ __html: rendered }} />;
+            }
+            return <div key={i} style={{ marginBottom: line === '' ? '8px' : '2px' }} dangerouslySetInnerHTML={{ __html: rendered }} />;
+        });
     };
 
     return (
@@ -190,7 +267,7 @@ export function Chatbot() {
                                         borderBottomRightRadius: msg.type === 'user' ? '0' : '16px',
                                         borderBottomLeftRadius: msg.type === 'ai' ? '0' : '16px'
                                     }}>
-                                        {msg.message}
+                                        {msg.type === 'ai' ? renderMessage(msg.message) : msg.message}
                                     </div>
                                     <span style={{ fontSize: '10px', color: '#9ca3af', marginTop: '4px', display: 'block', textAlign: msg.type === 'user' ? 'right' : 'left' }}>
                                         {msg.timestamp}
@@ -198,6 +275,54 @@ export function Chatbot() {
                                 </div>
                             </div>
                         ))}
+
+                        {/* FAQ Quick Replies */}
+                        {showFaqs && (() => {
+                            const remainingFaqs = FAQ_LIST.filter(f => !askedFaqs.has(f.question));
+                            if (remainingFaqs.length === 0) return null;
+                            return (
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '4px' }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
+                                        <HelpCircle size={14} color="#7c3aed" />
+                                        <span style={{ fontSize: '12px', fontWeight: 600, color: '#7c3aed' }}>Frequently Asked</span>
+                                    </div>
+                                    {remainingFaqs.map((faq, index) => (
+                                        <button
+                                            key={index}
+                                            onClick={() => handleFaqClick(faq)}
+                                            style={{
+                                                padding: '10px 14px',
+                                                backgroundColor: '#ffffff',
+                                                border: '1px solid #e5e7eb',
+                                                borderRadius: '12px',
+                                                fontSize: '13px',
+                                                color: '#374151',
+                                                cursor: 'pointer',
+                                                textAlign: 'left',
+                                                transition: 'all 0.2s ease',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: '8px'
+                                            }}
+                                            onMouseEnter={(e) => {
+                                                e.currentTarget.style.backgroundColor = '#f3f0ff';
+                                                e.currentTarget.style.borderColor = '#7c3aed';
+                                                e.currentTarget.style.color = '#7c3aed';
+                                            }}
+                                            onMouseLeave={(e) => {
+                                                e.currentTarget.style.backgroundColor = '#ffffff';
+                                                e.currentTarget.style.borderColor = '#e5e7eb';
+                                                e.currentTarget.style.color = '#374151';
+                                            }}
+                                        >
+                                            <span style={{ fontSize: '14px' }}>💬</span>
+                                            {faq.question}
+                                        </button>
+                                    ))}
+                                </div>
+                            );
+                        })()}
+
                         {isLoading && (
                             <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
                                 <div style={{ backgroundColor: '#ffffff', border: '1px solid #e5e7eb', padding: '12px', borderRadius: '16px', borderBottomLeftRadius: 0, boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)' }}>
@@ -258,9 +383,8 @@ export function Chatbot() {
                             </p>
                         </div>
                     </div>
-                </div >
-            )
-            }
+                </div>
+            )}
 
             <style>{`
                 @keyframes chatbotFadeIn {

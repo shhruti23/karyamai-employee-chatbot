@@ -188,7 +188,7 @@ export function Header({
         </button>
         <div className="flex items-center">
           <img
-            src="/logo.png"
+            src="/logo_png.jpg"
             alt="Karyam.ai"
             className="h-10 w-auto object-contain"
           />

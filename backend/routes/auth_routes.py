@@ -183,7 +183,7 @@ async def confirm_password_reset(
 from starlette.requests import Request
 from starlette.responses import RedirectResponse
 from oauth import oauth
-from config import MOCK_OAUTH_ENABLED, GOOGLE_CLIENT_ID, MICROSOFT_CLIENT_ID
+from config import MOCK_OAUTH_ENABLED, GOOGLE_CLIENT_ID
 import secrets
 
 # Email-to-role/department mapping for OAuth users
@@ -203,21 +203,27 @@ EMAIL_ROLE_MAPPING = {
     "hrmanager@deepsoft.io": {"role": "manager", "department": "HR", "name": "HR Manager"},
     "hrhead@deepsoft.io": {"role": "manager", "department": "HR", "name": "HR Manager"},
     "hremployee@deepsoft.io": {"role": "employee", "department": "HR", "name": "HR Employee 1"},
+
+    # ========== @deepsoftai.com Google accounts ==========
+    # These are the actual Google Workspace emails used for OAuth login
+    "accounts@deepsoftai.com": {"role": "manager", "department": "Accounts", "name": "Accounts Manager", "user_id": "am1"},
+    "hr@deepsoftai.com": {"role": "manager", "department": "HR", "name": "HR Manager", "user_id": "hrm1"},
+    "employee@deepsoftai.com": {"role": "employee", "department": "Accounts", "name": "Accounts Employee 1", "user_id": "ae1"},
 }
 
 @router.get("/login/{provider}")
 async def oauth_login(provider: str, request: Request):
     """
     Initiate OAuth login with the specified provider.
-    Supports MOCK mode if credentials are missing.
+    Only Google is supported. Supports MOCK mode if credentials are missing.
     """
+    if provider != 'google':
+        return RedirectResponse(url=f"{FRONTEND_URL}/login?error=Only Google login is supported")
+
     # Check if we should use mock details
     is_mock = False
-    if MOCK_OAUTH_ENABLED:
-        if provider == 'google' and not GOOGLE_CLIENT_ID:
-            is_mock = True
-        elif provider == 'microsoft' and not MICROSOFT_CLIENT_ID:
-            is_mock = True
+    if MOCK_OAUTH_ENABLED and not GOOGLE_CLIENT_ID:
+        is_mock = True
     
     if is_mock:
         # Redirect directly to callback with a mock code
@@ -227,8 +233,14 @@ async def oauth_login(provider: str, request: Request):
         return RedirectResponse(url=callback_url)
 
     # Real OAuth flow
+    # Build the redirect URI dynamically to work in both local and cloud
     redirect_uri = request.url_for('oauth_callback', provider=provider)
-    return await oauth.create_client(provider).authorize_redirect(request, redirect_uri)
+    # In production behind a reverse proxy, ensure https is used
+    redirect_uri_str = str(redirect_uri)
+    forwarded_proto = request.headers.get('x-forwarded-proto')
+    if forwarded_proto == 'https' and redirect_uri_str.startswith('http://'):
+        redirect_uri_str = redirect_uri_str.replace('http://', 'https://', 1)
+    return await oauth.create_client(provider).authorize_redirect(request, redirect_uri_str)
 
 
 @router.get("/callback/{provider}")
@@ -255,24 +267,17 @@ async def oauth_callback(provider: str, request: Request, session: Session = Dep
             token = await oauth.create_client(provider).authorize_access_token(request)
         except Exception as e:
             # If token exchange fails (e.g. user cancelled), redirect to login with error
+            import traceback
+            traceback.print_exc()
             return RedirectResponse(url=f"{FRONTEND_URL}/login?error=OAuth failed: {str(e)}")
 
         user_info = token.get('userinfo')
         if not user_info:
-            # Some providers require a separate call to get user info
+            # Google requires a separate call to get user info
             client = oauth.create_client(provider)
             if provider == 'google':
                  resp = await client.get('https://www.googleapis.com/oauth2/v3/userinfo', token=token)
                  user_info = resp.json()
-            elif provider == 'microsoft':
-                 resp = await client.get('https://graph.microsoft.com/v1.0/me', token=token)
-                 user_info = resp.json()
-                 # Microsoft graph might not return email in 'me', usually in 'mail' or 'userPrincipalName'
-                 if 'mail' in user_info:
-                     user_info['email'] = user_info['mail']
-                 elif 'userPrincipalName' in user_info:
-                     user_info['email'] = user_info['userPrincipalName']
-                 user_info['name'] = user_info.get('displayName', 'Microsoft User')
     
     if not user_info or 'email' not in user_info:
         return RedirectResponse(url=f"{FRONTEND_URL}/login?error=Could not get email from provider")
@@ -283,10 +288,6 @@ async def oauth_callback(provider: str, request: Request, session: Session = Dep
     if not avatar:
          avatar = f"https://ui-avatars.com/api/?name={name.replace(' ', '+')}&background=random"
 
-    # Check if user exists
-    statement = select(User).where(User.email == email)
-    user = session.exec(statement).first()
-
     # Look up email in mapping for correct role/department
     email_lower = email.lower()
     email_mapping = EMAIL_ROLE_MAPPING.get(email_lower, None)
@@ -295,16 +296,49 @@ async def oauth_callback(provider: str, request: Request, session: Session = Dep
         mapped_role = email_mapping["role"]
         mapped_department = email_mapping["department"]
         mapped_name = email_mapping.get("name", name)
+        mapped_user_id = email_mapping.get("user_id", None)
     else:
         # Default for unknown emails
         mapped_role = "employee"
         mapped_department = "General"
         mapped_name = name
+        mapped_user_id = None
+
+    # If we have a mapped_user_id (known @deepsoftai.com account), try to find
+    # and reuse the seeded user so that the session links to the correct AM1/HRM1/AE1 user
+    user = None
+    if mapped_user_id:
+        user = session.exec(select(User).where(User.id == mapped_user_id)).first()
+        if user:
+            # Update email and avatar on the seeded user to match the Google profile
+            needs_update = False
+            if user.email != email:
+                user.email = email
+                needs_update = True
+            if avatar and user.avatar != avatar:
+                user.avatar = avatar
+                needs_update = True
+            if user.role != mapped_role:
+                user.role = mapped_role
+                needs_update = True
+            if user.department != mapped_department:
+                user.department = mapped_department
+                needs_update = True
+            if needs_update:
+                session.add(user)
+                session.commit()
+                session.refresh(user)
+
+    # If not found by mapped_user_id, check by email
+    if not user:
+        statement = select(User).where(User.email == email)
+        user = session.exec(statement).first()
 
     if not user:
         # Create new user with correct role/department from mapping
+        new_user_id = mapped_user_id or f"{provider}_{secrets.token_hex(4)}"
         new_user = User(
-            id=f"{provider}_{secrets.token_hex(4)}",
+            id=new_user_id,
             name=mapped_name,
             email=email,
             role=mapped_role,
@@ -318,7 +352,6 @@ async def oauth_callback(provider: str, request: Request, session: Session = Dep
         user = new_user
     else:
         # Update existing user if they were incorrectly assigned defaults
-        # This fixes users who previously logged in before the mapping was added
         needs_update = False
         if email_mapping:
             if user.role != mapped_role:
@@ -327,18 +360,21 @@ async def oauth_callback(provider: str, request: Request, session: Session = Dep
             if user.department != mapped_department:
                 user.department = mapped_department
                 needs_update = True
-            # Optionally update name if it was a placeholder
             if user.name.startswith("Mock") or user.name == email.split('@')[0]:
                 user.name = mapped_name
                 needs_update = True
         
-            session.add(user)
-            session.commit()
-            session.refresh(user)
+            if needs_update:
+                session.add(user)
+                session.commit()
+                session.refresh(user)
     
     # Ensure Employee record exists
     from models.employee import Employee
     employee = session.exec(select(Employee).where(Employee.email == email)).first()
+    # Also check by user id for seeded employees
+    if not employee and mapped_user_id:
+        employee = session.exec(select(Employee).where(Employee.id == mapped_user_id)).first()
     
     if not employee:
         # Create corresponding Employee record
@@ -348,19 +384,29 @@ async def oauth_callback(provider: str, request: Request, session: Session = Dep
             role=user.role,
             department=user.department,
             avatar=user.avatar,
-            position=f"{user.department} {user.role.capitalize()}", # Default position
+            position=f"{user.department} {user.role.capitalize()}",
             status="available"
         )
         session.add(new_employee)
         session.commit()
-    elif needs_update:
-        # Update Employee record if User details changed
-        employee.name = user.name
-        employee.role = user.role
-        employee.department = user.department
-        employee.avatar = user.avatar
-        session.add(employee)
-        session.commit()
+    else:
+        # Update Employee record to stay in sync
+        emp_needs_update = False
+        if employee.email != user.email:
+            employee.email = user.email
+            emp_needs_update = True
+        if employee.role != user.role:
+            employee.role = user.role
+            emp_needs_update = True
+        if employee.department != user.department:
+            employee.department = user.department
+            emp_needs_update = True
+        if avatar and employee.avatar != user.avatar:
+            employee.avatar = user.avatar
+            emp_needs_update = True
+        if emp_needs_update:
+            session.add(employee)
+            session.commit()
     
     # Generate JWT
     access_token = create_access_token(

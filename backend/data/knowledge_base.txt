@@ -1,77 +1,209 @@
 Karyam.ai: The Ultimate Enterprise AI Operating System
 
-Overview:
-Karyam.ai is an intelligent enterprise platform that unifies HR, Finance, IT, Healthcare, and Operations into a single, cohesive system powered by advanced AI. It goes beyond simple management software by actively automating workflows, drafting communications, and providing predictive analytics.
+About Karyam.ai:
+Karyam.ai is an intelligent enterprise operating platform built by DeepSoft AI Technologies. It unifies Human Resources (HR), Finance & Accounting, IT Infrastructure, Healthcare, Sales, and Operations into a single, cohesive system powered by advanced Artificial Intelligence. More than just management software, Karyam.ai actively automates workflows, drafts communications, provides predictive analytics, and acts as your organization's digital brain.
+
+What is Karyam.ai?
+Karyam.ai is an all-in-one enterprise AI platform designed for modern businesses. It replaces multiple disconnected tools with a unified dashboard that handles HR, Finance, IT, Sales, and more. Think of it as your company's intelligent operating system — it automates repetitive tasks, provides real-time insights, and helps your team focus on what matters most.
+
+What does Karyam.ai do?
+Karyam.ai automates and streamlines core business operations. It manages employee onboarding, attendance tracking, payroll, leave management, recruitment, expense tracking, financial reporting, IT service management, and more. Its AI assistant "Karya" helps users with natural language queries, drafts emails, schedules meetings, and provides intelligent recommendations.
+
+Who is Karyam.ai for?
+Karyam.ai is designed for small to large enterprises, startups, and growing companies that need to manage their workforce, finances, and operations efficiently. It is especially useful for HR managers, finance teams, IT administrators, sales teams, and C-level executives who want a unified view of their organization.
+
+Why choose Karyam.ai?
+Unlike traditional software that handles just one function, Karyam.ai brings everything together. No more switching between 10 different tools. With AI-powered automation, your team saves hours every day on routine tasks. Real-time dashboards give you instant visibility into your organization's health.
 
 Key Features & Modules:
 
 1. Human Resources (HR)
-   - Complete employee lifecycle management
-   - Onboarding & Offboarding automation
+   - Complete employee lifecycle management from hire to retire
+   - Automated onboarding and offboarding workflows
    - Performance reviews and talent management
-   - Recruitment pipelines with AI candidate screening
+   - Employee directory and organizational chart
+   - Leave management with approval workflows
+   - Benefits administration and tracking
+   - Training and learning management
 
-2. Finance & Accounting
+2. Smart Recruitment
+   - AI-powered candidate matching and screening
+   - Automated interview scheduling based on interviewer availability and skillsets
+   - Skill-based interviewer selection and broadcasting
+   - Collaborative hiring pipelines
+   - Job posting and applicant tracking
+   - Real-time interview status tracking
+   - One-click slot approval for interviewers
+
+3. Attendance & Payroll
+   - Real-time attendance tracking with check-in/check-out
+   - Biometric and geo-fenced attendance support
+   - Leave management with manager approval workflows
+   - Attendance regularization requests
+   - Automated payroll processing
+   - Integration with Keka and other payroll providers
+   - Attendance reports and analytics
+
+4. Finance & Accounting
    - Enterprise-grade general ledger
    - Accounts Payable (AP) & Accounts Receivable (AR)
    - Automated budgeting and expense tracking
    - Real-time financial reporting and compliance
+   - Invoice management
+   - Tax calculations and compliance
+   - Multi-currency support
 
-3. IT Infrastructure
+5. Sales & CRM
+   - Sales pipeline management
+   - Lead tracking and opportunity management
+   - Customer relationship management
+   - Sales dashboard with real-time analytics
+   - Revenue forecasting
+   - People interested tracking for lead generation
+
+6. IT Infrastructure
    - IT Service Management (ITSM)
    - Asset tracking and inventory management
    - Help desk automation with ServiceNow integration
    - Infrastructure monitoring and alerts
+   - Ticket management and resolution tracking
 
-4. Attendance & Payroll
-   - Seamless integration with Keka and other payroll providers
-   - Biometric and geo-fenced attendance tracking
-   - Leave management and approval workflows
-   - Automated payroll processing
-
-5. Healthcare Support
+7. Healthcare Support
    - Secure digital medical records for employees
    - Insurance benefit management
    - Wellness program tracking
    - HIPAA/GDPR compliant health data storage
 
-6. Smart Recruitment
-   - AI-powered candidate matching
-   - Automated interview scheduling based on interviewer availability
-   - Skill-based interviewer selection
-   - Collaborative hiring pipelines
+8. Workstream & Project Management
+   - Task creation and assignment
+   - Sprint planning and tracking
+   - Team collaboration tools
+   - Calendar sync with Google Calendar
+   - Milestone tracking and reporting
 
-AI Capabilities (The "Brain"):
-- RAG-Powered Knowledge Base: Instantly answers questions using your company's documents and data.
-- Intelligent Automation: Drafts emails, schedules meetings, and creates tasks automatically—waiting only for your final approval.
+AI Capabilities (The "Brain" of Karyam.ai):
+- RAG-Powered Knowledge Base: Instantly answers questions using your company's documents and data with Retrieval Augmented Generation.
+- Intelligent Automation: Drafts emails, schedules meetings, and creates tasks automatically — waiting only for your final approval.
 - Predictive Analytics: Analyzes "Task Velocity" vs. "Time Saved" to measure efficiency gains.
-- 24/7 Assistant: Always available to handle routine queries and operations.
+- 24/7 AI Assistant "Karya": Always available to handle routine queries and operations.
+- Natural Language Processing: Ask questions in plain English and get instant, accurate answers.
+- Document Intelligence: Upload and query documents, policies, and company data instantly.
 
 Integrations:
-Karyam.ai connects with your existing ecosystem:
+Karyam.ai seamlessly connects with your existing ecosystem:
 - IT: ServiceNow
 - HR: Keka, Workday
 - Communication: Slack, Microsoft Teams, Zoom, Gmail
 - Productivity: Jira, Google Calendar, DocuSign
 - Finance: SAP, Oracle
+- Cloud: Google Cloud Platform (GCP), AWS
+- More integrations are added regularly based on customer needs.
 
 Pricing Plans:
-1. Starter: ₹49,999/month
-   - Up to 100 employees
-   - HR & Attendance modules
-   - Basic AI automation
-
-2. Enterprise (Best Value): ₹1,49,999/month
-   - Unlimited employees
-   - All modules (HR, Finance, IT, Healthcare)
-   - Advanced RAG AI
-   - Priority Support
-
-3. Custom
-   - On-premise deployment options
-   - Dedicated infrastructure
+1. Free Demo: Free — Try before you buy
+   - 7-day full access trial
+   - All features unlocked
+   - Sample data included
+   - Interactive tutorials
+   - Email support
+   - No credit card required
+   
+2. Professional Plan (Most Popular): ₹49/employee/month
+   - Complete HR Management
+   - Project & Resource Management
+   - Time & Expense Tracking
+   - Billing & Invoicing
+   - Advanced Analytics & Reporting
+   - Finance & Accounting Suite
+   - Attendance & Payroll Integration
+   - IT Service Management
+   - Healthcare Records Management
+   - AI-Powered Automation
+   - RAG Knowledge Base
+   - Smart Interview Scheduling
+   - Multi-currency Support
+   - Custom Workflows
+   - 50+ Enterprise Integrations
+   - 24/7 Priority Support
+   - Dedicated Account Manager
+   
+3. Enterprise Plan: Custom pricing — Tailored solutions for large organizations
+   - Everything in Professional
+   - On-premise deployment option
    - Custom AI model training
+   - White-label solution
+   - SLA guarantees (99.99% uptime)
+   - Dedicated infrastructure
+   - Advanced security & compliance
+   - Custom integrations
+   - Priority feature development
+   - Dedicated success team
+   - Contact sales@karyam.ai for pricing
 
-Contact:
-Start your free trial today or watch the demo to see the future of work.
-Web: karyam.ai/dashboard
+Security & Compliance:
+- Enterprise-grade encryption (AES-256)
+- Role-based access control (RBAC)
+- HIPAA and GDPR compliant
+- SOC 2 Type II certified infrastructure
+- Regular security audits
+- Data residency options
+
+Deployment Options:
+- Cloud-hosted (managed by Karyam.ai on GCP)
+- On-premise deployment
+- Hybrid deployment options
+- 99.9% uptime SLA
+
+Support:
+- 24/7 customer support for Enterprise plans
+- Dedicated account manager
+- Comprehensive documentation and tutorials
+- Video demos available on our website
+- Free onboarding assistance for all plans
+
+Getting Started:
+1. Visit karyam.ai to explore features
+2. Watch the interactive demos
+3. Start your free 7-day demo — no credit card required, all features unlocked
+4. Upgrade to Professional at ₹49/employee/month for continued access
+5. Our team will help you set up and migrate your data
+
+Contact Information:
+- Website: karyam.ai
+- Dashboard: karyam.ai/dashboard
+- For inquiries, use the "Get Started" form on our website
+- We typically respond within 24 hours
+
+Technology Stack:
+Karyam.ai is built with modern, scalable technologies:
+- Frontend: React with Next.js and TypeScript for a fast, responsive UI
+- Backend: Python FastAPI for high-performance API
+- AI: Powered by advanced LLMs (Large Language Models) with RAG architecture
+- Database: PostgreSQL for reliable data storage
+- Deployment: Google Cloud Run for auto-scaling and reliability
+
+Company Information:
+Karyam.ai is developed by DeepSoft AI Technologies, a company focused on building intelligent enterprise solutions. The name "Karyam" comes from the Sanskrit word meaning "work" or "task," reflecting our mission to transform how work gets done.
+
+Frequently Asked Questions:
+
+Q: Is there a free trial?
+A: Yes! We offer a completely free 7-day demo with all features unlocked and sample data included. No credit card required. You can also sign up for the Professional plan at just ₹49/employee/month.
+
+Q: How long does implementation take?
+A: Most companies are up and running within 1-2 weeks. Our team handles data migration and setup.
+
+Q: Can I use just one module?
+A: Our Professional plan at ₹49/employee/month gives you access to all modules including HR, Finance, IT, Analytics, and more. For custom needs, contact us about our Enterprise plan.
+
+Q: Is my data safe?
+A: Absolutely. We use enterprise-grade encryption, role-based access control, and are compliant with HIPAA and GDPR standards.
+
+Q: Do you support custom integrations?
+A: Yes, our Custom plan includes API access and custom integration development.
+
+Q: What languages does the platform support?
+A: Currently, the platform interface is in English. Multi-language support is on our roadmap.
+
+Q: Can I export my data?
+A: Yes, you can export all your data at any time in standard formats (CSV, PDF, Excel).

@@ -25,7 +25,7 @@ export const demosData: Demo[] = [
     {
         id: 'getting-started-login',
         title: 'Getting Started - Login',
-        description: 'Learn how to sign in to Karyam.ai using password or social logins like Google and Microsoft.',
+        description: 'Learn how to sign in to Karyam.ai using password or Google login.',
         category: 'getting-started',
         icon: <LogIn size={28} />,
         estimatedTime: '1 min',
@@ -33,7 +33,7 @@ export const demosData: Demo[] = [
             {
                 image: '/demos/loginPage.png',
                 title: 'Welcome to Karyam Accounts',
-                description: 'The login page offers multiple ways to access your dashboard. You can sign in with Google, Microsoft, or use your password. The clean, modern interface guides you through the authentication process securely.',
+                description: 'The login page offers multiple ways to access your dashboard. You can sign in with Google or use your password. The clean, modern interface guides you through the authentication process securely.',
             }
         ]
     },

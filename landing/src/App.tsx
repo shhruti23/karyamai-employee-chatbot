@@ -580,7 +580,7 @@ function App() {
       <nav className={`navbar ${isScrolled ? 'scrolled' : ''}`}>
         <div className="nav-container">
           <a href="#" className="logo">
-            <img src="/logo.png" alt="Karyam.ai" className="logo-image" style={{ height: '40px', width: 'auto' }} />
+            <img src="/logo_png.jpg" alt="Karyam.ai" className="logo-image" style={{ height: '56px', width: 'auto' }} />
           </a>
 
           <ul className="nav-links">
@@ -1063,7 +1063,7 @@ function App() {
           <div className="footer-grid">
             <div className="footer-brand">
               <a href="#" className="logo">
-                <img src="/logo.png" alt="Karyam.ai" style={{ height: '36px', width: 'auto' }} />
+                <img src="/logo_png.jpg" alt="Karyam.ai" style={{ height: '48px', width: 'auto' }} />
               </a>
               <p>
                 Transforming enterprise operations with intelligent automation.
