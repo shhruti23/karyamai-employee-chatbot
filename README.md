@@ -1,148 +1,120 @@
-# Karyam.ai - Corporate Dashboard
+# Karyam.ai - Corporate OS
 
-A comprehensive corporate dashboard application with HR, Finance, Workstream, and Team management features.
+Karyam.ai is a comprehensive corporate dashboard and operating system designed to unify HR, Finance, and Workstream management into a single, cohesive platform. It aims to replace fragmented toolchains (Jira, Slack, HRIS) with an integrated, AI-first solution.
 
 ## Project Structure
 
-```
-karyamai/
-├── backend/           # FastAPI Backend
-│   ├── routes/        # API route handlers
-│   ├── main.py        # Application entry point
-│   ├── schemas.py     # Pydantic models
-│   ├── mock_data.py   # In-memory data store
-│   ├── auth.py        # Authentication utilities
-│   └── config.py      # Configuration settings
-│
-├── frontend/          # Next.js Frontend
-│   ├── src/
-│   │   ├── app/       # Next.js pages
-│   │   ├── components/# React components
-│   │   ├── contexts/  # React contexts
-│   │   ├── lib/       # Utilities & API client
-│   │   └── types/     # TypeScript types
-│   └── ...
-```
+The repository is organized as a monorepo containing:
 
-## Getting Started
+-   `backend/`: FastAPI application handling API requests, authentication, and database interactions.
+-   `frontend/`: Next.js 14 application providing the user interface.
+-   `landing/`: Marketing landing page (React/Vite).
+-   `docs/`: Detailed documentation and architectural guides.
+-   `implementation_plans/`: Specific feature implementation specs.
 
-### Backend
+## Architecture
 
-```bash
-cd backend
+Karyam.ai follows a modern, decoupled architecture:
 
-# Create virtual environment (optional)
-python -m venv venv
-source venv/bin/activate  # Linux/Mac
-# or
-.\venv\Scripts\activate   # Windows
+-   **Frontend**: Next.js 14 (App Router), TypeScript, Tailwind CSS, Framer Motion.
+-   **Backend**: FastAPI (Python 3.10+), Pydantic, SQLAlchemy/SQLModel.
+-   **Database**: PostgreSQL (Production) / SQLite (Local/Dev).
+-   **Infrastructure**: Docker, Google Cloud Run.
 
-# Install dependencies
-pip install -r requirements.txt
-
-# Run the server
-python main.py
-# or
-uvicorn main:app --reload --port 8000
-```
-
-The API will be available at `http://localhost:8000`
-- Swagger UI: `http://localhost:8000/docs`
-- ReDoc: `http://localhost:8000/redoc`
-
-### Frontend
-
-```bash
-cd frontend
-
-# Install dependencies
-npm install
-
-# Run development server
-npm run dev
-```
-
-The frontend will be available at `http://localhost:3000`
-
-### Landing Page
-
-```bash
-cd landing
-
-# Install dependencies
-npm install
-
-# Run development server
-npm run dev
-```
-
-The landing page will be available at `http://localhost:5173`
-
-## Demo Credentials
-
-| Role | Password | User |
-| :--- | :--- | :--- |
-| Accounts Manager | AM1 | Sarah Connor |
-| Accounts Employee | AE1 | Alex Chen |
-| Accounts Employee | AE2 | Maria Garcia |
-| Accounts Employee | AE3 | James Wilson |
-| HR Manager | HRM1 | Emily Blunt |
-| HR Employee | HRE1 | John Krasinski |
-| HR Employee | HRE2 | Jenna Fischer |
-
-## API Documentation
-
-See [Backend API Endpoints](./backend/API_ENDPOINTS.md) for complete API documentation.
+For a deep dive into the system design, see [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Features
 
-### Authentication
-- JWT-based authentication
-- Role-based access control (Manager/Employee)
-- Secure login/logout
+### HR Management
+-   **Employee Directory**: Centralized profile management.
+-   **Recruitment**: Applicant tracking and interview scheduling.
+-   **Attendance**: Leave management and regularization workflow.
+-   **Performance**: Reviews and goal tracking.
 
-### HR Module
-- Employee directory
-- Performance reviews
-- Recruitment & candidate tracking
-- Onboarding checklists
+### Finance
+-   **Payroll**: Automated payroll processing and tax calculation.
+-   **Expenses**: Claim submission and approval workflows.
+-   **General Ledger**: Chart of accounts and financial reporting.
 
-### Finance Module
-- General Ledger & Chart of Accounts
-- Accounts Payable & Receivable
-- Invoice management
-- Budget tracking
-- Expense claims & approvals
-- Payroll management
-- Tax management
-
-### Workstream (Project Management)
-- Jira-like project tracking
-- Sprint management
-- Task board (Kanban)
-- Epic & story points
-- Team velocity reports
+### Workstream
+-   **Project Management**: Kanban boards, sprints, and task tracking (Jira-style).
+-   **Time Tracking**: Integrated with tasks and attendance.
 
 ### Corporate
-- Team directory
-- Calendar & events
-- Benefits dashboard
+-   **Team Directory**: Visual organizational chart.
+-   **Calendar**: Unified team events and holidays.
 
-## Tech Stack
+## Getting Started
 
-**Backend:**
-- FastAPI (Python)
-- Pydantic for validation
-- JWT for authentication
-- In-memory data store (mock data)
+### Prerequisites
 
-**Frontend:**
-- Next.js 14 (React)
-- TypeScript
-- Tailwind CSS
-- Framer Motion
-- Recharts
+-   **Node.js**: v18+
+-   **Python**: v3.10+
+-   **Docker**: Optional (recommended for database).
+
+### Installation
+
+1.  **Clone the repository:**
+    ```bash
+    git clone https://github.com/DeepsoftAI-Tech/karyamai.git
+    cd karyamai
+    ```
+
+2.  **Backend Setup:**
+    ```bash
+    cd backend
+    python -m venv venv
+    # Windows
+    .\venv\Scripts\activate
+    # Linux/Mac
+    source venv/bin/activate
+    
+    pip install -r requirements.txt
+    
+    # Initialize Database (if using local SQLite)
+    python create_db_and_seed.py
+    
+    # Run Server
+    uvicorn main:app --reload --port 8000
+    ```
+    See [backend/README.md](backend/README.md) for detailed configuration.
+
+3.  **Frontend Setup:**
+    ```bash
+    cd frontend
+    npm install
+    npm run dev
+    ```
+    The application will be available at `http://localhost:3000`.
+
+## Demo Credentials
+
+| Role              | Username       | Password |
+| :---------------- | :------------- | :------- |
+| HR Manager        | Emily Blunt    | HRM1     |
+| Accounts Manager  | Sarah Connor   | AM1      |
+| Employee          | John Krasinski | HRE1     |
+
+## API Documentation
+
+The backend provides interactive API documentation:
+-   **Swagger UI**: `http://localhost:8000/docs`
+-   **ReDoc**: `http://localhost:8000/redoc`
+
+Refer to [backend/API_ENDPOINTS.md](backend/API_ENDPOINTS.md) for endpoint details.
+
+## Deployment
+
+The application is containerized using Docker. Deployment scripts for Google Cloud are available in the root directory:
+-   `deploy.ps1`: Windows PowerShell deployment script.
+-   `cloudbuild.yaml`: Google Cloud Build configuration.
+
+See `implementation_plans/GCP_DEPLOYMENT_PLAN.md` for deployment procedures.
+
+## Contributing
+
+Please refer to [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) for guidelines on code style, commit messages, and pull requests.
 
 ## License
 
-Proprietary - Karyam.ai © 2026
+Proprietary Software - Karyam.ai © 2026. All rights reserved.

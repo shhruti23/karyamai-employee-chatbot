@@ -86248,3 +86248,35 @@ RES: 200
 
 RES: 200
 
+REQ: GET http://127.0.0.1:8000/interviews/requests
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzEzMzQ0MzB9.CvOhmGONWKhaDUIhiznBqogplR7my9bPOfCQunVioo4
+REQ: GET http://127.0.0.1:8000/notifications
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzEzMzQ0MzB9.CvOhmGONWKhaDUIhiznBqogplR7my9bPOfCQunVioo4
+REQ: GET http://127.0.0.1:8000/interviews/upcoming
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzEzMzQ0MzB9.CvOhmGONWKhaDUIhiznBqogplR7my9bPOfCQunVioo4
+REQ: GET http://127.0.0.1:8000/notifications/unread-count
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzEzMzQ0MzB9.CvOhmGONWKhaDUIhiznBqogplR7my9bPOfCQunVioo4
+RES: 200
+
+RES: 200
+
+RES: 200
+
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/notifications
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzEzMzQ0MzB9.CvOhmGONWKhaDUIhiznBqogplR7my9bPOfCQunVioo4
+REQ: GET http://127.0.0.1:8000/notifications/unread-count
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzEzMzQ0MzB9.CvOhmGONWKhaDUIhiznBqogplR7my9bPOfCQunVioo4
+REQ: GET http://127.0.0.1:8000/interviews/upcoming
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzEzMzQ0MzB9.CvOhmGONWKhaDUIhiznBqogplR7my9bPOfCQunVioo4
+REQ: GET http://127.0.0.1:8000/interviews/requests
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzEzMzQ0MzB9.CvOhmGONWKhaDUIhiznBqogplR7my9bPOfCQunVioo4
+RES: 200
+
+RES: 200
+
+RES: 200
+
+RES: 200
+
