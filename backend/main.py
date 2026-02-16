@@ -27,18 +27,23 @@ from database import create_db_and_tables
 
 
 
+import anyio
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup actions
     try:
         from create_db_and_seed import seed_data
-        print("Starting database seeding...", flush=True)
-        seed_data()
-        print("Database seeding completed successfully.", flush=True)
+        from database import engine
+        print(f"INFO: Application starting up. LifeStyle: FastAPI. Database: {engine}", flush=True)
+        
+        # Run synchronous seeding in a thread to keep the event loop free
+        print("INFO: Starting database seeding in background thread...", flush=True)
+        await anyio.to_thread.run_sync(seed_data)
+        print("INFO: Database seeding completed successfully.", flush=True)
     except Exception as e:
         print(f"CRITICAL ERROR during startup/seeding: {e}", flush=True)
-        # We don't re-raise here to allow the app to start even if DB fails
-        # This helps in debugging via health check endpoints
+        # We don't re-raise here to allow the app to be reachable for debugging
     yield
     # Shutdown actions (if any)
 
