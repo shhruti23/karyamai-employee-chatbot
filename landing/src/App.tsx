@@ -581,6 +581,16 @@ function App() {
         <div className="nav-container">
           <a href="#" className="logo">
             <img src="/logo_png.jpg" alt="Karyam.ai" className="logo-image" style={{ height: '56px', width: 'auto' }} />
+            <span className="logo-text" style={{
+              fontFamily: "'Space Grotesk', sans-serif",
+              fontSize: '2rem',
+              fontWeight: 700,
+              background: 'linear-gradient(135deg, #60a5fa, #818cf8)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              backgroundClip: 'text',
+              marginLeft: '0.5rem'
+            }}>karyam.ai</span>
           </a>
 
           <ul className="nav-links">

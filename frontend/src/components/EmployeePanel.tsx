@@ -26,11 +26,11 @@ const mockEmployees: Employee[] = [{
   attendancePercentage: 95
 }, {
   id: '3',
-  name: 'James Wilson',
-  role: 'QA Engineer',
-  avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop',
+  name: 'Aakif Khan',
+  role: 'Senior Accountant',
+  avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop',
   status: 'available',
-  workloadLevel: 'low',
+  workloadLevel: 'medium',
   workloadPercentage: 45,
   activeTasks: 3,
   loggedHours: 5.0,
@@ -48,9 +48,9 @@ const mockEmployees: Employee[] = [{
   attendancePercentage: 100
 }, {
   id: '5',
-  name: 'David Kim',
-  role: 'DevOps Engineer',
-  avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=100&h=100&fit=crop',
+  name: 'Rahul Verma',
+  role: 'Sales Director',
+  avatar: 'https://ui-avatars.com/api/?name=Rahul+Verma&background=2563eb&color=fff',
   status: 'on-leave',
   workloadLevel: 'low',
   workloadPercentage: 0,
@@ -59,9 +59,9 @@ const mockEmployees: Employee[] = [{
   attendancePercentage: 88
 }, {
   id: '6',
-  name: 'Emma Thompson',
-  role: 'Product Manager',
-  avatar: 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=100&h=100&fit=crop',
+  name: 'Anjali Singh',
+  role: 'Recruitment Specialist',
+  avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&h=100&fit=crop',
   status: 'busy',
   workloadLevel: 'overload',
   workloadPercentage: 95,

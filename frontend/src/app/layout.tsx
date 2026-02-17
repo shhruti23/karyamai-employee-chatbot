@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     description: 'AI-Powered Manager Dashboard',
     icons: {
         icon: '/favicon.svg',
-        apple: '/logo_png.jpg',
+        apple: '/logo.png',
     },
 };
 

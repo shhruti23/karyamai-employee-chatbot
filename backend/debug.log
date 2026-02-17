@@ -88536,3 +88536,547 @@ RES: 200
 
 RES: 200
 
+REQ: GET http://127.0.0.1:8000/auth/me
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbTEiLCJleHAiOjE3NzExNjIzNDZ9.z76hn1PW7xFSYnz3kbUuFMbOWA6K4RTYhCcCembQV6c
+RES: 401
+
+REQ: POST http://127.0.0.1:8000/auth/login
+HDR: Auth=None
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/gl/accounts
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbTEiLCJleHAiOjE3NzE0MDY1OTl9.c14NbFyGhgN23fLW93iYEFY4Pkad5DV3th8roj54f_E
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/gl/journal-entries
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbTEiLCJleHAiOjE3NzE0MDY1OTl9.c14NbFyGhgN23fLW93iYEFY4Pkad5DV3th8roj54f_E
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/vendors
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbTEiLCJleHAiOjE3NzE0MDY1OTl9.c14NbFyGhgN23fLW93iYEFY4Pkad5DV3th8roj54f_E
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/customers
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbTEiLCJleHAiOjE3NzE0MDY1OTl9.c14NbFyGhgN23fLW93iYEFY4Pkad5DV3th8roj54f_E
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/invoices/payable
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbTEiLCJleHAiOjE3NzE0MDY1OTl9.c14NbFyGhgN23fLW93iYEFY4Pkad5DV3th8roj54f_E
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/invoices/receivable
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbTEiLCJleHAiOjE3NzE0MDY1OTl9.c14NbFyGhgN23fLW93iYEFY4Pkad5DV3th8roj54f_E
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/payments
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbTEiLCJleHAiOjE3NzE0MDY1OTl9.c14NbFyGhgN23fLW93iYEFY4Pkad5DV3th8roj54f_E
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/budgets
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbTEiLCJleHAiOjE3NzE0MDY1OTl9.c14NbFyGhgN23fLW93iYEFY4Pkad5DV3th8roj54f_E
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/expenses
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbTEiLCJleHAiOjE3NzE0MDY1OTl9.c14NbFyGhgN23fLW93iYEFY4Pkad5DV3th8roj54f_E
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/payroll
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbTEiLCJleHAiOjE3NzE0MDY1OTl9.c14NbFyGhgN23fLW93iYEFY4Pkad5DV3th8roj54f_E
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/taxes
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbTEiLCJleHAiOjE3NzE0MDY1OTl9.c14NbFyGhgN23fLW93iYEFY4Pkad5DV3th8roj54f_E
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/notifications
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbTEiLCJleHAiOjE3NzE0MDY1OTl9.c14NbFyGhgN23fLW93iYEFY4Pkad5DV3th8roj54f_E
+REQ: GET http://127.0.0.1:8000/notifications/unread-count
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbTEiLCJleHAiOjE3NzE0MDY1OTl9.c14NbFyGhgN23fLW93iYEFY4Pkad5DV3th8roj54f_E
+RES: 200
+
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/notifications
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbTEiLCJleHAiOjE3NzE0MDY1OTl9.c14NbFyGhgN23fLW93iYEFY4Pkad5DV3th8roj54f_E
+REQ: GET http://127.0.0.1:8000/notifications/unread-count
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbTEiLCJleHAiOjE3NzE0MDY1OTl9.c14NbFyGhgN23fLW93iYEFY4Pkad5DV3th8roj54f_E
+RES: 200
+
+RES: 200
+
+REQ: POST http://127.0.0.1:8000/auth/logout
+HDR: Auth=None
+RES: 401
+
+REQ: POST http://127.0.0.1:8000/auth/login
+HDR: Auth=None
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/gl/accounts
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2MTV9.FJT8mWgOYY1arA8NdCaP1n-Q0iqgghkM9rCqCCCoKBw
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/gl/journal-entries
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2MTV9.FJT8mWgOYY1arA8NdCaP1n-Q0iqgghkM9rCqCCCoKBw
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/vendors
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2MTV9.FJT8mWgOYY1arA8NdCaP1n-Q0iqgghkM9rCqCCCoKBw
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/customers
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2MTV9.FJT8mWgOYY1arA8NdCaP1n-Q0iqgghkM9rCqCCCoKBw
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/invoices/payable
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2MTV9.FJT8mWgOYY1arA8NdCaP1n-Q0iqgghkM9rCqCCCoKBw
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/invoices/receivable
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2MTV9.FJT8mWgOYY1arA8NdCaP1n-Q0iqgghkM9rCqCCCoKBw
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/payments
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2MTV9.FJT8mWgOYY1arA8NdCaP1n-Q0iqgghkM9rCqCCCoKBw
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/budgets
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2MTV9.FJT8mWgOYY1arA8NdCaP1n-Q0iqgghkM9rCqCCCoKBw
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/expenses
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2MTV9.FJT8mWgOYY1arA8NdCaP1n-Q0iqgghkM9rCqCCCoKBw
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/payroll
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2MTV9.FJT8mWgOYY1arA8NdCaP1n-Q0iqgghkM9rCqCCCoKBw
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/taxes
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2MTV9.FJT8mWgOYY1arA8NdCaP1n-Q0iqgghkM9rCqCCCoKBw
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/notifications
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2MTV9.FJT8mWgOYY1arA8NdCaP1n-Q0iqgghkM9rCqCCCoKBw
+REQ: GET http://127.0.0.1:8000/notifications/unread-count
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2MTV9.FJT8mWgOYY1arA8NdCaP1n-Q0iqgghkM9rCqCCCoKBw
+RES: 200
+
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/notifications
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2MTV9.FJT8mWgOYY1arA8NdCaP1n-Q0iqgghkM9rCqCCCoKBw
+REQ: GET http://127.0.0.1:8000/notifications/unread-count
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2MTV9.FJT8mWgOYY1arA8NdCaP1n-Q0iqgghkM9rCqCCCoKBw
+RES: 200
+
+RES: 200
+
+REQ: POST http://127.0.0.1:8000/auth/logout
+HDR: Auth=None
+RES: 401
+
+REQ: POST http://127.0.0.1:8000/auth/login
+HDR: Auth=None
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/gl/accounts
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTMiLCJleHAiOjE3NzE0MDY2MjR9.IEMDM8kW8_iTq7yywl6xY_s10DfFWzzreZvPeBqHLa4
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/gl/journal-entries
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTMiLCJleHAiOjE3NzE0MDY2MjR9.IEMDM8kW8_iTq7yywl6xY_s10DfFWzzreZvPeBqHLa4
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/vendors
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTMiLCJleHAiOjE3NzE0MDY2MjR9.IEMDM8kW8_iTq7yywl6xY_s10DfFWzzreZvPeBqHLa4
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/customers
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTMiLCJleHAiOjE3NzE0MDY2MjR9.IEMDM8kW8_iTq7yywl6xY_s10DfFWzzreZvPeBqHLa4
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/invoices/payable
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTMiLCJleHAiOjE3NzE0MDY2MjR9.IEMDM8kW8_iTq7yywl6xY_s10DfFWzzreZvPeBqHLa4
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/invoices/receivable
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTMiLCJleHAiOjE3NzE0MDY2MjR9.IEMDM8kW8_iTq7yywl6xY_s10DfFWzzreZvPeBqHLa4
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/payments
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTMiLCJleHAiOjE3NzE0MDY2MjR9.IEMDM8kW8_iTq7yywl6xY_s10DfFWzzreZvPeBqHLa4
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/budgets
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTMiLCJleHAiOjE3NzE0MDY2MjR9.IEMDM8kW8_iTq7yywl6xY_s10DfFWzzreZvPeBqHLa4
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/expenses
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTMiLCJleHAiOjE3NzE0MDY2MjR9.IEMDM8kW8_iTq7yywl6xY_s10DfFWzzreZvPeBqHLa4
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/payroll
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTMiLCJleHAiOjE3NzE0MDY2MjR9.IEMDM8kW8_iTq7yywl6xY_s10DfFWzzreZvPeBqHLa4
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/taxes
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTMiLCJleHAiOjE3NzE0MDY2MjR9.IEMDM8kW8_iTq7yywl6xY_s10DfFWzzreZvPeBqHLa4
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/notifications
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTMiLCJleHAiOjE3NzE0MDY2MjR9.IEMDM8kW8_iTq7yywl6xY_s10DfFWzzreZvPeBqHLa4
+REQ: GET http://127.0.0.1:8000/notifications/unread-count
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTMiLCJleHAiOjE3NzE0MDY2MjR9.IEMDM8kW8_iTq7yywl6xY_s10DfFWzzreZvPeBqHLa4
+RES: 200
+
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/notifications
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTMiLCJleHAiOjE3NzE0MDY2MjR9.IEMDM8kW8_iTq7yywl6xY_s10DfFWzzreZvPeBqHLa4
+REQ: GET http://127.0.0.1:8000/notifications/unread-count
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTMiLCJleHAiOjE3NzE0MDY2MjR9.IEMDM8kW8_iTq7yywl6xY_s10DfFWzzreZvPeBqHLa4
+RES: 200
+
+RES: 200
+
+REQ: POST http://127.0.0.1:8000/auth/logout
+HDR: Auth=None
+RES: 401
+
+REQ: POST http://127.0.0.1:8000/auth/login
+HDR: Auth=None
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/gl/accounts
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTIiLCJleHAiOjE3NzE0MDY2MzF9.6tEpOXZNjKsqZ205vEk-cAaYV3RguNUvuLxVK1XQRLE
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/gl/journal-entries
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTIiLCJleHAiOjE3NzE0MDY2MzF9.6tEpOXZNjKsqZ205vEk-cAaYV3RguNUvuLxVK1XQRLE
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/vendors
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTIiLCJleHAiOjE3NzE0MDY2MzF9.6tEpOXZNjKsqZ205vEk-cAaYV3RguNUvuLxVK1XQRLE
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/customers
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTIiLCJleHAiOjE3NzE0MDY2MzF9.6tEpOXZNjKsqZ205vEk-cAaYV3RguNUvuLxVK1XQRLE
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/invoices/payable
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTIiLCJleHAiOjE3NzE0MDY2MzF9.6tEpOXZNjKsqZ205vEk-cAaYV3RguNUvuLxVK1XQRLE
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/invoices/receivable
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTIiLCJleHAiOjE3NzE0MDY2MzF9.6tEpOXZNjKsqZ205vEk-cAaYV3RguNUvuLxVK1XQRLE
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/payments
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTIiLCJleHAiOjE3NzE0MDY2MzF9.6tEpOXZNjKsqZ205vEk-cAaYV3RguNUvuLxVK1XQRLE
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/budgets
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTIiLCJleHAiOjE3NzE0MDY2MzF9.6tEpOXZNjKsqZ205vEk-cAaYV3RguNUvuLxVK1XQRLE
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/expenses
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTIiLCJleHAiOjE3NzE0MDY2MzF9.6tEpOXZNjKsqZ205vEk-cAaYV3RguNUvuLxVK1XQRLE
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/payroll
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTIiLCJleHAiOjE3NzE0MDY2MzF9.6tEpOXZNjKsqZ205vEk-cAaYV3RguNUvuLxVK1XQRLE
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/taxes
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTIiLCJleHAiOjE3NzE0MDY2MzF9.6tEpOXZNjKsqZ205vEk-cAaYV3RguNUvuLxVK1XQRLE
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/notifications
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTIiLCJleHAiOjE3NzE0MDY2MzF9.6tEpOXZNjKsqZ205vEk-cAaYV3RguNUvuLxVK1XQRLE
+REQ: GET http://127.0.0.1:8000/notifications/unread-count
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTIiLCJleHAiOjE3NzE0MDY2MzF9.6tEpOXZNjKsqZ205vEk-cAaYV3RguNUvuLxVK1XQRLE
+RES: 200
+
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/notifications
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTIiLCJleHAiOjE3NzE0MDY2MzF9.6tEpOXZNjKsqZ205vEk-cAaYV3RguNUvuLxVK1XQRLE
+REQ: GET http://127.0.0.1:8000/notifications/unread-count
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTIiLCJleHAiOjE3NzE0MDY2MzF9.6tEpOXZNjKsqZ205vEk-cAaYV3RguNUvuLxVK1XQRLE
+RES: 200
+
+RES: 200
+
+REQ: POST http://127.0.0.1:8000/auth/logout
+HDR: Auth=None
+RES: 401
+
+REQ: POST http://127.0.0.1:8000/auth/login
+HDR: Auth=None
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/gl/accounts
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocm0xIiwiZXhwIjoxNzcxNDA2NjM5fQ.-9nOK7ofT9_IBlBG3NKz5kiEto4FC4UVas6805gVWh8
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/gl/journal-entries
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocm0xIiwiZXhwIjoxNzcxNDA2NjM5fQ.-9nOK7ofT9_IBlBG3NKz5kiEto4FC4UVas6805gVWh8
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/vendors
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocm0xIiwiZXhwIjoxNzcxNDA2NjM5fQ.-9nOK7ofT9_IBlBG3NKz5kiEto4FC4UVas6805gVWh8
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/customers
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocm0xIiwiZXhwIjoxNzcxNDA2NjM5fQ.-9nOK7ofT9_IBlBG3NKz5kiEto4FC4UVas6805gVWh8
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/invoices/payable
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocm0xIiwiZXhwIjoxNzcxNDA2NjM5fQ.-9nOK7ofT9_IBlBG3NKz5kiEto4FC4UVas6805gVWh8
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/invoices/receivable
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocm0xIiwiZXhwIjoxNzcxNDA2NjM5fQ.-9nOK7ofT9_IBlBG3NKz5kiEto4FC4UVas6805gVWh8
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/payments
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocm0xIiwiZXhwIjoxNzcxNDA2NjM5fQ.-9nOK7ofT9_IBlBG3NKz5kiEto4FC4UVas6805gVWh8
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/budgets
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocm0xIiwiZXhwIjoxNzcxNDA2NjM5fQ.-9nOK7ofT9_IBlBG3NKz5kiEto4FC4UVas6805gVWh8
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/expenses
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocm0xIiwiZXhwIjoxNzcxNDA2NjM5fQ.-9nOK7ofT9_IBlBG3NKz5kiEto4FC4UVas6805gVWh8
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/payroll
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocm0xIiwiZXhwIjoxNzcxNDA2NjM5fQ.-9nOK7ofT9_IBlBG3NKz5kiEto4FC4UVas6805gVWh8
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/taxes
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocm0xIiwiZXhwIjoxNzcxNDA2NjM5fQ.-9nOK7ofT9_IBlBG3NKz5kiEto4FC4UVas6805gVWh8
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/notifications
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocm0xIiwiZXhwIjoxNzcxNDA2NjM5fQ.-9nOK7ofT9_IBlBG3NKz5kiEto4FC4UVas6805gVWh8
+REQ: GET http://127.0.0.1:8000/notifications/unread-count
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocm0xIiwiZXhwIjoxNzcxNDA2NjM5fQ.-9nOK7ofT9_IBlBG3NKz5kiEto4FC4UVas6805gVWh8
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/hr/candidates
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocm0xIiwiZXhwIjoxNzcxNDA2NjM5fQ.-9nOK7ofT9_IBlBG3NKz5kiEto4FC4UVas6805gVWh8
+REQ: GET http://127.0.0.1:8000/hr/jobs
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocm0xIiwiZXhwIjoxNzcxNDA2NjM5fQ.-9nOK7ofT9_IBlBG3NKz5kiEto4FC4UVas6805gVWh8
+REQ: GET http://127.0.0.1:8000/employees
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocm0xIiwiZXhwIjoxNzcxNDA2NjM5fQ.-9nOK7ofT9_IBlBG3NKz5kiEto4FC4UVas6805gVWh8
+REQ: GET http://127.0.0.1:8000/notifications
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocm0xIiwiZXhwIjoxNzcxNDA2NjM5fQ.-9nOK7ofT9_IBlBG3NKz5kiEto4FC4UVas6805gVWh8
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/notifications/unread-count
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocm0xIiwiZXhwIjoxNzcxNDA2NjM5fQ.-9nOK7ofT9_IBlBG3NKz5kiEto4FC4UVas6805gVWh8
+RES: 200
+
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/hr/jobs
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocm0xIiwiZXhwIjoxNzcxNDA2NjM5fQ.-9nOK7ofT9_IBlBG3NKz5kiEto4FC4UVas6805gVWh8
+RES: 200
+
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/hr/candidates
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocm0xIiwiZXhwIjoxNzcxNDA2NjM5fQ.-9nOK7ofT9_IBlBG3NKz5kiEto4FC4UVas6805gVWh8
+REQ: GET http://127.0.0.1:8000/employees
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocm0xIiwiZXhwIjoxNzcxNDA2NjM5fQ.-9nOK7ofT9_IBlBG3NKz5kiEto4FC4UVas6805gVWh8
+RES: 200
+
+RES: 200
+
+RES: 200
+
+RES: 200
+
+REQ: POST http://127.0.0.1:8000/auth/logout
+HDR: Auth=None
+RES: 401
+
+REQ: POST http://127.0.0.1:8000/auth/login
+HDR: Auth=None
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/gl/accounts
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocmUxIiwiZXhwIjoxNzcxNDA2NjQ4fQ.Z8rl1uhnGFIM-xIh8SQjIAQs9WBcHhH7z6JElerHZ20
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/gl/journal-entries
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocmUxIiwiZXhwIjoxNzcxNDA2NjQ4fQ.Z8rl1uhnGFIM-xIh8SQjIAQs9WBcHhH7z6JElerHZ20
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/vendors
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocmUxIiwiZXhwIjoxNzcxNDA2NjQ4fQ.Z8rl1uhnGFIM-xIh8SQjIAQs9WBcHhH7z6JElerHZ20
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/customers
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocmUxIiwiZXhwIjoxNzcxNDA2NjQ4fQ.Z8rl1uhnGFIM-xIh8SQjIAQs9WBcHhH7z6JElerHZ20
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/invoices/payable
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocmUxIiwiZXhwIjoxNzcxNDA2NjQ4fQ.Z8rl1uhnGFIM-xIh8SQjIAQs9WBcHhH7z6JElerHZ20
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/invoices/receivable
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocmUxIiwiZXhwIjoxNzcxNDA2NjQ4fQ.Z8rl1uhnGFIM-xIh8SQjIAQs9WBcHhH7z6JElerHZ20
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/payments
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocmUxIiwiZXhwIjoxNzcxNDA2NjQ4fQ.Z8rl1uhnGFIM-xIh8SQjIAQs9WBcHhH7z6JElerHZ20
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/budgets
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocmUxIiwiZXhwIjoxNzcxNDA2NjQ4fQ.Z8rl1uhnGFIM-xIh8SQjIAQs9WBcHhH7z6JElerHZ20
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/expenses
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocmUxIiwiZXhwIjoxNzcxNDA2NjQ4fQ.Z8rl1uhnGFIM-xIh8SQjIAQs9WBcHhH7z6JElerHZ20
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/payroll
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocmUxIiwiZXhwIjoxNzcxNDA2NjQ4fQ.Z8rl1uhnGFIM-xIh8SQjIAQs9WBcHhH7z6JElerHZ20
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/taxes
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocmUxIiwiZXhwIjoxNzcxNDA2NjQ4fQ.Z8rl1uhnGFIM-xIh8SQjIAQs9WBcHhH7z6JElerHZ20
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/notifications
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocmUxIiwiZXhwIjoxNzcxNDA2NjQ4fQ.Z8rl1uhnGFIM-xIh8SQjIAQs9WBcHhH7z6JElerHZ20
+REQ: GET http://127.0.0.1:8000/notifications/unread-count
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocmUxIiwiZXhwIjoxNzcxNDA2NjQ4fQ.Z8rl1uhnGFIM-xIh8SQjIAQs9WBcHhH7z6JElerHZ20
+REQ: GET http://127.0.0.1:8000/interviews/requests
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocmUxIiwiZXhwIjoxNzcxNDA2NjQ4fQ.Z8rl1uhnGFIM-xIh8SQjIAQs9WBcHhH7z6JElerHZ20
+REQ: GET http://127.0.0.1:8000/interviews/upcoming
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocmUxIiwiZXhwIjoxNzcxNDA2NjQ4fQ.Z8rl1uhnGFIM-xIh8SQjIAQs9WBcHhH7z6JElerHZ20
+RES: 200
+
+RES: 200
+
+RES: 200
+
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/notifications
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocmUxIiwiZXhwIjoxNzcxNDA2NjQ4fQ.Z8rl1uhnGFIM-xIh8SQjIAQs9WBcHhH7z6JElerHZ20
+REQ: GET http://127.0.0.1:8000/notifications/unread-count
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocmUxIiwiZXhwIjoxNzcxNDA2NjQ4fQ.Z8rl1uhnGFIM-xIh8SQjIAQs9WBcHhH7z6JElerHZ20
+REQ: GET http://127.0.0.1:8000/interviews/upcoming
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocmUxIiwiZXhwIjoxNzcxNDA2NjQ4fQ.Z8rl1uhnGFIM-xIh8SQjIAQs9WBcHhH7z6JElerHZ20
+REQ: GET http://127.0.0.1:8000/interviews/requests
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJocmUxIiwiZXhwIjoxNzcxNDA2NjQ4fQ.Z8rl1uhnGFIM-xIh8SQjIAQs9WBcHhH7z6JElerHZ20
+RES: 200
+
+RES: 200
+
+RES: 200
+
+RES: 200
+
+REQ: POST http://127.0.0.1:8000/auth/logout
+HDR: Auth=None
+RES: 401
+
+REQ: POST http://127.0.0.1:8000/auth/login
+HDR: Auth=None
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/gl/accounts
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2NTh9.BjYimxCXKgJXhvSywwG8W7oGTbhIJNpJPLvsiYzRN8E
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/gl/journal-entries
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2NTh9.BjYimxCXKgJXhvSywwG8W7oGTbhIJNpJPLvsiYzRN8E
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/vendors
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2NTh9.BjYimxCXKgJXhvSywwG8W7oGTbhIJNpJPLvsiYzRN8E
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/customers
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2NTh9.BjYimxCXKgJXhvSywwG8W7oGTbhIJNpJPLvsiYzRN8E
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/invoices/payable
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2NTh9.BjYimxCXKgJXhvSywwG8W7oGTbhIJNpJPLvsiYzRN8E
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/invoices/receivable
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2NTh9.BjYimxCXKgJXhvSywwG8W7oGTbhIJNpJPLvsiYzRN8E
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/payments
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2NTh9.BjYimxCXKgJXhvSywwG8W7oGTbhIJNpJPLvsiYzRN8E
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/budgets
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2NTh9.BjYimxCXKgJXhvSywwG8W7oGTbhIJNpJPLvsiYzRN8E
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/expenses
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2NTh9.BjYimxCXKgJXhvSywwG8W7oGTbhIJNpJPLvsiYzRN8E
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/payroll
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2NTh9.BjYimxCXKgJXhvSywwG8W7oGTbhIJNpJPLvsiYzRN8E
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/finance/taxes
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2NTh9.BjYimxCXKgJXhvSywwG8W7oGTbhIJNpJPLvsiYzRN8E
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/notifications
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2NTh9.BjYimxCXKgJXhvSywwG8W7oGTbhIJNpJPLvsiYzRN8E
+REQ: GET http://127.0.0.1:8000/notifications/unread-count
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2NTh9.BjYimxCXKgJXhvSywwG8W7oGTbhIJNpJPLvsiYzRN8E
+RES: 200
+
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/notifications
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2NTh9.BjYimxCXKgJXhvSywwG8W7oGTbhIJNpJPLvsiYzRN8E
+REQ: GET http://127.0.0.1:8000/notifications/unread-count
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2NTh9.BjYimxCXKgJXhvSywwG8W7oGTbhIJNpJPLvsiYzRN8E
+RES: 200
+
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/notifications
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2NTh9.BjYimxCXKgJXhvSywwG8W7oGTbhIJNpJPLvsiYzRN8E
+REQ: GET http://127.0.0.1:8000/notifications/unread-count
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2NTh9.BjYimxCXKgJXhvSywwG8W7oGTbhIJNpJPLvsiYzRN8E
+RES: 200
+
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/notifications
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2NTh9.BjYimxCXKgJXhvSywwG8W7oGTbhIJNpJPLvsiYzRN8E
+REQ: GET http://127.0.0.1:8000/notifications/unread-count
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2NTh9.BjYimxCXKgJXhvSywwG8W7oGTbhIJNpJPLvsiYzRN8E
+RES: 200
+
+RES: 200
+
+REQ: GET http://127.0.0.1:8000/notifications
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2NTh9.BjYimxCXKgJXhvSywwG8W7oGTbhIJNpJPLvsiYzRN8E
+REQ: GET http://127.0.0.1:8000/notifications/unread-count
+HDR: Auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZTEiLCJleHAiOjE3NzE0MDY2NTh9.BjYimxCXKgJXhvSywwG8W7oGTbhIJNpJPLvsiYzRN8E
+RES: 200
+
+RES: 200
+
+REQ: POST http://127.0.0.1:8000/auth/logout
+HDR: Auth=None
+RES: 401
+

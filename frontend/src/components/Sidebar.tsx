@@ -224,13 +224,16 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                                     router.push(target);
                                     onClose();
                                 }}>
-                                    <img
-                                        src="/logo_png.jpg"
-                                        alt="Karyam.ai"
-                                        className="h-12 w-auto object-contain"
-                                    />
+                                    <div className="flex items-center space-x-3">
+                                        <img
+                                            src="/logo.png"
+                                            alt="Karyam.ai"
+                                            className="h-10 w-auto object-contain"
+                                        />
+                                        <span className="text-xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent dark:text-white">karyam.ai</span>
+                                    </div>
                                     {user && (
-                                        <p className="text-xs text-gray-500 dark:text-gray-400 ml-2">{user.department} • {user.role}</p>
+                                        <p className="text-xs text-gray-500 dark:text-gray-400 ml-2 hidden sm:block border-l border-gray-300 dark:border-gray-700 pl-2">{user.department} • {user.role}</p>
                                     )}
                                 </div>
                                 <button

@@ -20,21 +20,30 @@ export function LoadingScreen({ message = 'Loading...' }: LoadingScreenProps) {
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.5, ease: 'easeOut' }}
-                className="relative z-10"
+                className="relative z-10 flex items-center justify-center gap-6"
             >
                 <motion.img
-                    src="/logo_png.jpg"
+                    src="/logo.png"
                     alt="Karyam.ai"
                     className="h-24 w-auto object-contain drop-shadow-lg"
                     animate={{
                         scale: [1, 1.02, 1],
+                        rotate: [0, 5, -5, 0],
                     }}
                     transition={{
-                        duration: 2,
+                        duration: 3,
                         repeat: Infinity,
                         ease: 'easeInOut'
                     }}
                 />
+                <motion.span
+                    className="text-5xl font-extrabold tracking-tight bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 bg-clip-text text-transparent dark:from-blue-400 dark:via-indigo-400 dark:to-violet-400 drop-shadow-sm"
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.3, duration: 0.5 }}
+                >
+                    karyam.ai
+                </motion.span>
             </motion.div>
 
             {/* Loading indicator */}

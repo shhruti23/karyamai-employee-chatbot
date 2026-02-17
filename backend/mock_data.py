@@ -16,28 +16,28 @@ def generate_id() -> str:
 USERS = [
     {
         "id": "admin1",
-        "name": "IT Administrator",
+        "name": "Ganesh Sharma",
         "email": "itadmin@deepsoft.io",
         "role": "admin",
         "department": "Admin",
         "position": "System Administrator",
-        "avatar": "https://ui-avatars.com/api/?name=IT+Admin&background=dc2626&color=fff",
+        "avatar": "https://ui-avatars.com/api/?name=Ganesh+Sharma&background=dc2626&color=fff",
         "phone": "+1-555-0000",
         "password": "ABC123"
     },
     {
         "id": "am1",
-        "name": "Accounts Manager",
+        "name": "Saurabh Gupta",
         "email": "accounthead@deepsoft.io",
         "role": "manager",
         "department": "Accounts",
         "position": "Accounts Manager",
-        "avatar": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop",
+        "avatar": "https://ui-avatars.com/api/?name=Saurabh+Gupta&background=0D8ABC&color=fff",
         "password": "AM1"
     },
     {
         "id": "ae1",
-        "name": "Accounts Employee 1",
+        "name": "Aakif Khan",
         "email": "employee@deepsoft.io",
         "role": "employee",
         "department": "Accounts",
@@ -47,52 +47,52 @@ USERS = [
     },
     {
         "id": "ae2",
-        "name": "Accounts Employee 2",
+        "name": "Alex Chen",
         "email": "employee2@deepsoft.io",
         "role": "employee",
         "department": "Accounts",
         "position": "Financial Analyst",
-        "avatar": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop",
+        "avatar": "https://ui-avatars.com/api/?name=Alex+Chen&background=random",
         "password": "AE2"
     },
     {
         "id": "ae3",
-        "name": "Accounts Employee 3",
+        "name": "Maria Garcia",
         "email": "employee3@deepsoft.io",
         "role": "employee",
         "department": "Accounts",
         "position": "Accounts Clerk",
-        "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop",
+        "avatar": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop",
         "password": "AE3"
     },
     {
         "id": "hrm1",
-        "name": "HR Manager",
+        "name": "Sarah Connor",
         "email": "hrmanager@deepsoft.io",
         "role": "manager",
         "department": "HR",
         "position": "HR Director",
-        "avatar": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=200&h=200&fit=crop",
+        "avatar": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop",
         "password": "HRM1"
     },
     {
         "id": "hre1",
-        "name": "HR Employee 1",
+        "name": "Anjali Singh",
         "email": "hremployee@deepsoft.io",
         "role": "employee",
         "department": "HR",
         "position": "Recruitment Specialist",
-        "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop",
+        "avatar": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=200&h=200&fit=crop",
         "password": "HRE1"
     },
     {
         "id": "sales1",
-        "name": "Sales Manager",
+        "name": "Rahul Verma",
         "email": "sales@karyam.ai",
         "role": "manager",
         "department": "Sales",
         "position": "Sales Director",
-        "avatar": "https://ui-avatars.com/api/?name=Sales+Manager&background=2563eb&color=fff",
+        "avatar": "https://ui-avatars.com/api/?name=Rahul+Verma&background=2563eb&color=fff",
         "password": "SALES1"
     }
 ]
@@ -103,7 +103,7 @@ USERS = [
 EMPLOYEES = [
     {
         "id": "ae1",
-        "name": "Accounts Employee 1",
+        "name": "Aakif Khan",
         "email": "employee@deepsoft.io",
         "role": "Senior Accountant",
         "department": "Accounts",
@@ -121,12 +121,12 @@ EMPLOYEES = [
     },
     {
         "id": "ae2",
-        "name": "Accounts Employee 2",
+        "name": "Alex Chen",
         "email": "employee2@deepsoft.io",
         "role": "Financial Analyst",
         "department": "Accounts",
         "position": "Financial Analyst",
-        "avatar": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop",
+        "avatar": "https://ui-avatars.com/api/?name=Alex+Chen&background=random",
         "phone": "+1-555-0102",
         "location": "New York, NY",
         "status": "busy",
@@ -139,12 +139,12 @@ EMPLOYEES = [
     },
     {
         "id": "ae3",
-        "name": "Accounts Employee 3",
+        "name": "Maria Garcia",
         "email": "employee3@deepsoft.io",
         "role": "Accounts Clerk",
         "department": "Accounts",
         "position": "Accounts Clerk",
-        "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop",
+        "avatar": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop",
         "phone": "+1-555-0103",
         "location": "Austin, TX",
         "status": "on-leave",
@@ -191,12 +191,12 @@ EMPLOYEES = [
     },
     {
         "id": "sales1",
-        "name": "Sales Manager",
+        "name": "Rahul Verma",
         "email": "sales@karyam.ai",
         "role": "Sales Director",
         "department": "Sales",
         "position": "Sales Director",
-        "avatar": "https://ui-avatars.com/api/?name=Sales+Manager&background=2563eb&color=fff",
+        "avatar": "https://ui-avatars.com/api/?name=Rahul+Verma&background=2563eb&color=fff",
         "phone": "+1-555-0106",
         "location": "Chicago, IL",
         "status": "available",
@@ -215,7 +215,7 @@ EMPLOYEES = [
 PERFORMANCE_REVIEWS = [
     {
         "id": "pr1",
-        "employee_id": "1",
+        "employee_id": "ae2",
         "employee_name": "Alex Chen",
         "reviewer_id": "5",
         "reviewer_name": "John Doe",
@@ -232,7 +232,7 @@ PERFORMANCE_REVIEWS = [
     },
     {
         "id": "pr2",
-        "employee_id": "2",
+        "employee_id": "ae3",
         "employee_name": "Maria Garcia",
         "reviewer_id": "5",
         "reviewer_name": "John Doe",
@@ -399,18 +399,18 @@ BUDGETS = [
 ]
 
 EXPENSES = [
-    {"id": "exp1", "employee_id": "ae1", "employee_name": "Alex Chen", "date": "2026-01-09", "category": "Travel", "description": "Client meeting - flight tickets", "amount": 450, "receipt": None, "status": "Submitted", "approved_by": None, "approval_date": None, "notes": None},
-    {"id": "exp2", "employee_id": "ae1", "employee_name": "Alex Chen", "date": "2026-01-08", "category": "Meals", "description": "Team lunch", "amount": 85, "receipt": None, "status": "Approved", "approved_by": "Sarah Connor", "approval_date": "2026-01-09", "notes": None},
-    {"id": "exp3", "employee_id": "ae2", "employee_name": "Maria Garcia", "date": "2026-01-07", "category": "Software", "description": "Annual subscription - Design tool", "amount": 299, "receipt": None, "status": "Submitted", "approved_by": None, "approval_date": None, "notes": None},
-    {"id": "exp4", "employee_id": "ae1", "employee_name": "Alex Chen", "date": "2026-01-05", "category": "Office Supplies", "description": "Keyboard and mouse", "amount": 120, "receipt": None, "status": "Reimbursed", "approved_by": "Sarah Connor", "approval_date": "2026-01-06", "notes": None},
-    {"id": "exp5", "employee_id": "ae3", "employee_name": "James Wilson", "date": "2026-01-04", "category": "Travel", "description": "Conference registration", "amount": 500, "receipt": None, "status": "Rejected", "approved_by": "Sarah Connor", "approval_date": None, "notes": "Exceeds conference budget"}
+    {"id": "exp1", "employee_id": "ae1", "employee_name": "Aakif Khan", "date": "2026-01-09", "category": "Travel", "description": "Client meeting - flight tickets", "amount": 450, "receipt": None, "status": "Submitted", "approved_by": None, "approval_date": None, "notes": None},
+    {"id": "exp2", "employee_id": "ae1", "employee_name": "Aakif Khan", "date": "2026-01-08", "category": "Meals", "description": "Team lunch", "amount": 85, "receipt": None, "status": "Approved", "approved_by": "Sarah Connor", "approval_date": "2026-01-09", "notes": None},
+    {"id": "exp3", "employee_id": "ae2", "employee_name": "Alex Chen", "date": "2026-01-07", "category": "Software", "description": "Annual subscription - Design tool", "amount": 299, "receipt": None, "status": "Submitted", "approved_by": None, "approval_date": None, "notes": None},
+    {"id": "exp4", "employee_id": "ae1", "employee_name": "Aakif Khan", "date": "2026-01-05", "category": "Office Supplies", "description": "Keyboard and mouse", "amount": 120, "receipt": None, "status": "Reimbursed", "approved_by": "Sarah Connor", "approval_date": "2026-01-06", "notes": None},
+    {"id": "exp5", "employee_id": "ae3", "employee_name": "Maria Garcia", "date": "2026-01-04", "category": "Travel", "description": "Conference registration", "amount": 500, "receipt": None, "status": "Rejected", "approved_by": "Sarah Connor", "approval_date": None, "notes": "Exceeds conference budget"}
 ]
 
 PAYROLL_RECORDS = [
-    {"id": "pr1", "employee_id": "ae1", "employee_name": "Alex Chen", "period": "December 2025", "basic_salary": 8000, "allowances": 500, "deductions": 200, "tax_withheld": 1500, "net_pay": 6800, "status": "Paid", "payment_date": "2025-12-28"},
-    {"id": "pr2", "employee_id": "ae2", "employee_name": "Maria Garcia", "period": "December 2025", "basic_salary": 7500, "allowances": 400, "deductions": 150, "tax_withheld": 1400, "net_pay": 6350, "status": "Paid", "payment_date": "2025-12-28"},
-    {"id": "pr3", "employee_id": "ae3", "employee_name": "James Wilson", "period": "December 2025", "basic_salary": 6000, "allowances": 300, "deductions": 100, "tax_withheld": 1100, "net_pay": 5100, "status": "Paid", "payment_date": "2025-12-28"},
-    {"id": "pr4", "employee_id": "ae1", "employee_name": "Alex Chen", "period": "January 2026", "basic_salary": 8000, "allowances": 500, "deductions": 200, "tax_withheld": 1500, "net_pay": 6800, "status": "Pending", "payment_date": None}
+    {"id": "pr1", "employee_id": "ae1", "employee_name": "Aakif Khan", "period": "December 2025", "basic_salary": 8000, "allowances": 500, "deductions": 200, "tax_withheld": 1500, "net_pay": 6800, "status": "Paid", "payment_date": "2025-12-28"},
+    {"id": "pr2", "employee_id": "ae2", "employee_name": "Alex Chen", "period": "December 2025", "basic_salary": 7500, "allowances": 400, "deductions": 150, "tax_withheld": 1400, "net_pay": 6350, "status": "Paid", "payment_date": "2025-12-28"},
+    {"id": "pr3", "employee_id": "ae3", "employee_name": "Maria Garcia", "period": "December 2025", "basic_salary": 6000, "allowances": 300, "deductions": 100, "tax_withheld": 1100, "net_pay": 5100, "status": "Paid", "payment_date": "2025-12-28"},
+    {"id": "pr4", "employee_id": "ae1", "employee_name": "Aakif Khan", "period": "January 2026", "basic_salary": 8000, "allowances": 500, "deductions": 200, "tax_withheld": 1500, "net_pay": 6800, "status": "Pending", "payment_date": None}
 ]
 
 TAX_RECORDS = [
@@ -446,7 +446,7 @@ WORKSTREAM_TASKS = [
         "id": "t-1", "key": "KAR-101", "title": "Implement OAuth 2.0 login flow",
         "description": "Set up OAuth integration with Google and GitHub providers",
         "type": "story", "status": "in-progress", "priority": "highest",
-        "assignee": {"id": "1", "name": "Alex Chen", "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop"},
+        "assignee": {"id": "ae2", "name": "Alex Chen", "avatar": "https://ui-avatars.com/api/?name=Alex+Chen&background=random"},
         "reporter": {"id": "5", "name": "John Doe", "avatar": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop"},
         "project_id": "proj-1", "epic_id": "epic-1", "sprint_id": "sprint-1",
         "story_points": 8, "due_date": "Jan 10", "created_at": "Dec 15", "updated_at": "Jan 5",
@@ -455,7 +455,7 @@ WORKSTREAM_TASKS = [
     {
         "id": "t-2", "key": "KAR-102", "title": "Design new dashboard header component",
         "description": None, "type": "task", "status": "review", "priority": "high",
-        "assignee": {"id": "2", "name": "Maria Garcia", "avatar": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop"},
+        "assignee": {"id": "ae3", "name": "Maria Garcia", "avatar": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop"},
         "reporter": {"id": "5", "name": "John Doe", "avatar": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop"},
         "project_id": "proj-1", "epic_id": "epic-2", "sprint_id": "sprint-1",
         "story_points": 5, "due_date": "Jan 8", "created_at": "Dec 20", "updated_at": "Jan 6",
@@ -464,8 +464,8 @@ WORKSTREAM_TASKS = [
     {
         "id": "t-3", "key": "KAR-103", "title": "Fix memory leak in chart component",
         "description": None, "type": "bug", "status": "todo", "priority": "high",
-        "assignee": {"id": "3", "name": "James Wilson", "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop"},
-        "reporter": {"id": "1", "name": "Alex Chen", "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop"},
+        "assignee": {"id": "ae1", "name": "Aakif Khan", "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop"},
+        "reporter": {"id": "ae2", "name": "Alex Chen", "avatar": "https://ui-avatars.com/api/?name=Alex+Chen&background=random"},
         "project_id": "proj-1", "epic_id": "epic-3", "sprint_id": "sprint-1",
         "story_points": 3, "due_date": "Jan 12", "created_at": "Jan 2", "updated_at": "Jan 2",
         "labels": ["bug", "performance"], "comments": 0, "attachments": 0
@@ -482,8 +482,8 @@ WORKSTREAM_TASKS = [
     {
         "id": "t-5", "key": "KAR-105", "title": "Write unit tests for auth module",
         "description": None, "type": "subtask", "status": "in-progress", "priority": "medium",
-        "assignee": {"id": "1", "name": "Alex Chen", "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop"},
-        "reporter": {"id": "1", "name": "Alex Chen", "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop"},
+        "assignee": {"id": "ae2", "name": "Alex Chen", "avatar": "https://ui-avatars.com/api/?name=Alex+Chen&background=random"},
+        "reporter": {"id": "ae2", "name": "Alex Chen", "avatar": "https://ui-avatars.com/api/?name=Alex+Chen&background=random"},
         "project_id": "proj-1", "epic_id": "epic-1", "sprint_id": "sprint-1",
         "story_points": 3, "due_date": None, "created_at": "Jan 4", "updated_at": "Jan 5",
         "labels": ["testing"], "comments": 0, "attachments": 0
@@ -491,7 +491,7 @@ WORKSTREAM_TASKS = [
     {
         "id": "t-6", "key": "KAR-106", "title": "Update API documentation",
         "description": None, "type": "task", "status": "todo", "priority": "low",
-        "assignee": {"id": "3", "name": "James Wilson", "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop"},
+        "assignee": {"id": "ae3", "name": "Maria Garcia", "avatar": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop"},
         "reporter": {"id": "5", "name": "John Doe", "avatar": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop"},
         "project_id": "proj-1", "epic_id": None, "sprint_id": "sprint-1",
         "story_points": 2, "due_date": None, "created_at": "Jan 5", "updated_at": "Jan 5",
@@ -516,5 +516,5 @@ CALENDAR_EVENTS = [
     {"id": "evt2", "title": "Republic Day", "description": "National Holiday", "date": "2026-01-26", "start_time": None, "end_time": None, "type": "holiday", "attendees": None},
     {"id": "evt3", "title": "Sprint 12 Review", "description": "Sprint review and demo", "date": "2026-01-14", "start_time": "14:00", "end_time": "15:00", "type": "meeting", "attendees": ["Engineering", "Product"]},
     {"id": "evt4", "title": "Q1 Budget Deadline", "description": "Submit Q1 budget proposals", "date": "2026-01-31", "start_time": None, "end_time": None, "type": "deadline", "attendees": ["Finance"]},
-    {"id": "evt5", "title": "James Wilson - PTO", "description": "Personal time off", "date": "2026-01-18", "start_time": None, "end_time": None, "type": "out-of-office", "attendees": ["James Wilson"]}
+    {"id": "evt5", "title": "Maria Garcia - PTO", "description": "Personal time off", "date": "2026-01-18", "start_time": None, "end_time": None, "type": "out-of-office", "attendees": ["Maria Garcia"]}
 ]
