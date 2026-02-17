@@ -38,6 +38,22 @@ GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "")
 # Feature Flags
 MOCK_OAUTH_ENABLED = os.getenv("MOCK_OAUTH_ENABLED", "True").lower() == "true"
 
+
 # LLM Configuration
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
+
+# Logging for debugging deployment
+print("="*60)
+print(f"🔧 CONFIGURATION LOADED")
+print(f"   FRONTEND_URL: {FRONTEND_URL}")
+print(f"   CORS_ORIGINS: {CORS_ORIGINS}")
+print(f"   GOOGLE_CLIENT_ID: {GOOGLE_CLIENT_ID[:10]}..." if GOOGLE_CLIENT_ID else "   GOOGLE_CLIENT_ID: Not Set")
+print(f"   MOCK_OAUTH_ENABLED: {MOCK_OAUTH_ENABLED}")
+print("="*60)
+
+if not MOCK_OAUTH_ENABLED and "localhost" in FRONTEND_URL:
+    print("⚠️  WARNING: MOCK_OAUTH is DISABLED but FRONTEND_URL is set to localhost!")
+    print("    This will likely cause OAuth redirects to fail in production.")
+
+
 
