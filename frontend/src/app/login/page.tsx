@@ -126,23 +126,12 @@ function LoginContent() {
                 <div className="backdrop-blur-xl bg-gray-800/50 rounded-3xl border border-gray-700/50 shadow-2xl shadow-black/20 p-8 md:p-10">
                     {/* Header */}
                     <div className="text-center mb-8">
-                        <div className="flex items-center justify-center space-x-4 mb-4">
-                            <motion.div
-                                initial={{ scale: 0 }}
-                                animate={{ scale: 1 }}
-                                transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-                            >
-                                <img
-                                    src="/logo.png"
-                                    alt="Karyam.ai"
-                                    className="h-16 w-16 object-contain"
-                                />
-                            </motion.div>
+                        <div className="flex items-center justify-center mb-4">
                             <motion.h1
-                                initial={{ opacity: 0, x: -20 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                transition={{ delay: 0.3 }}
-                                className="text-4xl font-bold bg-gradient-to-r from-blue-400 to-indigo-400 bg-clip-text text-transparent mb-0"
+                                initial={{ opacity: 0, y: -20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+                                className="text-4xl font-bold bg-gradient-to-r from-blue-400 to-indigo-400 bg-clip-text text-transparent"
                             >
                                 karyam.ai
                             </motion.h1>

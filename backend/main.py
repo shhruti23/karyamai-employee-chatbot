@@ -28,22 +28,36 @@ from database import create_db_and_tables
 
 
 import anyio
+import threading
+
+def _run_seeding_in_background():
+    """Run database seeding in a separate thread so the app can accept requests immediately."""
+    try:
+        from create_db_and_seed import seed_data
+        print("INFO: Background seeding started...", flush=True)
+        seed_data()
+        print("INFO: Background seeding completed successfully.", flush=True)
+    except Exception as e:
+        print(f"ERROR: Background seeding failed: {e}", flush=True)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup actions
     try:
-        from create_db_and_seed import seed_data
-        from database import engine
-        print(f"INFO: Application starting up. LifeStyle: FastAPI. Database: {engine}", flush=True)
+        from database import engine, create_db_and_tables
+        print(f"INFO: Application starting up. Database: {engine}", flush=True)
         
-        # Run synchronous seeding in a thread to keep the event loop free
-        print("INFO: Starting database seeding in background thread...", flush=True)
-        await anyio.to_thread.run_sync(seed_data)
-        print("INFO: Database seeding completed successfully.", flush=True)
+        # Create tables synchronously (fast, ~1 second) so the schema is ready
+        create_db_and_tables()
+        print("INFO: Database tables created/verified.", flush=True)
+        
+        # Run data seeding in a background thread (non-blocking)
+        # The app will start accepting requests immediately while seeding continues
+        seed_thread = threading.Thread(target=_run_seeding_in_background, daemon=True)
+        seed_thread.start()
+        print("INFO: Seeding started in background thread. App is now accepting requests.", flush=True)
     except Exception as e:
-        print(f"CRITICAL ERROR during startup/seeding: {e}", flush=True)
-        # We don't re-raise here to allow the app to be reachable for debugging
+        print(f"CRITICAL ERROR during startup: {e}", flush=True)
     yield
     # Shutdown actions (if any)
 
