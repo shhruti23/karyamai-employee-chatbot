@@ -233,13 +233,20 @@ async def oauth_login(provider: str, request: Request):
         return RedirectResponse(url=callback_url)
 
     # Real OAuth flow
-    # Build the redirect URI dynamically to work in both local and cloud
-    redirect_uri = request.url_for('oauth_callback', provider=provider)
-    # In production behind a reverse proxy, ensure https is used
-    redirect_uri_str = str(redirect_uri)
-    forwarded_proto = request.headers.get('x-forwarded-proto')
-    if forwarded_proto == 'https' and redirect_uri_str.startswith('http://'):
-        redirect_uri_str = redirect_uri_str.replace('http://', 'https://', 1)
+    # Build the redirect URI explicitly from the Host header and X-Forwarded-Proto
+    # This prevents the callback URL from pointing to localhost in production
+    host = request.headers.get('host', '')
+    forwarded_proto = request.headers.get('x-forwarded-proto', request.url.scheme)
+    
+    if host and 'localhost' not in host and '127.0.0.1' not in host:
+        # Production: construct URL explicitly from proxy headers
+        redirect_uri_str = f"{forwarded_proto}://{host}/auth/callback/{provider}"
+    else:
+        # Local development: use request.url_for() as fallback
+        redirect_uri = request.url_for('oauth_callback', provider=provider)
+        redirect_uri_str = str(redirect_uri)
+    
+    print(f"INFO: OAuth redirect_uri = {redirect_uri_str}", flush=True)
     return await oauth.create_client(provider).authorize_redirect(request, redirect_uri_str)
 
 
