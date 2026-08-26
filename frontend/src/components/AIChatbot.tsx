@@ -110,18 +110,41 @@ export function AIChatbot() {
     };
 
     setMessages(prev => [...prev, userMessage]);
+    const currentInput = input;
     setInput('');
     setIsLoading(true);
     setShowFaqs(false);
 
     try {
-      // Use Next.js environment variable or default to localhost
       const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-      const response = await fetch(`${API_URL}/public/chat`, {
+      
+      // Check for authenticated employee session
+      const token = typeof window !== 'undefined' 
+        ? localStorage.getItem('karyam_auth_token') || localStorage.getItem('access_token') || localStorage.getItem('token') 
+        : null;
+
+      const endpoint = token ? `${API_URL}/employee/chat` : `${API_URL}/public/chat`;
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json'
+      };
+
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+
+      let response = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: input })
+        headers,
+        body: JSON.stringify({ message: currentInput })
       });
+
+      if (response.status === 401 && token) {
+        response = await fetch(`${API_URL}/public/chat`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: currentInput })
+        });
+      }
 
       const data = await response.json();
 
@@ -391,25 +414,25 @@ export function AIChatbot() {
       )}
 
       <style>{`
-                @keyframes chatbotFadeIn {
-                    from { opacity: 0; transform: translateY(20px); }
-                    to { opacity: 1; transform: translateY(0); }
-                }
-                .chatbot-dot {
-                    width: 6px;
-                    height: 6px;
-                    background-color: #9ca3af;
-                    border-radius: 50%;
-                    animation: chatbotBounce 1.4s infinite ease-in-out both;
-                }
-                @keyframes chatbotBounce {
-                    0%, 80%, 100% { transform: scale(0); }
-                    40% { transform: scale(1.0); }
-                }
-                button:hover .chatbot-tooltip {
-                    opacity: 1 !important;
-                }
-            `}</style>
+        @keyframes chatbotFadeIn {
+          from { opacity: 0; transform: translateY(20px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .chatbot-dot {
+          width: 6px;
+          height: 6px;
+          background-color: #9ca3af;
+          border-radius: 50%;
+          animation: chatbotBounce 1.4s infinite ease-in-out both;
+        }
+        @keyframes chatbotBounce {
+          0%, 80%, 100% { transform: scale(0); }
+          40% { transform: scale(1.0); }
+        }
+        button:hover .chatbot-tooltip {
+          opacity: 1 !important;
+        }
+      `}</style>
     </>
   );
 }

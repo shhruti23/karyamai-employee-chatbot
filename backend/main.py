@@ -10,6 +10,7 @@ from contextlib import asynccontextmanager
 from config import CORS_ORIGINS
 from routes.auth_routes import router as auth_router
 from routes.employee_routes import router as employee_router
+from routes.employee_chat_routes import router as employee_chat_router
 from routes.hr_routes import router as hr_router
 from routes.finance_routes import router as finance_router
 from routes.workstream_routes import router as workstream_router
@@ -94,6 +95,7 @@ async def log_requests(request, call_next):
 # Include routers
 app.include_router(auth_router)
 app.include_router(employee_router)
+app.include_router(employee_chat_router)
 app.include_router(hr_router)
 app.include_router(finance_router)
 app.include_router(workstream_router)
