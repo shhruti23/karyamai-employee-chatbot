@@ -1,271 +1,105 @@
-# Karyam.ai - AI-Powered Corporate OS
+# Karyam.ai — Authenticated Employee AI Assistant
 
-Karyam.ai is a comprehensive corporate dashboard and operating system that unifies HR, Finance, and Workstream management into one platform. It replaces fragmented tools (Jira, Slack, HRIS) with an integrated, AI-first solution.
+An intelligent, context-aware AI assistant built into the **Karyam.ai** enterprise platform. The system dynamically detects employee authentication sessions to provide personalized, real-time organizational assistance (HR records, role insights, department data) while seamlessly supporting public visitors with knowledge base retrieval.
 
-**Live Site**: [https://karyam.ai](https://karyam.ai)
+## Key Highlights & Architecture
 
----
+* **Dual Routing Pipeline:**
 
-## Project Structure
+  * **Public Mode (`/public/chat`):** RAG-based knowledge retrieval answering platform queries, FAQs, and company policies.
+  * **Authenticated Mode (`/employee/chat`):** Secured by JWT Bearer authentication, dynamically retrieving live database records (roles, departments, attendance, leaves) to provide personalized responses.
 
-```
-karyamai/
-├── backend/          # FastAPI Python backend (API + Auth + Database)
-├── frontend/         # Next.js 14 app (Dashboard UI)
-├── landing/          # Marketing landing page (React + Vite)
-├── docs/             # Architecture and contributing guides
-├── Dockerfile        # Multi-stage unified Docker image
-├── nginx.conf        # Reverse proxy routing for all services
-├── supervisord.conf  # Process manager (nginx + backend + frontend)
-├── cloudbuild.yaml   # Google Cloud Build CI/CD config
-└── deploy.ps1        # Manual deployment script (Windows)
-```
+* **Context Grounding:** Live employee profile injection through SQLModel/PostgreSQL before triggering reasoning engines.
 
----
+* **Robust Offline Fallback Engine:** Features deterministic fallback layers to ensure grounded responses even during offline states or external LLM API downtime.
+
+* **Frontend Dual Handshake:** Client-side token resolution via `localStorage` (`karyam_auth_token`) with seamless 401 fallback handling.
 
 ## Tech Stack
 
-| Layer        | Technology                                  |
-| :----------- | :------------------------------------------ |
-| Frontend     | Next.js 14 (App Router), TypeScript, Tailwind CSS, Framer Motion |
-| Backend      | FastAPI, Python 3.10+, SQLModel, Pydantic   |
-| Database     | PostgreSQL (Production), SQLite (Local Dev) |
-| Auth         | Google OAuth 2.0 + JWT tokens               |
-| Email        | SMTP via `fastapi-mail`                     |
-| AI/Chatbot   | Groq LLM API                               |
-| Infra        | Docker, Nginx, Supervisor, Google Cloud Run |
-| CI/CD        | Google Cloud Build (auto-deploy on push)    |
+| **Layer**          | **Technology**                                                |
+| ------------------ | ------------------------------------------------------------- |
+| **Frontend**       | Next.js, React 19, TypeScript, Tailwind CSS, Lucide Icons     |
+| **Backend API**    | FastAPI (Python), SQLModel, Pydantic, Uvicorn                 |
+| **Database**       | PostgreSQL                                                    |
+| **AI / LLM Layer** | Groq API (`llama-3.3-70b-versatile`), RAG Knowledge Retrieval |
+| **Authentication** | JWT Bearer Tokens, RBAC                                       |
 
----
+## Project Structure
 
-## Features
-
-### HR Management
-- Employee directory and profile management
-- Recruitment pipeline (applicant tracking + interview scheduling)
-- Attendance and leave management with regularization workflows
-- Performance reviews and goal tracking
-- Onboarding checklists
-
-### Finance & Accounts
-- General Ledger (chart of accounts, journal entries)
-- Accounts Payable / Receivable (invoices, payments)
-- Payroll processing with tax calculations
-- Expense claim submission and approval workflows
-- Budget management
-
-### Workstream
-- Project management with Kanban boards and sprints (Jira-style)
-- Task tracking with assignees, priorities, and labels
-- Time tracking integrated with tasks
-
-### Corporate
-- Team directory with organizational chart
-- Unified calendar (events, holidays)
-- AI-powered Karya Assistant chatbot
-
----
-
-## Architecture
-
-The app is deployed as a **single Docker container** running three services behind Nginx:
-
-```
-Internet → Cloud Run (port 8080) → Nginx
-                                    ├── /           → Landing Page (static HTML from Vite build)
-                                    ├── /app/*      → Next.js Frontend (port 3000)
-                                    ├── /api/*      → FastAPI Backend  (port 8000)
-                                    └── /auth/*     → FastAPI Backend  (port 8000)
+```text
+karyamai/
+├── backend/
+│   ├── routes/
+│   │   ├── auth_routes.py             # User authentication and token issuance
+│   │   ├── employee_chat_routes.py    # Authenticated employee assistant endpoint
+│   │   └── chat.py                    # Public chatbot endpoint
+│   ├── services/
+│   │   ├── employee_assistant_service.py  # LLM inference & fallback logic
+│   │   ├── employee_context_service.py    # Live database context extraction
+│   │   └── rag_service.py                 # Document indexing & RAG retrieval
+│   ├── models/                        # SQLModel database schemas
+│   ├── data/knowledge_base.txt        # Enterprise knowledge corpus
+│   └── main.py                        # FastAPI application entrypoint
+└── frontend/
+    └── src/
+        ├── components/
+        │   └── AIChatbot.tsx          # Chatbot component with token-aware routing
+        ├── contexts/
+        │   └── AuthContext.tsx        # Authentication state & session management
+        └── lib/
+            └── api.ts                 # API client utilities
 ```
 
-- **Nginx** listens on port 8080 and routes traffic
-- **Supervisor** manages all three processes (nginx, backend, frontend)
-- **Database** connects to Cloud SQL (PostgreSQL) via Unix socket
+## Quickstart & Setup
 
-For detailed architecture, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-
----
-
-## Getting Started (Local Development)
-
-### Prerequisites
-
-- **Node.js** v18+ (v22 recommended for frontend)
-- **Python** 3.10+
-- **PostgreSQL** (optional — SQLite is used by default locally)
-
-### 1. Clone the Repository
+### 1. Backend Setup
 
 ```bash
-git clone https://github.com/DeepsoftAI-Tech/karyamai.git
-cd karyamai
-```
-
-### 2. Backend Setup
-
-```bash
+# Navigate to backend
 cd backend
 
 # Create and activate virtual environment
 python -m venv venv
-# Windows:
-.\venv\Scripts\activate
-# Linux/Mac:
+
+# Windows PowerShell
+.\venv\Scripts\Activate.ps1
+
+# macOS/Linux
 source venv/bin/activate
 
 # Install dependencies
 pip install -r requirements.txt
 
-# Create .env file (copy the template)
-cp .env.production.template .env
-# Edit .env with your local settings (DATABASE_URL, OAuth keys, etc.)
-
-# Seed the database
-python create_db_and_seed.py
-
-# Start the backend server
-uvicorn main:app --reload --port 8000
+# Start the FastAPI server
+uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-Backend API docs available at: `http://localhost:8000/docs`
+Swagger UI will be accessible at:
 
-### 3. Frontend Setup
+`http://localhost:8000/docs`
+
+### 2. Frontend Setup
 
 ```bash
+# Navigate to frontend
 cd frontend
-npm install
+
+# Install dependencies
+npm install --legacy-peer-deps
+
+# Start Next.js development server
 npm run dev
 ```
 
-Frontend runs at: `http://localhost:3000`
+The application will be running at:
 
-### 4. Landing Page (Optional)
+`http://localhost:3000`
 
-```bash
-cd landing
-npm install
-npm run dev
-```
+## Demo Test Credentials
 
-Landing page runs at: `http://localhost:5173`
-
----
-
-## Demo Login Credentials
-
-These password codes work for both local and production:
-
-| Role              | Password Code | Department |
-| :---------------- | :------------ | :--------- |
-| IT Admin          | `ABC123`      | Admin      |
-| Accounts Manager  | `AM1`         | Accounts   |
-| Accounts Employee | `AE1`         | Accounts   |
-| HR Manager        | `HRM1`        | HR         |
-| HR Employee       | `HRE1`        | HR         |
-| Sales Manager     | `SALES1`      | Sales      |
-
-**Google OAuth** is also supported. The following `@deepsoftai.com` accounts are mapped to specific roles:
-- `accounts@deepsoftai.com` → Accounts Manager
-- `hr@deepsoftai.com` → HR Manager
-- `employee@deepsoftai.com` → Accounts Employee
-
----
-
-## Deployment
-
-### Automatic (CI/CD)
-
-Push to the `main` branch triggers Google Cloud Build automatically:
-
-1. Builds a unified Docker image (landing + frontend + backend)
-2. Pushes to Artifact Registry (`asia-east1`)
-3. Deploys to Cloud Run as `karyam-app`
-
-Configuration is in `cloudbuild.yaml`.
-
-### Manual Deployment
-
-```powershell
-# Authenticate with GCP
-gcloud auth login
-gcloud config set project karyam-ai-485904
-
-# Run the deployment script
-.\deploy.ps1
-```
-
-### GCP Configuration
-
-| Setting        | Value                           |
-| :------------- | :------------------------------ |
-| Project ID     | `karyam-ai-485904`              |
-| Region         | `asia-east1`                    |
-| Service Name   | `karyam-app`                    |
-| Cloud SQL      | `karyam-ai-485904:asia-east1:karyam-db` |
-| Domain         | `karyam.ai`                     |
-
-### DNS Records
-
-| Type  | Host | Value                |
-| :---- | :--- | :------------------- |
-| A     | @    | 216.239.32.21        |
-| A     | @    | 216.239.34.21        |
-| A     | @    | 216.239.36.21        |
-| A     | @    | 216.239.38.21        |
-| CNAME | www  | ghs.googlehosted.com |
-
----
-
-## Environment Variables
-
-### Backend (set via Cloud Run or `.env`)
-
-| Variable              | Description                        | Example                           |
-| :-------------------- | :--------------------------------- | :-------------------------------- |
-| `SECRET_KEY`          | JWT signing key                    | `your-secret-key`                 |
-| `DATABASE_URL`        | PostgreSQL connection string       | `postgresql+psycopg2://...`       |
-| `GOOGLE_CLIENT_ID`    | Google OAuth client ID             | `587121...`                       |
-| `GOOGLE_CLIENT_SECRET`| Google OAuth client secret         | `GOCSPX-...`                      |
-| `MOCK_OAUTH_ENABLED`  | Enable mock OAuth for local dev    | `true` / `false`                  |
-| `FRONTEND_URL`        | Frontend redirect URL after OAuth  | `https://karyam.ai/app`           |
-| `CORS_ORIGINS`        | Allowed CORS origins (comma-sep)   | `https://karyam.ai,...`           |
-| `GROQ_API_KEY`        | Groq LLM API key for chatbot       | `gsk_...`                         |
-| `MAIL_USERNAME`       | SMTP email username                | `contact@deepsoftofai.com`        |
-| `MAIL_PASSWORD`       | SMTP email app password            | `xxxx xxxx xxxx xxxx`             |
-| `MAIL_FROM`           | Sender email address               | `contact@deepsoftofai.com`        |
-| `MAIL_PORT`           | SMTP port                          | `587`                             |
-| `MAIL_SERVER`         | SMTP server                        | `smtp.gmail.com`                  |
-
-### Frontend
-
-| Variable              | Description                        | Example                           |
-| :-------------------- | :--------------------------------- | :-------------------------------- |
-| `NEXT_PUBLIC_API_URL`  | Backend API URL                   | `/api` (production) / `http://localhost:8000` (local) |
-
----
-
-## Troubleshooting
-
-### Login Not Working (Production)
-- Check if the backend is responding: `https://karyam.ai/api/health`
-- If 502 error: Check Cloud Run logs with `gcloud run logs read karyam-app --region=asia-east1`
-- Verify `FRONTEND_URL` is set to `https://karyam.ai/app` (not localhost)
-- Ensure `MOCK_OAUTH_ENABLED=false` in production
-
-### OAuth Login Redirecting to Localhost
-- Update `FRONTEND_URL` in `cloudbuild.yaml` to `https://karyam.ai/app`
-- Verify Google OAuth redirect URIs include `https://karyam.ai/auth/callback/google`
-
-### Container Failing to Start
-- Check all three services are healthy (nginx, backend, frontend)
-- View logs: `gcloud run logs read karyam-app --region=asia-east1`
-- Common cause: database connection failure or missing env vars
-
-### Chatbot Not Responding
-- Verify `GROQ_API_KEY` is set in Cloud Run environment variables
-
----
-
-## License
-
-Proprietary Software — Karyam.ai © 2026. All rights reserved.
+| **Role**     | **Name**      | **Login Code** | **Default Capabilities**                              |
+| ------------ | ------------- | -------------- | ----------------------------------------------------- |
+| **Employee** | Aakif Khan    | `AE1`          | Employee profile, attendance lookup, personal queries |
+| **Manager**  | Saurabh Gupta | `AM1`          | Departmental overview, approvals, employee context    |
+| **Admin**    | Ganesh Sharma | `ABC123`       | Full administrative & system operations               |
